@@ -1,5 +1,5 @@
 # Runs every test, five at a time, each with a profile of its own so that
-# nobody's saved games are touched. About five minutes.
+# nobody's saved games are touched. From five to eight minutes.
 #   bash tests/run_all.sh
 # Reports go to build/tests/. Set GODOT to use another executable.
 cd "$(dirname "$0")/.."

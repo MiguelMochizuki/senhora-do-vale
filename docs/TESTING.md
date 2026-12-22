@@ -4,7 +4,7 @@ Como conferir o jogo e o que cada teste cobre.
 
 ## Tudo de uma vez
 
-A suíte inteira, com cada teste em um perfil próprio, leva cerca de cinco minutos no Git Bash:
+A suíte inteira, com cada teste em um perfil próprio, leva de cinco a oito minutos no Git Bash:
 
 ```bash
 bash tests/run_all.sh
