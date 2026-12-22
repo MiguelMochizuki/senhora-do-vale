@@ -18,12 +18,12 @@ WINE, GOLD, WOOD, GREY = "5a1f2b", "d8ad5c", "8a6238", "8b9099"
 VEIL = "Tule_eef3fb"
 # The first eight follow the user's own sheet (docs/ELEONORA_LOOKS.md).
 STYLES = ("vale", "alta", "rede", "sela", "norte", "ninguem", "recolhida", "catorze",
-          "ondas", "coroa", "coque", "rabo")
+          "ondas", "coroa", "coque", "rabo", "folha")
 LOOSE = dict(lanes=11, rows=6, spread=2.25, top=.0)
 # How the free hair is divided into chains: columns, links, where they start,
 # and which column a point belongs to (None: by angle, up to `spread`).
 RIG = {
-    "ondas": LOOSE, "vale": LOOSE, "rede": LOOSE, "norte": LOOSE,
+    "ondas": LOOSE, "vale": LOOSE, "rede": LOOSE, "norte": LOOSE, "folha": LOOSE,
     "catorze": dict(lanes=2, rows=7, spread=1, top=-.10,
                     lane=lambda x, y, z: .5+(-x-braid_at(y)[0])/.05),
     "sela": dict(lanes=2, rows=7, spread=1, top=-.09, lane=lambda x, y, z: .5+x/.05),
@@ -169,13 +169,13 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
                 comb(start, Vector(goal)+Vector((s*spread*(1-f), spread*(.6-f), 0)), radius,
                      lift*(.8+.4*rng.random()))
 
-    def loose(part, count=42, length=.52, volume=.0, front=3, wavy=1.0):
+    def loose(part, count=42, length=.52, volume=.0, front=3, wavy=1.0, round_to=1.80):
         """Waves from a parting: the sides flow back behind the shoulders and
         only the first few locks of each side fall in front of them."""
         for s in (-1, 1):
             for i in range(count):
                 ahead = i >= count-front
-                back = 1.98+.05*(i-count+front) if ahead else 1.80*(i+.5)/(count-front)
+                back = 1.98+.05*(i-count+front) if ahead else round_to*(i+.5)/(count-front)
                 a = way(along(part, max(.05, min(1, 1.0-back/2.02))))
                 equator = Vector((s*sin(back), -.12, -cos(back))).normalized()
                 long = length+.075*sin(i*2.3)-(.12 if ahead else .05*sin(back))
@@ -362,7 +362,7 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
                 comb(start, ring((pi+s*(.35+2.3*f))/tau % 1), .0195, .007, tip=.85)
 
     cap()
-    down(.004 if style in ("vale", "ondas", "norte", "rede") else .022)
+    down(.004 if style in ("folha", "vale", "ondas", "norte", "rede") else .022)
     if style == "ondas":
         # A deep side part and long waves, let down for the night.
         loose(ASIDE, front=0)
@@ -384,6 +384,63 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
                 a = .15+.27*k
                 strand("Clip", lambda t: clip+Vector((s*(.006+(.062-.007*k)*cos(a)*t), .004+(.062-.007*k)*sin(a)*t-.012*t*t, -.006+.012*t)),
                        lambda t: .0062*sin(pi*min(1, .2+.8*t))**.6+.0004, SILVER, 10)
+    elif style == "folha":
+        # Bebel's sheet of expressions: a middle parting, the front drawn back
+        # in soft waves over the temples and caught behind the ears, a few
+        # curls by the face and the rest loose down her back.
+        loose(MIDDLE, count=38, front=0, wavy=1.5, round_to=1.30, volume=.004)
+        for s in (-1, 1):
+            for i in range(17):
+                # From the parting, over the side of the head, back and down.
+                f = i/16
+                start = along(MIDDLE, .10+.56*(1-f))
+                a = way((s*.004, start.y, start.z))
+                b = way((s*(.120-.050*(1-f)), .045*(1-f), -.120-.030*(1-f)))
+                side = way((s*.150, .100+.045*(1-f), .012))
+                phase = rng.uniform(-.5, .5)
+
+                def wave(t):
+                    d = slerp(slerp(a, side, t), slerp(side, b, t), t)
+                    p = dome(d, .012+.015*sin(pi*min(1, t*1.05))**.8+.0045*sin(16*t+phase)*min(1, 4*t))
+                    p.y += .0050*sin(16*t+phase+1.3)*min(1, 3*t)
+                    return p
+                strand("Comb", wave, lambda t: .0150*(.72+.28*min(1, 4*t))*(1-.45*t**3), dyes[(i*2+1) % 4], 34, flat=(1.60, .38))
+            for i in range(6):
+                # The front ones arch over the brow and the temple first.
+                o = .0125*i
+                line = [dome(way(along(MIDDLE, .05*i)), .012)]
+                for x, y, lift in ((.012, .131, .008), (.040, .118, .009), (.068, .096, .010), (.090, .068, .011), (.106, .036, .011)):
+                    line.append(on_face(s*(x+.25*o), y+o*(1.0 if y > .05 else .6), lift+.12*o)-Vector((0, 0, .70*o)))
+                for x, y, z in ((.134, .012, .012), (.146, .000, -.040), (.134, -.012, -.095), (.090, -.018, -.150)):
+                    line.append(Vector((s*(x+.05*o), y+.8*o, z-.2*o)))
+                phase = rng.uniform(-.5, .5)
+                strand("Comb", lambda t: along(line, t)+Vector((0, .0035*sin(20*t+phase)*min(1, 3*t), .0020*sin(20*t+phase+1)*min(1, 3*t))),
+                       lambda t: .0150*(.60+.40*min(1, 4*t))*(1-.50*t**3), dyes[(i*2+1) % 4], 46, flat=(1.35, .45))
+        outer = combed()
+        for s in (-1, 1):
+            # Thin locks wave over the sides and make the soft outline there.
+            for k in range(20):
+                f = k/19
+                phase = rng.random()*tau
+                begin = way((s*(.050+.055*f), .165-.085*f, .040+.018*f))
+                middle = way((s*.156, .130-.085*f, -.020+.015*f))
+                end = way((s*.120, .050-.075*f, -.110+.020*f))
+
+                def ripple(t):
+                    d = slerp(slerp(begin, middle, t), slerp(middle, end, t), t)
+                    return outer(d, .001+.004*sin(13*t+phase)*sin(pi*t))+Vector((0, .0055*sin(13*t+phase+1.2)*sin(pi*t), 0))
+                strand("Curl", ripple, lambda t: .0060*sin(pi*min(1, .12+.88*t))**.6+.0004, dyes[(k*3+1) % 4], 30, flat=(1.5, .45))
+            for k in range(9):
+                # Stray loops outside it.
+                h = .165-.021*k
+                phase = rng.random()*tau
+                begin = way((s*(.070+.075*sin(pi*(k+1)/11)), h, .015-.012*k))
+                end = way((s*.150, h-.055, -.020-.012*k))
+                strand("Curl", lambda t: outer(slerp(begin, end, t), .003+.014*sin(pi*t))+Vector((0, .003*sin(9*t+phase), 0)),
+                       lambda t: .0017*sin(pi*min(1, .1+.9*t))+.0003, dyes[2+k % 2], 18)
+            tendril(s, (.112, .072, .062), .40, .0062, .016)
+            tendril(s, (.119, .050, .044), .31, .0050, .020)
+            tendril(s, (.108, .088, .070), .20, .0032, .012)
     elif style == "alta":
         gather_to_ring()
         braid("Crown", ring, .0250, .0195, 13, 220)

@@ -46,7 +46,7 @@ const DRESSES := {
 		"rosto": {"Sombra": "dba189"}},
 }
 const HAIRS := {
-	"vale": "A coroa do Vale", "alta": "A coroa alta", "rede": "A rede de prata", "sela": "A trança de sela",
+	"folha": "Meio preso em ondas", "vale": "A coroa do Vale", "alta": "A coroa alta", "rede": "A rede de prata", "sela": "A trança de sela",
 	"norte": "A coroa do Norte", "ninguem": "A trança de ninguém", "recolhida": "A trança recolhida",
 	"catorze": "A trança dos catorze anos", "ondas": "Ondas soltas", "coroa": "Coroa de flores",
 	"coque": "Coque com pérolas", "rabo": "Rabo alto trançado",
