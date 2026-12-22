@@ -7,12 +7,17 @@ const Delivery = preload("res://scripts/characters/gesture.gd")
 const REST := [Vector3(0.22, 1.10, 0.36), Vector3(-0.25, 0.85, 0.45)]
 const WARD := [Vector3(0.12, 1.24, 0.40), Vector3(-0.95, 0.32, 0.12)]
 const REEL := [Vector3(0.44, 0.95, 0.02), Vector3(0.5, -0.4, -0.5)]
+const FULL := 100
+## Force of the three cuts of a run: the last is the heavy one.
+const FORCE := [36.0, 36.0, 46.0]
 ## Each cut goes from one wrist-and-blade pose to another, by way of the front.
 const CUTS := [
 	[[Vector3(0.44, 1.36, 0.04), Vector3(0.7, 0.6, -0.4)], [Vector3(-0.12, 1.0, 0.36), Vector3(-0.7, -0.1, 0.7)]],
 	[[Vector3(-0.14, 1.2, 0.28), Vector3(-0.9, 0.3, -0.1)], [Vector3(0.42, 1.12, 0.34), Vector3(0.7, 0.0, 0.7)]],
 	[[Vector3(0.2, 1.6, 0.0), Vector3(0.0, 0.5, -0.85)], [Vector3(0.1, 0.98, 0.38), Vector3(0.0, -0.25, 0.97)]],
 ]
+
+static var GLARE := glare()
 
 var actor: Node3D
 var blade := Node3D.new()
@@ -22,8 +27,8 @@ var t := 0.0
 var length := 0.0
 var cut := 0
 var landed := false
-var health := 5
-var full := 5
+var health := FULL
+var armor := 15.0
 var breath := 100.0
 ## Seconds each phase of a cut takes.
 var windup := 0.18
@@ -34,7 +39,12 @@ var safe := 0.0
 var hurt := 0
 var hurt_ago := 9.0
 var wait := 1.0
+## The answer after covering up: blows hurt but no longer interrupt it.
+var firm := false
 var slide := Vector3.ZERO
+## Speed left from a blow, in m/s; fades on its own.
+var push := Vector3.ZERO
+var flash := 0.0
 var pace := 0.0
 
 
@@ -52,6 +62,15 @@ func _init(person: Node3D, axe: bool) -> void:
 		part(Vector3(0, -0.02, 0), Vector3(0.03, 0.18, 0.03), "3a2a24")
 		part(Vector3(0, 0.08, 0), Vector3(0.035, 0.03, 0.2), "c69245")
 		part(Vector3(0, 0.46, 0), Vector3(0.014, 0.74, 0.05), "")
+
+
+static func glare() -> StandardMaterial3D:
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	paint.disable_fog = true
+	paint.albedo_color = Color(0.2, 0.12, 0.08)
+	return paint
 
 
 func part(at: Vector3, size: Vector3, dye: String) -> void:
@@ -75,6 +94,34 @@ func enter(what: String, seconds: float = 0.0) -> void:
 	t = 0
 	length = seconds
 	landed = false
+	firm = false
+
+
+## A blow taken: thrown away from [param from], pale for an instant and out of
+## reach of a second blow for [param seconds].
+func impact(from: Vector3, force: float, seconds: float) -> void:
+	push = ((actor.global_position - from) * Vector3(1, 0, 1)).normalized() * force
+	safe = seconds
+	flash = 0.09
+	tint(GLARE)
+
+
+## What a blow of this force takes from someone with this armor. Not linear:
+## each point of armor is worth less than the one before, and a heavy blow
+## gains more than its force, so nobody is ever invulnerable.
+static func damage(force: float, shield: float) -> int:
+	return maxi(1, roundi(force * force / (force + shield)))
+
+
+## Health as five marks; the last one only goes out with the last point.
+func marks() -> String:
+	var lit := maxi(signi(health), roundi(health * 5.0 / FULL))
+	return "◆".repeat(lit) + "◇".repeat(5 - lit)
+
+
+func tint(paint: Material) -> void:
+	for mesh: MeshInstance3D in actor.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_overlay = paint
 
 
 func swing() -> void:
@@ -99,6 +146,11 @@ func tick(dt: float) -> void:
 	t += dt
 	safe = maxf(0, safe - dt)
 	hurt_ago += dt
+	push *= exp(-9 * dt)
+	if flash > 0:
+		flash -= dt
+		if flash <= 0:
+			tint(null)
 	guarding = guarding + dt if state == "ward" else 0.0
 	if state not in ["ward", "windup", "strike"]:
 		breath = minf(100, breath + 26 * dt)
@@ -172,5 +224,6 @@ func pose() -> void:
 
 
 func leave() -> void:
+	tint(null)
 	actor.stance = Callable()
 	blade.queue_free()

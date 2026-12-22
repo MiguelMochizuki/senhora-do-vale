@@ -3,6 +3,9 @@ extends "road_test.gd"
 ## loses, a careful player wins, and mashing the attack is worse than parrying.
 ## --shots keeps pictures of the poses (needs a window).
 
+const Melee = preload("res://scripts/combat/melee.gd")
+const Fighter = preload("res://scripts/combat/fighter.gd")
+
 
 ## Starts the road with this escort, ready to fight.
 func setup(escort: Array) -> void:
@@ -51,7 +54,8 @@ func run() -> void:
 	check(int(game.road.r.falls) == 1 and State.read(SLOT).road.chase == "corvos", "derrota não encerra a missão")
 	pick("Lutar de novo")
 	check(pick("Lutar"), "nova luta")
-	check(game.road.fight.hero.full == 6, "mais fôlego depois da derrota")
+	check(game.road.fight.hero.armor > Melee.HER_ARMOR, "mais proteção depois da derrota")
+	formula()
 	check(await duel("cuidadosa") == "won", "cuidadosa vence")
 	check("corvos" in game.road.r.won and game.state.get("clas_respeito", false), "respeito dos clãs")
 	check(not game.hero.stance.is_valid() and game.hero.rotation.x == 0, "espada guardada")
@@ -74,6 +78,16 @@ func run() -> void:
 	game.menu()
 	check(not game.hero.stance.is_valid() and game.hero.rotation.x == 0, "menu no meio da luta")
 	finish()
+
+
+## The damage rule: never linear, never zero, and an open foe pays more.
+func formula() -> void:
+	var by_armor := [0.0, 10.0, 20.0, 30.0].map(func(shield: float) -> int: return Fighter.damage(36.0, shield))
+	for i in 3:
+		check(by_armor[i] > by_armor[i + 1], "proteção diminui o dano")
+	check(by_armor[0] - by_armor[1] > by_armor[2] - by_armor[3], "proteção rende cada vez menos")
+	check(Fighter.damage(72.0, 15.0) > 2 * Fighter.damage(36.0, 15.0), "golpe forte rende mais que a força")
+	check(Fighter.damage(1.0, 900.0) == 1, "ninguém é invulnerável")
 
 
 ## Ten fights in one style; run one process per style.

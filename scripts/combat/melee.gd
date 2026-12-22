@@ -9,6 +9,11 @@ const Fighter = preload("res://scripts/combat/fighter.gd")
 const REACH := 2.05
 const PARRY := 0.24
 ## The camera stands off the line between the two, on the side of her sword.
+## Armor by role; hers grows with each defeat.
+const ARMOR := {"Corvo": 15.0, "Salteador": 10.0, "Desertor": 22.0, "Caçador": 28.0}
+const HER_ARMOR := 15.0
+## Foes hit a little softer than she does.
+const FOE_FORCE := 0.8
 const LEAN := -0.45
 const CENTRE := Vector3(0, 0, -3)
 const HALF := Vector3(3.9, 0, 9)
@@ -43,16 +48,14 @@ func begin(owner_game: Node, count: int, friends: Array, ease: int, role: String
 	rng.randomize()
 	add_child(speaker)
 	hero = Fighter.new(game.hero, false)
-	hero.full = 5 + mini(ease, 3)
-	hero.health = hero.full
+	hero.armor = HER_ARMOR + 8.0 * mini(ease, 3)
 	for i in count:
 		var person := Actor.new(role)
 		person.scale *= [1.0, 1.05, 0.96, 1.02][i % 4]
 		add_child(person)
 		person.position = Vector3([0.0, -2.6, 2.6, -1.2][i % 4], 0, -6.0 - 0.5 * (i % 3))
 		var foe := Fighter.new(person, true)
-		foe.health = 4
-		foe.full = 4
+		foe.armor = ARMOR.get(role, 15.0)
 		foe.windup = 0.72 + 0.14 * mini(ease, 3)
 		foe.strike = 0.16
 		foe.recover = 0.75
@@ -133,6 +136,7 @@ func command(dt: float) -> void:
 		motion = hero.slide * 6.2 * (1.0 - 0.6 * hero.t / hero.length)
 	elif hero.state == "strike" and target and gap(body.position, target) > 1.45:
 		motion += hero.forward() * 2.6
+	motion += hero.push
 	body.velocity = Vector3(motion.x, body.velocity.y - 18 * dt, motion.z)
 	body.move_and_slide()
 	body.position.x = clampf(body.position.x, CENTRE.x - HALF.x - 1, CENTRE.x + HALF.x + 1)
@@ -192,6 +196,8 @@ func reaches(who: Fighter, whom: Fighter) -> bool:
 func think(i: int, dt: float) -> void:
 	var foe: Fighter = foes[i]
 	foe.tick(dt)
+	if foe.push.length() > 0.1:
+		shift(foe, foe.push, dt)
 	var opponent: Fighter = allies[held[i]] if held.has(i) else hero
 	foe.pace = 0
 	if foe.up():
@@ -294,12 +300,13 @@ func strike_hero(foe: Fighter) -> void:
 			foe.enter("reel", 1.5)
 			return
 		hero.breath -= 24
+		hero.push = -toward.normalized() * 1.8
 		if hero.breath < 0:
 			hero.breath = 0
 			hero.enter("reel", 0.7)
 		return
-	hero.health -= 1
-	hero.safe = 0.9
+	hero.health = maxi(0, hero.health - Fighter.damage(Fighter.FORCE[foe.cut] * FOE_FORCE, hero.armor))
+	hero.impact(foe.actor.global_position, 3.6, 0.9)
 	stop = 0.07
 	play("thud")
 	hero.enter("reel" if hero.health > 0 else "down", 0.45)
@@ -307,6 +314,8 @@ func strike_hero(foe: Fighter) -> void:
 
 ## Her blow, or a companion's, lands on a foe.
 func strike_foe(who: Fighter, foe: Fighter) -> void:
+	if foe.safe > 0:
+		return
 	# Two hits in a row and he covers up, so a fight is never one long flurry.
 	var open: bool = foe.state == "reel" and foe.length > 1.0
 	if foe.hurt_ago > 1.6:
@@ -317,16 +326,21 @@ func strike_foe(who: Fighter, foe: Fighter) -> void:
 		# The answer comes quicker than his own attacks: mashing costs her.
 		foe.enter("windup", foe.windup * 0.62)
 		foe.cut = 0
+		foe.firm = true
 		return
-	foe.health -= 2 if open else 1
+	# An open foe has no guard: the armor counts for nothing.
+	foe.health = maxi(0, foe.health - Fighter.damage(Fighter.FORCE[who.cut], 0.0 if open else foe.armor))
 	foe.hurt += 1
 	foe.hurt_ago = 0
+	# The third cut of a run throws him further; an open foe stays within reach.
+	var holds := foe.firm and foe.health > 0
+	foe.impact(who.actor.global_position, 0.0 if holds else (1.8 if open else (4.8 if who.cut == 2 else 3.2)), 0.2)
 	stop = 0.05
 	play("thud")
 	spark(foe, Color("d8c9b0"))
 	if foe.health <= 0:
 		foe.enter("down")
-	else:
+	elif not holds:
 		foe.enter("reel", maxf(foe.length - foe.t, 0.3) if open else 0.42)
 
 
@@ -418,10 +432,10 @@ func make(id: String) -> AudioStreamWAV:
 
 
 func hud() -> String:
-	var text := "Eleonora   " + "◆".repeat(maxi(0, hero.health)) + "◇".repeat(hero.full - maxi(0, hero.health))
+	var text := "Eleonora   " + hero.marks()
 	text += "     Fôlego   " + "▮".repeat(ceili(hero.breath / 20)) + "▯".repeat(5 - ceili(hero.breath / 20))
 	if target:
-		text += "\n" + title + "   " + "◆".repeat(target.health) + "◇".repeat(target.full - target.health)
+		text += "\n" + title + "   " + target.marks()
 	return text + "\nClique ou E   Golpe     Botão direito ou Q   Guarda     Espaço   Esquiva"
 
 
