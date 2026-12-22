@@ -6,7 +6,9 @@ along it from the hairline or a parting to where it is gathered, so nothing
 starts in the air or sinks in the head. Strands named Tail hang free on the
 hair chains; the others follow the head."""
 from math import sin, cos, pi, tau, sqrt
+import bpy
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 CENTRE = Vector((0, .042, -.030))
 SKULL = Vector((.143, .137, .147))
@@ -274,6 +276,51 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
         braid("Plait", path, wide, thick, turns, segments)
         return path
 
+    def combed():
+        """The outside of the hair combed so far: a function that lays a point
+        on it, `gap` above, in the direction given."""
+        points, faces = [], []
+        for item in bpy.data.objects:
+            if item.type == "MESH":
+                base = len(points)
+                points += [(v.co.x, v.co.z, -v.co.y) for v in item.data.vertices]
+                faces += [[base+i for i in poly.vertices] for poly in item.data.polygons]
+        tree = BVHTree.FromPolygons(points, faces)
+
+        def reach(d):
+            ray = Vector((d.x*SKULL.x, d.y*SKULL.y, d.z*SKULL.z))
+            hit = tree.ray_cast(CENTRE+ray*2.5, -ray)[0]
+            return (hit-CENTRE).length/ray.length if hit else 1.0
+
+        def outer(d, gap):
+            # The mean of the neighbourhood: a plait bridges the gaps between
+            # locks and does not climb each of them.
+            u = d.cross(Vector((.01, 1, .02))).normalized()
+            w = d.cross(u)
+            near = sorted(reach((d+u*x+w*y).normalized()) for x in (-.09, 0, .09) for y in (-.09, 0, .09))
+            ray = Vector((d.x*SKULL.x, d.y*SKULL.y, d.z*SKULL.z))
+            return CENTRE+ray*(sum(near[4:])/5)+ray.normalized()*gap
+        return outer
+
+    def hugged(points, wide, thick, turns, outer, gap, segments=130, laced=True):
+        """A plait that lies flat on the hair, laced with a silver thread or not."""
+        d = [way(p) for p in points]
+        spots = [outer(slerp(slerp(d[0], d[1], t), slerp(d[1], d[2], t), t), gap*min(1, .2+5*t)) for t in (i/40 for i in range(41))]
+        for _ in range(3):
+            spots = spots[:1]+[(a+2*b+c)/4 for a, b, c in zip(spots, spots[1:], spots[2:])]+spots[-1:]
+
+        def path(t):
+            return along(spots, max(0, min(1, t)))
+        braid("Plait", path, wide, thick, turns, segments, out=lambda p: p-CENTRE)
+
+        def lace(t):
+            up = (path(t)-CENTRE).normalized()
+            ahead = (path(min(1, t+.01))-path(max(0, t-.01))).normalized()
+            size = min(1, .3+9*t, .3+9*(1-t))
+            return path(t)+ahead.cross(up)*wide*.8*size*sin(turns*tau*t)+up*(thick+wide*.35)*size
+        if laced:
+            strand("Thread", lace, lambda t: .0013, SILVER, 150)
+
     def bun(knot, size, turns=7, pearls=False):
         bead(knot, size*.86, dyes[1])
         for k in range(11):
@@ -354,25 +401,43 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
     elif style == "rede":
         loose(MIDDLE, front=0, length=.55, wavy=1.25)
         curtain(MIDDLE)
-        brooch = Vector((0, -.052, -.214))
+        outer = combed()
+        # Four fine plaits from the hairline. The upper two cross behind the
+        # head and end on the lower two, which meet under the brooch.
         for s in (-1, 1):
-            # Four fine plaits that cross twice behind the head, like a net.
-            for start, bend, end in (((s*.034, .130, .086), (s*.120, .150, -.090), (-s*.052, .030, -.200)),
-                                     ((s*.090, .096, .070), (s*.155, .060, -.080), (-s*.030, -.010, -.205))):
-                path = plait([start, bend, end], .0105, .0084, 10, .030+.006*(s > 0), 120, .75)
-                strand("Thread", lambda t: path(t)+way(path(t))*.0105+Vector((0, .006*sin(30*t), 0)), lambda t: .0022, SILVER, 60)
-            plait([(-s*.052, .030, -.200), (-s*.060, -.010, -.200), (0, -.052, -.200)], .0095, .0076, 3, .032, 50)
-            for y in (.095, .050, .008):
-                strand("Thread", lambda t: dome(way((s*(.085*(1-t)+.004), y+.022*sin(pi*t), -.190)), .040), lambda t: .0021, SILVER, 14)
-        grid("Brooch", [[tuple(brooch+Vector((.024*cos(a)*sin(j*tau/16), .033*cos(a)*cos(j*tau/16), -.010*sin(a)))) for j in range(16)]
+            hugged([(s*.082, .102, .078), (s*.150, .104, -.070), (-s*.098, .010, -.150)], .0084, .0066, 12, outer, -.002+.004*(s > 0))
+            hugged([(s*.108, .056, .054), (s*.158, .010, -.080), (-s*.004, -.056, -.190)], .0084, .0066, 12, outer, -.002)
+
+        def knot(u, v):
+            """A point of the net: u across, from -1 to 1, and v downwards."""
+            a, h = u*(.60*sin(pi*min(1, .04+.96*v))**.75+.02), (.050-.092*v-CENTRE.y)/SKULL.y
+            r = sqrt(1-h*h)
+            return outer(Vector((sin(a)*r, h, -cos(a)*r)), .0035)
+
+        def fold(u):
+            """Bounces a thread back at the edges of the net."""
+            u = (u+1) % 4
+            return u-1 if u < 2 else 3-u
+        for s in (-1, 1):
+            for k in range(4):
+                strand("Thread", lambda t: knot(fold(-1+.5*k*(1 if s > 0 else -1)+(0 if s > 0 else 2)+s*2.5*t), t),
+                       lambda t: .0017, SILVER, 60)
+        for m in range(1, 9):
+            for k in range(-2, 3):
+                u = .5*k+.25*(m % 2)
+                if abs(u) <= 1:
+                    bead(knot(u, m/10), .0034, PEARL)
+        brooch = outer(way((0, -.058, -.190)), .016)
+        grid("Brooch", [[tuple(brooch+Vector((.020*cos(a)*sin(j*tau/16), .027*cos(a)*cos(j*tau/16), -.009*sin(a)))) for j in range(16)]
                         for a in (pi*(k/8-.5)*.98 for k in range(9))], SILVER, cap=True)
-        bead(brooch+Vector((0, 0, -.009)), .0085, "dfe6f2")
+        bead(brooch+Vector((0, 0, -.008)), .0075, "dfe6f2")
     elif style == "sela":
         nape = (0, -.060, -.150)
         swept(nape, 22, .0200, .009, spread=.022)
-        crown(MIDDLE, nape, 11, .0200, .010)
+        crown(MIDDLE, nape, 18, .0200, .010)
+        outer = combed()
         for s in (-1, 1):
-            plait([(s*.040, .130, .086), (s*.118, .165, -.060), (s*.012, -.058, -.165)], .0200, .0155, 9, .021, 140)
+            hugged([(s*.080, .102, .078), (s*.146, .110, -.050), (s*.012, -.058, -.165)], .0160, .0125, 9, outer, -.002, 140, False)
         down = [(0, -.055, -.168), (0, -.120, -.192), (0, -.280, -.225), (0, -.460, -.240), (0, -.640, -.240)]
         braid("Tail", lambda t: along(down, t), .0310, .0230, 6, 130, out=lambda p: Vector((0, .1, -1)), taper=.45)
         end = Vector(down[-1])
@@ -394,8 +459,8 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
             twist([(s*.118, .040, .030), (s*.150, .010, -.070), (s*.016, .030, -.200)], .0100, .0135, 3.5, .034)
     elif style == "ninguem":
         nape = (0, -.040, -.165)
-        swept(nape, 23, .0205, .014, parting=.050, spread=.030)
-        crown(ASIDE, nape, 12, .0205, .014)
+        swept(nape, 23, .0205, .014, spread=.030)
+        crown(MIDDLE, nape, 18, .0205, .010)
         knot = Vector((.010, -.050, -.205))
         bead(knot, .034, dyes[1])
         # One slack plait, wound once and a half and pinned.
@@ -473,7 +538,8 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
             tendril(s, (.116, .020, .030), .15, .0055, .012)
     elif style == "coque":
         knot = Vector((0, -.022, -.222))
-        swept((0, -.015, -.172), 26, .021, .020, parting=.045, spread=.032, bow=.012)
+        swept((0, -.015, -.172), 26, .021, .020, spread=.032, bow=.012)
+        crown(MIDDLE, (0, -.015, -.172), 18, .0205, .016)
         # Two twists from the temples meet over the bun.
         for s in (-1, 1):
             a, m, b = way((s*.095, .090, .068)), way((s*.140, .040, -.050)), way((s*.030, .012, -.170))
