@@ -7,10 +7,13 @@ const State = preload("res://scripts/persistence/world_state.gd")
 const Actor = preload("res://scripts/characters/actor.gd")
 const Duel = preload("res://scripts/dialogue/duel.gd")
 const Wardrobe = preload("res://scripts/characters/wardrobe.gd")
+const Features = preload("res://scripts/characters/features.gd")
 const Vale = preload("res://scripts/missions/eyrie/vale.gd")
 const PanelUI = preload("res://scripts/ui/panel.gd")
 const POINTS := {"Mindinho": Vector3(0, 0, -13), "Yohn Royce": Vector3(-9, 0, 0), "Porta da Lua": Vector3(9, 0, 0), "Portões da Lua": Vector3(0, 0, 15),
 	"Baú": Vector3(-3.7, 0, 12.6), "Celas do céu": Vector3(9, 0, -5.5)}
+## How she wears her hair until the player changes it.
+const FIRST_HAIR := "folha"
 const LEVERS := ["royce", "carta", "prova_marillion"]
 const FAREWELLS := {"robin": "Falar com Robin", "harry": "Falar com Harrold Hardyng", "mya": "Falar com Mya Stone", "lothor": "Falar com Ser Lothor"}
 const ITEMS := "res://data/items/eyrie_items.json"
@@ -24,6 +27,7 @@ var texts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEXTS))
 var body := CharacterBody3D.new()
 var hero := Actor.new("Eleonora")
 var dressing: CanvasLayer
+var face_room: CanvasLayer
 var _worn: Array = []
 var camera := Camera3D.new()
 var vale := Vale.new()
@@ -135,6 +139,62 @@ func get_dressed() -> void:
 	if outfit != _worn:
 		hero.wear(outfit[0], outfit[1])
 		_worn = outfit
+	hero.visage.sculpt(her_face())
+
+
+## The face of this journey; the original one if nobody changed it.
+func her_face() -> Dictionary:
+	return Features.clean(state.rosto) if state.get("rosto") is Dictionary else Features.official()
+
+
+## Opens the face room over the current page. The face belongs to the journey.
+func open_face_room() -> void:
+	if is_instance_valid(face_room) and not face_room.is_queued_for_deletion():
+		return
+	face_room = preload("res://scripts/ui/face_room.gd").new()
+	face_room.outfit = [dressing.dress, dressing.hair] if is_instance_valid(dressing) else _worn.duplicate()
+	face_room.note = "Este rosto é desta partida."
+	add_child(face_room)
+	face_room.changed.connect(keep_face)
+	face_room.open(ui, her_face(), Features.official())
+
+
+## A new journey begins in the face room, with her as she was drawn. The story
+## waits until the player is content with her.
+func create() -> void:
+	if is_instance_valid(face_room) and not face_room.is_queued_for_deletion():
+		return
+	face_room = preload("res://scripts/ui/face_room.gd").new()
+	face_room.outfit = ["costume", FIRST_HAIR]
+	face_room.note = "É assim que ela vai entrar na história."
+	face_room.leave_text = "Começar"
+	face_room.back_text = "Menu"
+	face_room.last = Features.read(Features.LAST)
+	add_child(face_room)
+	face_room.changed.connect(func(face: Dictionary) -> void: _say_kept(Features.write(face, Features.LAST)))
+	face_room.closed.connect(func() -> void: start(face_room.result()))
+	face_room.cancelled.connect(menu)
+	face_room.open(ui, Features.official(), Features.official())
+
+
+## Keeps the face at once, without saving the rest of the journey: only the
+## face changes in the file, never where she is.
+func keep_face(face: Dictionary) -> void:
+	var ok := Features.write(face, Features.LAST)
+	state["rosto"] = face
+	hero.visage.sculpt(face)
+	if is_instance_valid(dressing):
+		dressing.look.visage.sculpt(face)
+	var kept := State.read(save_path)
+	if kept:
+		kept["rosto"] = face
+		ok = State.save(kept, save_path) and ok
+	_say_kept(ok)
+
+
+func _say_kept(ok: bool) -> void:
+	if not ok:
+		face_room.said.text = "Não consegui guardar."
 
 
 ## Opens the wardrobe over the current page; the choice goes to the save.
@@ -149,7 +209,9 @@ func open_wardrobe() -> void:
 		get_dressed()
 		pause_game())
 	dressing.closed.connect(pause_game)
+	dressing.face_wanted.connect(open_face_room)
 	dressing.open(ui, Wardrobe.dress_of(state), Wardrobe.hair_of(state))
+	dressing.look.visage.sculpt(her_face())
 
 
 ## Ends the farewell scene and dismisses the companions.
@@ -172,7 +234,7 @@ func menu() -> void:
 	camera.position = Vector3(-3, 2, 5)
 	camera.look_at(Vector3(-3, 2, -9))
 	ui.page("A Senhora do Vale", "ATO I     /     O TORDO     •     303 DC", {
-		"Novo jogo": start, "Continuar": continue_latest, "Carregar partida": load_page,
+		"Novo jogo": create, "Continuar": continue_latest, "Carregar partida": load_page,
 		"Configurações": settings, "Créditos": credits, "Sair": get_tree().quit})
 
 
@@ -223,14 +285,18 @@ func save_preferences() -> void:
 	prefs.save("user://prefs.cfg")
 
 
-## A new journey, in a file of its own.
-func start() -> void:
+## A new journey, in a file of its own, with the face made for it if any.
+func start(face: Dictionary = {}) -> void:
 	close_north()
 	if library.managed(save_path):
 		save_path = library.new_path()
 	if state.departed:
 		reset_vale()
-	restore(State.fresh())
+	var journey := State.fresh()
+	journey["penteado"] = FIRST_HAIR
+	if face:
+		journey["rosto"] = face
+	restore(journey)
 	playing = true
 	director.winter()
 	dreaming = true

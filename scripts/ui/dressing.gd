@@ -5,6 +5,8 @@ extends CanvasLayer
 
 signal chosen(dress: String, hair: String)
 signal closed
+## Asks for the face room, over this one.
+signal face_wanted
 
 const Wardrobe = preload("res://scripts/characters/wardrobe.gd")
 const Actor = preload("res://scripts/characters/actor.gd")
@@ -62,8 +64,8 @@ func open(panel: CanvasLayer, worn: String, combed: String) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	list.add_child(row)
-	for choice: Array in [["Vestir", accept], ["Ver de perto", closer], ["Voltar", leave]]:
-		_button(row, choice[0], choice[1], 18, 8).custom_minimum_size.x = 187
+	for choice: Array in [["Vestir", accept], ["Ver de perto", closer], ["Rosto", face_wanted.emit], ["Voltar", leave]]:
+		_button(row, choice[0], choice[1], 18, 8).custom_minimum_size.x = 137
 	refresh()
 	(dresses[dress] as Button).grab_focus()
 
