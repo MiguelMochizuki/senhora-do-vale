@@ -1,10 +1,12 @@
+> **Aviso: contém a história inteira. Bebel, se for você, pare aqui: o resto é surpresa.**
+
 # Regras do jogo
 
-Os números e as condições do duelo da Missão 1.
+As regras e os números de cada sistema, conferidos no código em 22/12/2026. A história está em `HISTORIA.md` e o estado de cada requisito em `REQUISITOS.md`. Quem mudar um número no jogo muda aqui também.
 
-## O Tordo
+## Duelo com Mindinho (Missão 1)
 
-A jogadora pode manter o motivo em segredo ou pagar pela franqueza. O duelo segue o livro de diálogos (docs/a_senhora_do_vale_dialogos.pdf), com os números sugeridos nele, aprovados para calibrar em teste:
+A jogadora pode manter o motivo em segredo ou pagar pela franqueza. O duelo segue o livro de diálogos (`DIALOGOS.md`), com os números sugeridos nele, aprovados para calibrar em teste:
 
 - Desconfiança começa em 30, Interesse e Exposição em 0. A primeira resposta (1.2) já mexe nos medidores. O tom de cada opção não aparece: ela vê só a frase.
 - Duas abordagens (Dever, Ambição, Luto), depois a isca (1.4) e o veredicto (1.6). Ameaça (exige o corredor) e Verdade encerram o duelo na hora.
@@ -14,6 +16,140 @@ A jogadora pode manter o motivo em segredo ou pagar pela franqueza. O duelo segu
 - Recusa abre três alavancas (Royce, a carta do baú, a moeda das celas do céu), cada uma levando à segunda subida (1.9d) com permissão plena, e a fuga noturna com ou sem Mya (1.10).
 - Despedidas nos Portões (1.11): Robin, Harry (pode entrar na escolta, com afeto), Mya e, na vigiada, Lothor.
 
-Os valores estão em data/dialogues/tordo.json.
+Os valores estão em `data/dialogues/tordo.json`.
 
-A Porta da Lua habilita Ameaça. Após recusa, Royce abre nova audiência. A revelação sobre Theon sobrevive à negociação. A fuga abre mão da escolta e do estandarte. Lothor é obrigatório na permissão vigiada. O roteiro completo está em HISTORIA.md.
+A Porta da Lua habilita Ameaça. Após recusa, Royce abre nova audiência. A revelação sobre Theon sobrevive à negociação. A fuga abre mão da escolta e do estandarte. Lothor é obrigatório na permissão vigiada. O roteiro completo está em `HISTORIA.md`.
+
+## A Estrada (Missão 2)
+
+As paradas dependem das escolhas da Missão 1:
+
+| Parada | Quando aparece |
+|---|---|
+| Portões da Lua, Montanhas da Lua, Estalagem da Encruzilhada, Fosso Cailin, Estrada do Rei | Sempre |
+| O corvo de Lothor | Só com Lothor na escolta |
+| Gêmeas | Só viajando com o estandarte |
+| Gargalo | Só viajando disfarçada |
+
+- **Compostura nas Gêmeas:** começa em 0 e cada resposta soma ou tira pontos, de -50 a +20. Com 30 ou mais, Walder fica devendo um favor. Abaixo de 0, a notícia chega a Roose e os Olhos dos Bolton sobem 1.
+- **Cavalo:** trote de 7,5 m/s e galope de 11,5 m/s.
+- **Cavaleiros do Vale:** perseguem quem fugiu do Ninho. Saem 21 m atrás, ou 30 m com Mya na escolta. Começam a 8 m/s e aceleram até 93% do galope. Ela escapa ao percorrer 170 m e é alcançada a menos de 2,4 m.
+- **Emboscadas:** Corvos de Pedra se ela responder com frieza a Shella; salteadores depois da estalagem, só com até dois companheiros; desertores depois de Fosso Cailin, sempre.
+
+## Combate
+
+| Ação | Tecla | Custo em fôlego |
+|---|---|---|
+| Golpe, em sequência de até três | Botão esquerdo ou E | 12 |
+| Guarda | Botão direito ou Q | 24 por golpe recebido |
+| Esquiva | Espaço | 20 |
+
+- O fôlego vai até 100 e volta 26 por segundo quando ela não está atacando nem em guarda.
+- Aparar é levantar a guarda até 0,24 s antes do golpe. Não gasta fôlego e deixa o inimigo aberto por 1,5 s; nesse tempo, a proteção dele vale zero.
+- Sem fôlego, a guarda quebra e ela cambaleia por 0,7 s.
+- **Dano não linear**, a mesma regra para ela e para os inimigos: `dano = força² ÷ (força + proteção)`, sobre 100 de vida. Cada ponto de proteção vale menos que o anterior, o golpe forte rende mais que a sua força, e todo golpe tira pelo menos 1.
+
+| Quem apanha | Proteção | Golpe comum | Terceiro golpe |
+|---|---|---|---|
+| Salteador | 10 | 28 | 38 |
+| Corvo de Pedra | 15 | 25 | 35 |
+| Desertor | 22 | 22 | 31 |
+| Caçador de Ramsay | 28 | 20 | 29 |
+| Qualquer inimigo aberto | 0 | 36 | 46 |
+| Eleonora | 15 | 19 | 26 |
+
+- A força é 36 no golpe comum e 46 no terceiro. A dos inimigos é 80% disso. A vida aparece em cinco marcas.
+- Depois de dois golpes seguidos, o inimigo se defende e revida mais rápido. Golpes nesse revide machucam, mas não o interrompem: a saída é aparar ou esquivar.
+- **Impacto de um golpe**, igual para ela e para os inimigos: o jogo para por um instante (hit stop, 0,05 s no inimigo e 0,07 s nela), quem apanha clareia, cambaleia e é empurrado (knockback, de 20 a 55 cm). Depois fica um tempo sem levar outro golpe (i-frames): 0,9 s ela, 0,2 s eles. O terceiro golpe seguido empurra mais.
+- Vêm dois inimigos, mais um por companheiro, até quatro no total. O primeiro é sempre dela.
+- Ninguém morre em cena: quem perde larga as armas. Se ela cai, a luta recomeça mais fácil: até três derrotas, cada uma dá mais 8 de proteção a ela e deixa os inimigos 0,14 s mais lentos.
+
+## Winterfell (Missão 3)
+
+### Olhos dos Bolton
+
+Vão de 0 a 5 e passam de uma missão para outra. Um corvo de Lothor não interceptado soma 1 na chegada.
+
+- Guardas, Ramsay e Roose enxergam a 6 m, mais 0,45 m por olho. Agachada, a distância cai para 73%. Paredes escondem, e pelas costas eles só percebem quem está muito perto.
+- Ser vista só pesa se ela correr ou chegar a menos de 2,3 m. Depois de 1,25 s assim, sobe 1 olho. Na fuga, basta estar em pé.
+- Cada 28 s sem ser vista tira 1 olho. Algumas respostas também sobem ou descem o medidor.
+- Quanto mais olhos, mais rápidas as rondas. Com 3 ou mais, o canil fica vigiado até ela falar com o menino ou com a lavadeira, e Roose nega a audiência a quem não fez favor nem descobriu o que ele quer.
+- Com 5, ela vira hóspede: presa no quarto antigo, foge pela terceira pedra e os olhos caem 3.
+
+### Nome de Theon
+
+Vai de 0 a 100. Paciência e escuta sobem o Nome; ordem, pressa e pena derrubam.
+
+| Lembrança | Onde | Nome |
+|---|---|---|
+| Arco | Canil | +12 |
+| Torta | Cozinha | +12 |
+| Robb | Bosque Sagrado, depois da torta | +14, ou -5 se ela falar por Robb |
+| Portão | Bosque Sagrado, na hora da saída | +18 |
+
+| Nome | O que muda |
+|---|---|
+| 45 | Aceita descer às criptas |
+| 50 | Ela pode dizer o nome dele no bosque |
+| 65 | Salta da muralha sem hesitar |
+| 35 a 69 | Hesita diante de Ramsay, e a resposta dela decide |
+| 70 | Coloca-se entre ela e Ramsay |
+
+Abaixo de 65, na muralha, ele hesita. Se os dois viveram a lembrança do arco, ela pode estender a mão esquerda. Abaixo de 35, ele não sai sem que ela recuse deixá-lo.
+
+### Saídas
+
+- **Barganha:** Roose aceita trigo, não agressão ou uma promessa futura, e vira aliado político.
+- **Criptas** e **muralha:** Roose vira inimigo.
+- Em qualquer uma, Theon escolhe diante de Ramsay conforme o Nome.
+
+## Rumo à Muralha (Missão 4)
+
+Na fuga dos cães, a primeira resposta escolhe o caminho:
+
+| Caminho | Vantagem inicial | Velocidade das tochas | Particularidade |
+|---|---|---|---|
+| Correr | 44 m | 4,3 m/s | Theon cansa mais: 15 de fôlego por segundo |
+| Riacho | 27 m | 4,9 m/s, ou 1,9 m/s com ela na água | Nome +5 |
+| Perguntar a Theon | 32 m | 4,3 m/s | Os cães param por 15 s; Nome +10 |
+
+- Theon tem fôlego de 0 a 100. Correr gasta e andar recupera 20 por segundo. Em 0 ele cai, e ela volta para levantá-lo.
+- Se as tochas chegam a menos de 3 m, começa uma luta contra dois caçadores.
+- **Segredo de Bran e Rickon:** contado, a reação depende do Nome (40 e 70). Com 70, o Nome sobe 15.
+- **Pyke ou Muralha:** deixá-lo escolher pede Nome 50 e convencer pela razão pede 40; abaixo disso ele parte. Pedir sempre funciona e custa 5 de Nome.
+
+## Castelo Negro (Missão 5)
+
+### Duelo com Jon
+
+A confiança começa em 40. Ela usa até três abordagens, sem repetir, e pode parar depois da primeira.
+
+| Abordagem | Efeito |
+|---|---|
+| Contar de Bran e Rickon | +35 se Theon sabe do segredo e tem Nome 40 ou mais; senão, -5 |
+| Contar quem abriu o portão | +15 pela noite inteira ou por admitir que não sabe; -10 se fizer a conta |
+| Invocar a lei | +30 com Nome 70, +20 com Nome 40, +15 abaixo disso |
+| Apelo de Miguel | +15, só com Miguel aliado ou com afeto 20 |
+
+Com 70 ou mais Jon confia, de 40 a 69 tolera e abaixo de 40 rompe. Sem Theon, a conversa é outra e Jon confia.
+
+### Romance
+
+O afeto de Miguel começa em 10; o de Jon, em 0; o de Harry vem da viagem. Só adultos, só com escolha dela, e recusar todos é sempre possível.
+
+| Cena | Condição |
+|---|---|
+| Cartas, na biblioteca | Miguel 20 |
+| Estrela errante, na torre | Miguel 40, depois das cartas |
+| Confissão, na torre | Miguel 50, depois da estrela |
+| Perto do fogo, no gabinete | Jon confia, com confiança 50 |
+| Juramento, no alto da Muralha | Jon 20 e coração livre |
+| Proposta de Harry | Harry na escolta, com afeto 25 |
+| Carta de Harry | Harry no Vale, com afeto 15 |
+| Ciúme de Miguel | Atração por Jon 10 e afeto de Miguel 20 |
+
+Quando Jon confia, o afeto dele sobe 10. Os números de afeto ainda esperam a revisão de Miguel.
+
+## Gravado, mas ainda sem efeito
+
+O jogo guarda estas escolhas e nenhuma cena as usa por enquanto: o favor de Walder, o respeito dos clãs, o aviso dos Bolton nas Gêmeas, a resposta a Mindinho na estrada e a atração por Miguel.

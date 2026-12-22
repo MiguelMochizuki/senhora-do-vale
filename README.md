@@ -1,6 +1,6 @@
 # A Senhora do Vale
 
-Jogo privado em português brasileiro. No Windows deste computador, abra Jogar.cmd ou importe project.godot no Godot 4.8 e pressione F5. No Linux com Godot instalado, execute `godot --path .`. O projeto roda a partir dos fontes.
+Jogo privado em português brasileiro. No Windows deste computador, abra Jogar.cmd ou importe project.godot no Godot 4.8 e pressione F5. No Linux com Godot instalado, execute `godot --headless --import` na primeira vez e depois `godot --path .`. O projeto roda a partir dos fontes.
 
 ## O Tordo
 
@@ -82,7 +82,7 @@ O padrão de código e de comentários está em [CONTRIBUTING.md](CONTRIBUTING.m
 | [KNOWN_ISSUES](docs/KNOWN_ISSUES.md) | limitações conhecidas |
 | [TESTING](docs/TESTING.md) | como testar |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | como o código está dividido |
-| [GAME_DESIGN](docs/GAME_DESIGN.md) | regras e números do duelo |
+| [GAME_DESIGN](docs/GAME_DESIGN.md) | regras e números de cada sistema (contém a história) |
 | [ART_DIRECTION](docs/ART_DIRECTION.md) e [LIKENESS](docs/LIKENESS.md) | visual e modelos no Blender |
 | [ELEONORA_LOOKS](docs/ELEONORA_LOOKS.md) e [ELEONORA_REFERENCIAS](docs/ELEONORA_REFERENCIAS.md) | roupas, penteados e referências da Bebel |
 | [ASSET_LICENSES](docs/ASSET_LICENSES.md) | origem dos recursos |
