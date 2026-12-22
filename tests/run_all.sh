@@ -19,6 +19,9 @@ one() {
 }
 export -f one
 
+# The game reads the copies that Godot imports of the models.
+"$GODOT" --headless --import > "$OUT/importar.txt" 2>&1 || { echo "FALHOU: importação"; exit 1; }
+
 # The Eyrie walk is sensitive to a busy machine: alone, first.
 one vale 60 game_test; one vale+ler 0 game_test --read
 {
