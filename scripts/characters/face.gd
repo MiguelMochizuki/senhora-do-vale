@@ -6,28 +6,53 @@ extends RefCounted
 const PAINT = preload("res://shaders/face.gdshader")
 ## Name of the skin's material in tools/portrait.py.
 const SKIN := "dfa88c"
+## What was sculpted in tools/face_room.gd: {"forma": {}, "expressoes": {}}.
+const SAVED := "res://data/characters/rosto.json"
 ## What a feeling leaves out stays as in "neutral".
 const NEUTRAL := {
-	"open": 0.95, "squint": 0.12, "droop": 0.0, "frown_lid": 0.0, "look_x": 0.0, "look_y": 0.0,
+	"open": 0.87, "squint": 0.20, "droop": 0.0, "frown_lid": 0.0, "look_x": 0.0, "look_y": 0.0,
 	"inner": 0.0, "arch": 0.0, "tail": 0.0, "squeeze": 0.0, "uneven": 0.0,
-	"smile": 0.10, "corner": 0.0, "gap": 0.0, "wet": 0.10, "blush": 0.0
+	"smile": 0.04, "corner": 0.0, "gap": 0.0, "press": 0.0, "pout": 0.0, "round_lips": 0.0, "sneer": 0.0, "skew": 0.0,
+	"cheek": 0.0, "puff": 0.0, "jaw_side": 0.0, "wet": 0.10, "blush": 0.0
 }
 const POSES := {
 	"neutral": {},
-	"feliz": {"open": 0.88, "squint": 0.72, "arch": 2.0, "inner": 1.5, "smile": 0.95, "gap": 3.4, "wet": 0.22, "blush": 0.14},
-	"raiva": {"open": 0.90, "squint": 0.50, "frown_lid": 0.85, "inner": -6.5, "arch": -2.5, "squeeze": 1.3, "smile": -0.05, "corner": -0.40},
-	"desconfiada": {"open": 0.80, "squint": 0.50, "frown_lid": 0.35, "inner": -3.0, "arch": -1.0, "squeeze": 0.5, "uneven": 5.5,
-		"look_x": 3.0, "smile": 0.0, "corner": -0.12},
-	"triste": {"open": 0.82, "squint": 0.26, "droop": 1.0, "inner": 8.5, "arch": -1.5, "tail": -2.5, "squeeze": 0.7,
-		"look_y": -1.6, "smile": -0.10, "corner": -0.45, "gap": 0.7, "wet": 1.0, "blush": 0.08},
-	"terna": {"open": 0.86, "squint": 0.42, "droop": 0.30, "inner": 3.8, "arch": 1.0, "smile": 0.48, "wet": 0.50, "blush": 0.16},
-	"medo": {"open": 1.22, "inner": 6.5, "arch": 4.0, "tail": -1.0, "squeeze": 0.9, "smile": -0.12, "corner": -0.20, "gap": 2.4, "wet": 0.55}
+	"feliz": {"open": 0.88, "squint": 0.66, "arch": 2.0, "inner": 1.0, "smile": 0.95, "gap": 4.0, "cheek": 0.9, "wet": 0.22, "blush": 0.14},
+	"discreto": {"open": 0.90, "squint": 0.34, "arch": 0.8, "smile": 0.46, "cheek": 0.40, "wet": 0.18, "blush": 0.07},
+	"sorridente": {"open": 0.03, "squint": 0.95, "arch": 3.0, "inner": 1.5, "smile": 1.15, "gap": 6.0, "cheek": 1.2, "blush": 0.18},
+	"surpresa": {"open": 1.28, "squint": 0.0, "inner": 8.0, "arch": 9.0, "tail": 4.0, "smile": 0.0, "gap": 8.0, "round_lips": 0.55, "wet": 0.25},
+	"triste": {"open": 0.80, "squint": 0.28, "droop": 1.0, "inner": 13.0, "arch": 0.5, "tail": -3.5, "squeeze": 0.7,
+		"look_y": -1.4, "smile": -0.10, "corner": -0.50, "gap": 1.1, "wet": 1.0, "blush": 0.08},
+	"medo": {"open": 1.22, "squint": 0.22, "inner": 9.0, "arch": 4.5, "tail": -1.0, "squeeze": 0.9, "smile": -0.12, "corner": -0.25,
+		"gap": 3.2, "wet": 0.55},
+	"irritada": {"open": 0.86, "squint": 0.42, "frown_lid": 0.60, "inner": -4.0, "arch": -1.0, "squeeze": 1.0, "smile": -0.05,
+		"corner": -0.28, "press": 0.35},
+	"raiva": {"open": 0.90, "squint": 0.55, "frown_lid": 0.95, "inner": -7.0, "arch": -2.0, "squeeze": 1.6, "smile": -0.08,
+		"corner": -0.45, "press": 0.15, "gap": 1.4, "sneer": 0.25},
+	"determinada": {"open": 0.88, "squint": 0.36, "frown_lid": 0.42, "inner": -3.0, "arch": -0.5, "squeeze": 0.45, "smile": 0.0,
+		"corner": -0.08, "press": 0.25},
+	"desconfiada": {"open": 0.80, "squint": 0.50, "frown_lid": 0.35, "inner": -3.0, "arch": -1.0, "squeeze": 0.5, "uneven": 6.0,
+		"look_x": 3.0, "smile": 0.0, "corner": -0.12, "skew": 0.16},
+	"terna": {"open": 0.86, "squint": 0.42, "droop": 0.30, "inner": 3.8, "arch": 1.0, "smile": 0.42, "cheek": 0.45, "wet": 0.50, "blush": 0.16},
+	"nojo": {"open": 0.78, "squint": 0.62, "frown_lid": 0.45, "inner": -4.5, "arch": 0.5, "squeeze": 1.1, "smile": -0.10, "corner": -0.45,
+		"gap": 1.8, "sneer": 1.0, "cheek": 0.35, "skew": 0.10},
+	"decepcionada": {"open": 0.42, "droop": 0.5, "look_y": -6.0, "inner": 5.0, "arch": -1.5, "tail": -2.0, "squeeze": 1.0,
+		"smile": -0.08, "corner": -0.45, "press": 0.35, "wet": 0.4}
 }
 ## Speed of each group: eyes arrive before the brows, and the mouth last.
-const PACE := {"open": 13.0, "squint": 11.0, "look_x": 16.0, "look_y": 16.0, "wet": 1.6, "blush": 1.8, "smile": 6.0, "corner": 6.0, "gap": 7.0}
+const PACE := {"open": 13.0, "squint": 11.0, "look_x": 16.0, "look_y": 16.0, "wet": 1.6, "blush": 1.8, "smile": 6.0, "corner": 6.0, "gap": 7.0, "press": 6.0, "cheek": 6.0}
 
 ## Raises her left brow for one gesture, from 0 to 1.
 var lift := 0.0
+
+## How much of the feeling shows, and a second feeling mixed in.
+var strength := 1.0
+var also := ""
+var also_strength := 0.0
+## False keeps her from blinking and looking about.
+var restless := true
+## POSES with what was changed in the face room.
+var poses := POSES.duplicate(true)
 
 var _paint := ShaderMaterial.new()
 var _now := NEUTRAL.duplicate()
@@ -36,6 +61,18 @@ var _warmth := 0.21
 
 func _init() -> void:
 	_paint.shader = PAINT
+	if FileAccess.file_exists(SAVED):
+		sculpt(JSON.parse_string(FileAccess.get_file_as_string(SAVED)))
+
+
+## Gives her the features and poses of the face room.
+func sculpt(saved: Dictionary) -> void:
+	for key: String in saved.get("forma", {}):
+		var value: Variant = saved.forma[key]
+		_paint.set_shader_parameter(key, Color.html(value) if value is String else value)
+	for mood: String in saved.get("expressoes", {}):
+		if poses.has(mood):
+			poses[mood] = saved.expressoes[mood].duplicate()
 
 
 ## Paints the skin of [param portrait]. False if it has none.
@@ -59,20 +96,26 @@ func make_up(fashion: Dictionary) -> void:
 
 ## One tick. [param syllable] opens the mouth in speech, from 0 to 1.
 func move(feeling: String, clock: float, delta: float, syllable: float) -> void:
-	var goal: Dictionary = POSES.get(feeling, {})
+	var goal: Dictionary = poses.get(feeling, {})
+	var second: Dictionary = poses.get(also, {})
 	for key: String in NEUTRAL:
-		_now[key] = lerpf(_now[key], goal.get(key, NEUTRAL[key]), 1.0 - exp(-PACE.get(key, 8.0) * delta))
+		var rest: float = poses.neutral.get(key, NEUTRAL[key])
+		var aim: float = rest + (goal.get(key, rest) - rest) * strength + (second.get(key, rest) - rest) * also_strength
+		_now[key] = lerpf(_now[key], aim, 1.0 - exp(-PACE.get(key, 8.0) * delta))
 	# Eyes rest on a point and jump to the next one; they do not slide.
 	var beat := floorf(clock / 1.3)
 	var drift := Vector2(sin(beat * 12.9), 0.5 * sin(beat * 7.3)) * 1.1
 	var open: float = _now.open * _blink(clock) + 0.02 * sin(clock * 1.9)
+	if not restless:
+		drift = Vector2.ZERO
+		open = _now.open
 	_paint.set_shader_parameter("lids", Vector2(open, open - 0.012 * _now.uneven))
 	_paint.set_shader_parameter("gaze", Vector2(_now.look_x, _now.look_y) + drift)
 	var up: float = 1.6 * syllable + 0.5 * sin(clock * 0.8)
 	_paint.set_shader_parameter("brow_inner", Vector2(_now.inner + up, _now.inner + up + 0.5 * _now.uneven + 2.0 * lift))
 	_paint.set_shader_parameter("brow_arch", Vector2(_now.arch + up, _now.arch + up + _now.uneven + 6.0 * lift))
 	_paint.set_shader_parameter("brow_tail", _now.tail)
-	for key: String in ["squint", "droop", "frown_lid", "squeeze", "smile", "corner", "wet"]:
+	for key: String in ["squint", "droop", "frown_lid", "squeeze", "smile", "corner", "wet", "press", "pout", "round_lips", "sneer", "skew", "cheek", "puff", "jaw_side"]:
 		_paint.set_shader_parameter(key, _now[key])
 	_paint.set_shader_parameter("gap", _now.gap * (1.0 - 0.4 * syllable) + 7.0 * syllable)
 	_paint.set_shader_parameter("blush", _warmth + _now.blush)

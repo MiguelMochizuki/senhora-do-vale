@@ -17,6 +17,7 @@ func lamp(turn: Vector3, energy: float, dye: String) -> void:
 
 func run() -> void:
 	root.size = Vector2i(1600, 900)
+	root.msaa_3d = Viewport.MSAA_4X
 	var air := WorldEnvironment.new()
 	air.environment = Environment.new()
 	air.environment.background_mode = Environment.BG_COLOR

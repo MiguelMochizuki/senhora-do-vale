@@ -734,7 +734,7 @@ func _painted_features(portrait: Node3D) -> bool:
 		visage = null
 		return false
 	for side: float in [-1.0, 1.0]:
-		_ball(head, Vector3(side * 0.119, -0.012, -0.004), Vector3(0.028, 0.062, 0.038), skin).rotation.z = -side * 0.12
+		_ball(head, Vector3(side * 0.110, -0.014, -0.006), Vector3(0.028, 0.062, 0.038), skin).rotation.z = -side * 0.12
 	return true
 
 

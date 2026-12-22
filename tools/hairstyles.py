@@ -82,7 +82,7 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
         rows = []
         for k in range(29):
             phi = pi*(k/28-.5)
-            rows.append([tuple(dome(Vector((cos(phi)*sin(j*pi/28), sin(phi), cos(phi)*cos(j*pi/28))), -.004))
+            rows.append([tuple(dome(Vector((cos(phi)*sin(j*pi/28), sin(phi), cos(phi)*cos(j*pi/28))), -.009))
                          for j in range(56)])
         grid("Cap", rows, dyes[1])
 
@@ -99,9 +99,11 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
             d = slerp(a, b, t)
             if far:
                 d = d.lerp(slerp(slerp(a, over, t), slerp(over, b, t), t), far).normalized()
-            p = dome(d, lift*sin(pi*min(1, t*1.25+.06))+.0025*sin(9*t+phase))
+            p = dome(d, lift*sin(pi*min(1, t*1.25+.06))+.0035+.0025*sin(9*t+phase))
             p.y -= bow*sin(pi*t)
             p.x += side*bow*.35*sin(pi*t)
+            if name == "Comb":
+                p -= d*.007*max(0, 1-9*t)
             return p
         strand(name, path, lambda t: radius*(root+(1-root)*sin(pi*min(1, t*.9+.1))**.6)*(1-(1-tip)*t**4),
                rng.choice(dyes[1:4]+[dyes[4]]), 22, GLINT if rng.random() < glint else None)
@@ -176,7 +178,7 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
                 back = 1.98+.05*(i-count+front) if ahead else 1.80*(i+.5)/(count-front)
                 a = way(along(part, max(.05, min(1, 1.0-back/2.02))))
                 equator = Vector((s*sin(back), -.12, -cos(back))).normalized()
-                long = length+.05*sin(i*2.3)-(.12 if ahead else .05*sin(back))
+                long = length+.075*sin(i*2.3)-(.12 if ahead else .05*sin(back))
                 phase = rng.uniform(-.25, .25)+back*1.1
                 puff = volume+.010+.012*rng.random()
                 turn = .30+.05*back/2.1
@@ -185,7 +187,7 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
                 def lock(t):
                     if t < turn:
                         f = t/turn
-                        p = dome(slerp(a, equator, f), puff*sin(f*pi/2)+.006*sin(pi*f))
+                        p = dome(slerp(a, equator, f), puff*sin(f*pi/2)+.006*sin(pi*f)-.002*max(0, 1-5*f))
                         if back > 1.4:
                             # The front locks clear the brow before they fall.
                             p.y += .040*(back-1.4)*sin(pi*f)
@@ -204,14 +206,14 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
                         p.z -= (.19*aside+.035)*f**.9
                         p.x -= s*.050*aside*f
                     return p
-                strand("Tail", lock, lambda t: ((.0105 if ahead else .0215)+volume*.3)*(.42+.58*min(1, 3.5*t))*(1-t**2.6)+.0003,
-                       dyes[(i*2+1) % 5], 40, GLINT if i % 2 else None)
+                strand("Tail", lock, lambda t: ((.0105 if ahead else .0215)+volume*.3)*(.42+.58*min(1, 3.5*t))*(1-.90*t**3)+.0003,
+                       dyes[(i*2+1) % 5], 40, flat=(1.55, .42))
                 if i % 2:
                     # Single hairs that stray from the lock keep the edge soft.
                     drift, start = rng.uniform(-.012, .012), rng.uniform(.10, .28)
-                    strand("Tail", lambda t: lock(start+(1.03-start)*t)+Vector((s*(.012+.012*t), 0, 0))*(1 if back > .9 else 0)
-                           +Vector((drift*t, .004, -(.014+.012*t) if back < 1.3 else 0)),
-                           lambda t: .0026*(1-t**3)+.0002, dyes[2], 40)
+                    strand("Tail", lambda t: lock(start+(1.03-start)*t)+min(1, 3*t)*(Vector((s*(.007+.012*t), 0, 0))*(1 if back > .9 else 0)
+                           +Vector((drift*t, 0, -(.008+.012*t) if back < 1.3 else 0))),
+                           lambda t: .0015*min(1, 6*t)*(1-t**3)+.0002, dyes[2], 40)
 
     def on_face(x, y, lift):
         """A point just above her skin, or above the skull where that is higher."""
@@ -236,16 +238,17 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
                 for x, y, lift in ((.010, .134, .007), (.038, .119, .006), (.067, .095, .006), (.091, .060, .006), (.106, .018, .006), (.1135, -.028, .007)):
                     line.append(on_face(s*(x+.30*o), y+o*(.9 if y > .05 else .4), lift+.10*o)-Vector((0, 0, .75*o)))
                 long = length-.02*i+.03*rng.random()
-                for f in (.12, .34, .62, 1.0):
-                    line.append(Vector((s*(.119+.014*sin(pi*f)+.012*sin(8*f+phase)+.35*o), -.028-long*f,
-                                        .046+.085*f**.8+.012*sin(9*f+phase+1)-.9*o)))
-                strand("Tail", lambda t: along(line, t), lambda t: (.0125-.0010*i)*(.45+.55*min(1, 4*t))*(1-t**4)+.0003,
-                       dyes[(2*i+1) % 4], 46, hold=.50)
+                for f in (.14, .28, .42, .56, .70, .85, 1.0):
+                    line.append(Vector((s*(.117+.016*sin(pi*f)+.019*sqrt(f)*sin(10*f+phase)+.35*o), -.028-long*f,
+                                        .056+.075*f+.015*sqrt(f)*sin(10*f+phase+1.4)-.9*o)))
+                strand("Tail", lambda t: along(line, t), lambda t: (.0135-.0008*i)*(.45+.55*min(1, 4*t))*(1-.90*t**3)+.0003,
+                       dyes[(2*i+1) % 4], 46, hold=.50, flat=(1.35, .45))
                 strand("Tail", lambda t: along(line, .1+.9*t)+Vector((-s*.004*t, .004, .004+.006*t)),
                        lambda t: .0022*(1-t**3)+.0002, dyes[2], 40, hold=.45)
 
-    def down():
-        """Short fine hairs along the hairline, so it does not start as a wall."""
+    def down(reach):
+        """Short fine hairs along the hairline, so it does not start as a wall.
+        `reach`: how far they run back into the hair."""
         for s in (-1, 1):
             for i in range(30):
                 a = .06+.36*i/29
@@ -253,19 +256,8 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
                 low = .003+.006*rng.random()
                 x, y = s*p.x*(.97+.02*rng.random()), p.y-low
                 lean = rng.uniform(.016, .030)
-                strand("Down", lambda t: on_face(x+s*lean*t*(1-.3*t), y+(low+.022)*t, .0006+.0060*t*t),
+                strand("Down", lambda t: on_face(x+s*lean*t*(1-.3*t), y+(low+reach)*t, .0006+.0022*t*t),
                        lambda t: .0009*(.15+.85*t), dyes[2+i % 2], 8)
-
-    def twist(points, wide, radius, turns, lift=.022, name="Rope"):
-        """Two locks wound around each other along the head."""
-        d = [way(p) for p in points]
-        for k in range(2):
-            def ply(t):
-                e = slerp(slerp(d[0], d[1], t), slerp(d[1], d[2], t), t)
-                p = dome(e, lift*min(1, .2+4*t))
-                phase = turns*tau*t+k*pi
-                return p+Vector((0, wide*sin(phase), 0))+e*wide*cos(phase)
-            strand(name, ply, lambda t: radius*(.55+.45*sin(pi*min(1, t+.12))), dyes[2+k], 48, GLINT)
 
     def plait(points, wide, thick, turns, lift=.020, segments=100, wobble=0.0):
         d = [way(p) for p in points]
@@ -302,15 +294,17 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
             return CENTRE+ray*(sum(near[4:])/5)+ray.normalized()*gap
         return outer
 
+    def laid(points, outer, gap):
+        """A smooth line over the hair, through three places on her head."""
+        d = [way(p) for p in points]
+        spots = [outer(slerp(slerp(d[0], d[1], t), slerp(d[1], d[2], t), t), gap) for t in (i/40 for i in range(41))]
+        for _ in range(5):
+            spots = spots[:1]+[(a+2*b+c)/4 for a, b, c in zip(spots, spots[1:], spots[2:])]+spots[-1:]
+        return lambda t: along(spots, max(0, min(1, t)))
+
     def hugged(points, wide, thick, turns, outer, gap, segments=130, laced=True):
         """A plait that lies flat on the hair, laced with a silver thread or not."""
-        d = [way(p) for p in points]
-        spots = [outer(slerp(slerp(d[0], d[1], t), slerp(d[1], d[2], t), t), gap*min(1, .2+5*t)) for t in (i/40 for i in range(41))]
-        for _ in range(3):
-            spots = spots[:1]+[(a+2*b+c)/4 for a, b, c in zip(spots, spots[1:], spots[2:])]+spots[-1:]
-
-        def path(t):
-            return along(spots, max(0, min(1, t)))
+        path = laid(points, outer, gap)
         braid("Plait", path, wide, thick, turns, segments, out=lambda p: p-CENTRE)
 
         def lace(t):
@@ -320,6 +314,18 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
             return path(t)+ahead.cross(up)*wide*.8*size*sin(turns*tau*t)+up*(thick+wide*.35)*size
         if laced:
             strand("Thread", lace, lambda t: .0013, SILVER, 150)
+
+    def twist(points, wide, radius, turns, outer, gap=.004):
+        """Two locks wound around each other, lying on the hair."""
+        path = laid(points, outer, gap)
+        for k in range(2):
+            def ply(t):
+                p = path(t)
+                up = (p-CENTRE).normalized()
+                ahead = (path(min(1, t+.01))-path(max(0, t-.01))).normalized()
+                phase = turns*tau*t+k*pi
+                return p+wide*min(1, .2+6*t)*(ahead.cross(up)*sin(phase)+up*cos(phase))
+            strand("Rope", ply, lambda t: radius*(.35+.65*sin(pi*min(1, t+.10))), dyes[2+k], 60)
 
     def bun(knot, size, turns=7, pearls=False):
         bead(knot, size*.86, dyes[1])
@@ -356,7 +362,7 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
                 comb(start, ring((pi+s*(.35+2.3*f))/tau % 1), .0195, .007, tip=.85)
 
     cap()
-    down()
+    down(.004 if style in ("vale", "ondas", "norte", "rede") else .022)
     if style == "ondas":
         # A deep side part and long waves, let down for the night.
         loose(ASIDE, front=0)
@@ -367,9 +373,10 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
         loose(MIDDLE, front=0)
         curtain(MIDDLE)
         # Two plaits from the temples cross behind and make the low crown.
+        outer = combed()
         for s in (-1, 1):
-            plait([(s*.104, .088, .062), (s*.150, .062, -.070), (-s*.062, .012, -.200)], .0155, .0122, 9, .026+.012*(s > 0), 140, .62)
-            twist([(s*.128, .020, -.020), (s*.120, -.020, -.120), (s*.004, -.050, -.190)], .0085, .0115, 3.5, .034)
+            hugged([(s*.096, .092, .068), (s*.152, .074, -.070), (-s*.062, .022, -.200)], .0120, .0094, 11, outer, .002+.005*(s > 0), 140, False)
+            twist([(s*.128, .020, -.020), (s*.120, -.020, -.120), (s*.004, -.050, -.190)], .0070, .0095, 4, outer)
         clip = Vector((0, -.048, -.242))
         bead(clip, .0125, SILVER)
         for s in (-1, 1):
@@ -454,9 +461,10 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
     elif style == "norte":
         loose(MIDDLE, count=42, volume=.010, front=0, wavy=1.2)
         curtain(MIDDLE, count=6)
+        outer = combed()
         braid("Crown", lambda t: ring(t)+way(ring(t))*(.004+.004*sin(5*tau*t)+.003*sin(3*tau*t+1)), .0245, .0195, 13, 220)
         for s in (-1, 1):
-            twist([(s*.118, .040, .030), (s*.150, .010, -.070), (s*.016, .030, -.200)], .0100, .0135, 3.5, .034)
+            twist([(s*.118, .040, .030), (s*.150, .010, -.070), (s*.016, .030, -.200)], .0080, .0110, 4, outer)
     elif style == "ninguem":
         nape = (0, -.040, -.165)
         swept(nape, 23, .0205, .014, spread=.030)
@@ -593,8 +601,7 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
                 p.x += wave*sin(13*fall+phase)
                 p.z += .7*wave*cos(13*fall+phase)
                 return p
-            strand("Tail", tail, lambda t: .0175*(.55+.45*min(1, 6*t))*(1-t**3)+.0003, dyes[k % 5], 34,
-                   GLINT if r > .55 else None)
+            strand("Tail", tail, lambda t: .0175*(.55+.45*min(1, 6*t))*(1-.7*t**3)+.0003, dyes[k % 5], 34, flat=(1.5, .5))
         # Plaits run back from the temples into the tail.
         for s in (-1, 1):
             for j in range(2):

@@ -1,12 +1,14 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 
-// Eleonora's hair. UV runs around each lock (x) and along it (y), which
-// gives the direction of the strands: fine streaks follow it and the light
-// slides across it in two soft bands, like silk.
+// Eleonora's hair. UV runs around each lock (x) and along it (y). UV2.x is
+// half the width of a flat lock, in decimetres, and 0 for a round one; UV2.y
+// is 1 where the lock ends in loose hairs. Fine strands run along every lock,
+// of the same thickness on all of them, and the light slides across them in
+// two soft bands, like silk.
 uniform vec4 pigment : source_color;
-uniform vec4 blend : source_color = vec4(0.36, 0.175, 0.105, 1.0);
-uniform vec4 gloss : source_color = vec4(1.0, 0.72, 0.46, 1.0);
+uniform vec4 blend : source_color = vec4(0.265, 0.130, 0.082, 1.0);
+uniform vec4 gloss : source_color = vec4(1.0, 0.70, 0.46, 1.0);
 uniform vec3 motion;
 
 float hash(float n) { return fract(sin(n*127.1)*43758.5453); }
@@ -19,26 +21,56 @@ void fragment() {
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }
 	// The exported tangents turn around the lock, so the binormal follows it.
 	vec3 along = normalize(BINORMAL+vec3(0.0, 1e-5, 0.0));
-	float id = floor(UV.y)*17.0;
-	float fine = streak(UV.x*34.0+id)*0.6+streak(UV.x*90.0+id*3.0)*0.4;
-	vec3 base = mix(pigment.rgb, blend.rgb, 0.62);
-	base *= 0.74+0.5*fine;
-	// Locks darken where they tuck under each other, with no hard line.
+	float v = 1.0-UV.y; // as portrait.py wrote it
+	float id = floor(v)*17.0;
+	float t = clamp((v-floor(v))/0.98, 0.0, 1.0);
+	bool flat_lock = UV2.x > 0.001;
+	// Across the lock, in millimetres.
+	float s = cos(UV.x*TAU);
+	float x = flat_lock ? s*UV2.x*100.0 : UV.x*42.0;
+	x += 1.1*sin(t*5.0+id);
+	float px = 1700.0*abs(VERTEX.z)/(PROJECTION_MATRIX[1][1]*VIEWPORT_SIZE.y);
+	// A lock narrows towards its end, and its hairs gather there.
+	px /= UV2.y > 0.5 ? 1.0-0.85*t*t*t : 1.0;
+	float near = 1.0-smoothstep(0.20, 0.75, px);
+	float clump = streak(x*0.22+id);
+	float lockl = mix(0.5, streak(x*0.75+id*3.0), 1.0-smoothstep(0.7, 2.2, px));
+	float fine = mix(0.5, streak(x*2.6+id*7.0), near);
+	float grain = clump*0.36+lockl*0.34+fine*0.30;
+
+	if (UV2.y > 0.5) {
+		// Hairs of different lengths, not a blade, in a few groups: thinner
+		// ones would break into dots from where the player stands.
+		float hair = streak(s*3.2+id*5.0);
+		if (t > 0.84+0.22*hair) { discard; }
+	}
+
+	vec3 base = mix(pigment.rgb, blend.rgb, 0.84);
+	base *= 0.66+0.86*grain;
+	base *= mix(0.82, 1.06, smoothstep(0.0, 0.35, t));
+	base = mix(base, base*vec3(1.18, 1.04, 0.92), 0.8*smoothstep(0.45, 1.0, t));
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	base *= mix(0.50, 1.0, smoothstep(0.05, 0.55, facing));
+	if (flat_lock) {
+		// Sheets lie over each other: only their rims sink a little.
+		base *= mix(0.74, 1.0, smoothstep(1.0, 0.72, abs(s)));
+		base *= mix(0.70, 1.0, smoothstep(0.0, 0.40, facing));
+	} else {
+		base *= mix(0.42, 1.0, smoothstep(0.05, 0.60, facing));
+	}
 	vec3 lamp = normalize(vec3(-0.30, 0.80, 0.55));
 	vec3 middle = normalize(lamp+VIEW);
-	vec3 shifted = normalize(along+NORMAL*(0.10+0.16*(fine-0.5)));
-	float across = sqrt(max(0.0, 1.0-pow(dot(shifted, middle), 2.0)));
-	vec3 second = normalize(along-NORMAL*(0.22+0.2*(fine-0.5)));
-	float wide = sqrt(max(0.0, 1.0-pow(dot(second, middle), 2.0)));
+	float jitter = grain-0.5;
+	vec3 shifted = normalize(along+NORMAL*(0.10+0.34*jitter));
+	float across = sqrt(max(0.0, 1.0-pow(abs(dot(shifted, middle)), 2.0)));
+	vec3 second = normalize(along-NORMAL*(0.22+0.40*jitter));
+	float wide = sqrt(max(0.0, 1.0-pow(abs(dot(second, middle)), 2.0)));
 	float lit = smoothstep(-0.15, 0.6, dot(NORMAL, lamp));
-	float shine = pow(across, 70.0)*0.62*lit*(0.5+fine);
-	float glow = pow(wide, 14.0)*0.30*lit;
+	float shine = pow(across, 60.0)*lit*(0.25+1.5*grain*grain);
+	float glow = pow(wide, 12.0)*0.34*lit;
 	ALBEDO = base;
-	float key = smoothstep(-0.2, 0.85, dot(NORMAL, lamp));
-	EMISSION = base*(vec3(0.13, 0.12, 0.15)+vec3(0.26, 0.21, 0.17)*key);
-	EMISSION += base*glow*1.6+gloss.rgb*shine*0.55;
+	float key = smoothstep(-0.3, 0.9, dot(NORMAL, lamp));
+	EMISSION = base*(vec3(0.12, 0.10, 0.12)+vec3(0.27, 0.22, 0.18)*key);
+	EMISSION += base*glow*1.7+gloss.rgb*shine*0.34;
 }
 
 void light() {
