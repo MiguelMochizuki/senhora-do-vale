@@ -84,7 +84,7 @@ O padrão de código e de comentários está em [CONTRIBUTING.md](CONTRIBUTING.m
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | como o código está dividido |
 | [GAME_DESIGN](docs/GAME_DESIGN.md) | regras e números de cada sistema (contém a história) |
 | [ART_DIRECTION](docs/ART_DIRECTION.md) e [LIKENESS](docs/LIKENESS.md) | visual e modelos no Blender |
-| [ELEONORA_LOOKS](docs/ELEONORA_LOOKS.md) e [ELEONORA_REFERENCIAS](docs/ELEONORA_REFERENCIAS.md) | roupas, penteados e referências da Bebel |
+| [ELEONORA_LOOKS](docs/ELEONORA_LOOKS.md), [ELEONORA_REFERENCIAS](docs/ELEONORA_REFERENCIAS.md) e [ELEONORA_ROSTO](docs/ELEONORA_ROSTO.md) | roupas, penteados, referências e rosto, da Bebel |
 | [ASSET_LICENSES](docs/ASSET_LICENSES.md) | origem dos recursos |
 | [HISTORIA](docs/HISTORIA.md), [REQUISITOS_NARRATIVA](docs/REQUISITOS_NARRATIVA.md), [DIALOGOS](docs/DIALOGOS.md) e [TEXTOS](docs/TEXTOS.md) | **contam a história inteira. Bebel, não abra** |
 

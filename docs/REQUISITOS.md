@@ -103,7 +103,7 @@ Referência: `ELEONORA_LOOKS.md`. Direção de beleza: Bebel.
 | RF7.7 | Guarda-roupa na pausa de todas as missões, com combinação livre | Testado |
 | RF7.8 | A escolha fica no save | Testado |
 | RF7.9 | Roupa e cabelo com física, sem atravessar o corpo | Parcial: ver `KNOWN_ISSUES.md` |
-| RF7.10 | Cor dos olhos definida pela Bebel | Planejado: hoje azul |
+| RF7.10 | Cor dos olhos definida pela Bebel | Implementado e testado: azul-claro acinzentado (ELEONORA_ROSTO.md) |
 
 ### RF8. Diário, textos e som
 

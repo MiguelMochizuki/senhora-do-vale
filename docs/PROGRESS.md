@@ -209,3 +209,11 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - **Conferido em imagem, aguarda a opinião da Bebel.** Rede em losangos, com pontos de pérola nos cruzamentos, presa entre as quatro tranças e o broche. Fio de prata trançado nas quatro.
 - **Conferido em imagem.** Pescoço mais fino e com curva até o ombro, nas oito roupas de wardrobe.py e no vestido azul.
 - **Corrigido.** O coque e a trança de ninguém tinham um vão aberto na risca. A trança de ninguém perdeu a risca torta de lado que a folha pede: hoje é penteada para trás.
+
+## Rosto, expressões e cabelo de Eleonora (22/12/2026, noite)
+
+- Rosto pintado sobre a cabeça esculpida, mais oval, e quatorze expressões conforme a folha da Bebel.
+- Ateliê do rosto (`atelie.cmd`), com controles ao vivo, desfazer e gravação automática.
+- Os doze penteados refeitos com mechas achatadas. A Bebel pausou o cabelo para cuidar do rosto primeiro.
+- Conferido: face_test, wardrobe_test, rig_test e duel_test sem falhas; dez combinações medidas, só com os cruzamentos já conhecidos.
+- Falta: suíte inteira, novos executáveis e o sim da Bebel para o rosto.
