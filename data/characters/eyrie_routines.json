@@ -1,0 +1,127 @@
+{
+ "version": 1,
+ "note": "Coordenadas no espaço do Ninho: -Z norte, +X leste. face é a rotação Y; 0 olha para o sul, PI para o norte. weight multiplica a urgência de voltar ao posto.",
+ "people": [
+  {
+   "id": "guarda_portao",
+   "role": "Guarda",
+   "watches": "portao",
+   "stops": [
+    {
+     "name": "portao",
+     "at": [
+      2.0,
+      0.0,
+      14.4
+     ],
+     "face": -1.5708,
+     "dwell": 16.0,
+     "weight": 3.0
+    },
+    {
+     "name": "lareira",
+     "at": [
+      -1.6,
+      0.0,
+      -13.6
+     ],
+     "face": 3.1416,
+     "dwell": 9.0,
+     "weight": 1.0
+    },
+    {
+     "name": "banco_leste",
+     "at": [
+      8.0,
+      0.0,
+      2.1
+     ],
+     "face": 0.0,
+     "dwell": 6.0,
+     "weight": 1.0
+    }
+   ],
+   "bark": "F.1-001"
+  },
+  {
+   "id": "guarda_salao",
+   "role": "Guarda",
+   "stops": [
+    {
+     "name": "porta_da_lua",
+     "at": [
+      6.2,
+      0.0,
+      -1.4
+     ],
+     "face": 1.5708,
+     "dwell": 7.0,
+     "weight": 1.0
+    },
+    {
+     "name": "galeria_norte",
+     "at": [
+      -4.5,
+      0.0,
+      -10.2
+     ],
+     "face": 0.0,
+     "dwell": 6.0,
+     "weight": 1.0
+    },
+    {
+     "name": "galeria_sul",
+     "at": [
+      4.5,
+      0.0,
+      10.2
+     ],
+     "face": 3.1416,
+     "dwell": 6.0,
+     "weight": 1.0
+    }
+   ],
+   "bark": "F.1-001"
+  },
+  {
+   "id": "criada",
+   "role": "Criada",
+   "stops": [
+    {
+     "name": "leito",
+     "at": [
+      -6.0,
+      0.0,
+      9.4
+     ],
+     "face": 0.0,
+     "dwell": 10.0,
+     "weight": 1.2
+    },
+    {
+     "name": "tabuleiro",
+     "at": [
+      3.0,
+      0.0,
+      -11.1
+     ],
+     "face": 3.1416,
+     "dwell": 7.0,
+     "weight": 1.0
+    },
+    {
+     "name": "banco_oeste",
+     "at": [
+      -8.0,
+      0.0,
+      2.1
+     ],
+     "face": 0.0,
+     "dwell": 5.0,
+     "weight": 0.8
+    }
+   ],
+   "bark": "F.1-002"
+  }
+ ]
+}

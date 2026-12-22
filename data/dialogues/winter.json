@@ -1,0 +1,574 @@
+{
+ "chegada": [
+  "3.1",
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  {
+   "Manter os olhos em Roose": [
+    13,
+    14,
+    "eyes:-1"
+   ],
+   "Olhar para o criado": [
+    15,
+    16,
+    "eyes:1"
+   ],
+   "Derrubar a taça": [
+    17,
+    18,
+    19,
+    "name:8"
+   ]
+  },
+  20,
+  "stage:solar"
+ ],
+ "solar": [
+  "3.2",
+  0,
+  1,
+  5,
+  {
+   "Oferecer grão": [
+    6,
+    7,
+    "favor:1",
+    "eyes:-1"
+   ],
+   "Falar do primo morto": [
+    8,
+    9,
+    10,
+    "favor:1"
+   ],
+   "Falar de casa": [
+    11,
+    12
+   ],
+   "Contar cadeiras": [
+    13,
+    14,
+    "eyes:1"
+   ]
+  },
+  15,
+  {
+   "O rio": [
+    16,
+    17,
+    18,
+    "favor:1"
+   ],
+   "A dona do Vale": [
+    19
+   ],
+   "O que ele não ensinou": [
+    20,
+    21,
+    22
+   ]
+  },
+  23,
+  "stage:galeria"
+ ],
+ "galeria": [
+  "3.3",
+  0,
+  1,
+  {
+   "Mostrar tédio": [
+    2,
+    3,
+    4,
+    5,
+    "eyes:-1"
+   ],
+   "Invocar a hospitalidade": [
+    6,
+    7
+   ],
+   "Pedir licença": [
+    8,
+    9
+   ],
+   "Provocar Ramsay": [
+    10,
+    11,
+    12,
+    "eyes:1"
+   ]
+  },
+  13,
+  {
+   "O arqueiro": [
+    14,
+    15,
+    "archer:1"
+   ],
+   "A neve": [
+    16
+   ],
+   "Ele tinha nome": [
+    17,
+    18,
+    "eyes:1"
+   ],
+   "Enfrentar Ramsay": [
+    19,
+    20,
+    "eyes:2"
+   ]
+  },
+  "stage:canil"
+ ],
+ "canil": [
+  "3.5",
+  0,
+  1,
+  2,
+  {
+   "Dizer o nome dele": [
+    3,
+    4,
+    "name:-8",
+    "eyes:1"
+   ],
+   "Perguntar pela cadela": [
+    5,
+    6,
+    7,
+    8,
+    "name:14"
+   ],
+   "Pedir o caminho do bosque": [
+    9,
+    10,
+    11,
+    "name:10"
+   ],
+   "Estender a mão": [
+    12,
+    13,
+    "name:-5"
+   ]
+  },
+  14,
+  {
+   "Vim ver os cães": [
+    15,
+    16,
+    17,
+    "name:8"
+   ],
+   "Vim te buscar": [
+    18,
+    19,
+    "name:-6"
+   ],
+   "Deixar a luva de arqueira": [
+    20,
+    21,
+    "name:15"
+   ]
+  },
+  "stage:cozinha"
+ ],
+ "cozinha": [
+  "3.7a",
+  0,
+  1,
+  {
+   "Roubar torta": [
+    2,
+    3,
+    4,
+    "name:10"
+   ],
+   "Partilhar o pão": [
+    5,
+    6,
+    7,
+    8,
+    "name:12"
+   ],
+   "Propor uma saída": [
+    9,
+    10,
+    "name:-10"
+   ],
+   "Perguntar o que ele quer": [
+    11,
+    12,
+    13,
+    "name:14"
+   ]
+  },
+  "stage:bosque"
+ ],
+ "bosque": [
+  "3.7b",
+  0,
+  1,
+  {
+   "Falar das duas verdades": [
+    2,
+    3,
+    4,
+    "name:12"
+   ],
+   "Tirar dele a culpa": [
+    5,
+    6,
+    "name:-10"
+   ],
+   "Dividir a culpa": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    "name:15"
+   ]
+  },
+  "stage:escolha"
+ ],
+ "nome": [
+  "3.7b",
+  12,
+  13,
+  14,
+  15,
+  16,
+  "name:5",
+  "named:1"
+ ],
+ "pao": [
+  "3.4a",
+  1,
+  2,
+  3,
+  "bread:1",
+  "eyes:-1"
+ ],
+ "trigo": [
+  "3.4c",
+  1,
+  2,
+  "grain:1"
+ ],
+ "menino": [
+  "3.4d",
+  1,
+  2,
+  3,
+  4,
+  5,
+  "dogs:1"
+ ],
+ "arco": [
+  "3.6a",
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  "name:12"
+ ],
+ "torta": [
+  "3.6b",
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  "name:12"
+ ],
+ "robb": [
+  "3.6c",
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  {
+   "Afirmar que Robb perdoaria": [
+    10,
+    11,
+    "name:-5"
+   ],
+   "Deixar Robb falar por si": [
+    12,
+    13,
+    14,
+    "name:14"
+   ]
+  }
+ ],
+ "portao": [
+  "3.6d",
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  "name:18"
+ ],
+ "barganha": [
+  "3.8",
+  0,
+  1,
+  2,
+  3,
+  {
+   "Não explicar": [
+    4,
+    5
+   ],
+   "Propor um julgamento": [
+    6,
+    7
+   ],
+   "Afastar os navios da costa": [
+    8,
+    9
+   ]
+  },
+  10,
+  {
+   "Trigo": [
+    11,
+    12,
+    "cost:trigo"
+   ],
+   "Não agressão": [
+    13,
+    14,
+    "cost:paz"
+   ],
+   "Promessa futura": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    "cost:promessa"
+   ]
+  },
+  20,
+  21,
+  22,
+  "route:barganha",
+  "stage:guarda"
+ ],
+ "criptas": [
+  "3.9",
+  0,
+  1,
+  2,
+  3,
+  {
+   "Entregar a tocha": [
+    4,
+    5,
+    "name:6"
+   ],
+   "Dar uma ordem": [
+    6,
+    7,
+    8,
+    "name:-20"
+   ],
+   "Mencionar duas crianças": [
+    9,
+    10,
+    11,
+    "hint:1"
+   ]
+  },
+  12,
+  13,
+  14,
+  15,
+  "route:criptas",
+  "stage:guarda"
+ ],
+ "muralha": [
+  "3.10",
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  "route:muralha",
+  "stage:guarda"
+ ],
+ "hesita": [
+  "3.10",
+  0,
+  1,
+  2,
+  3,
+  11,
+  {
+   "Estender a mão esquerda": [
+    12,
+    13,
+    14,
+    15,
+    "route:muralha",
+    "stage:guarda"
+   ],
+   "Ficar ao lado dele": [
+    18,
+    "stage:presa"
+   ],
+   "Partir sozinha": [
+    16,
+    17,
+    "route:muralha",
+    "exit:ficou"
+   ]
+  }
+ ],
+ "guarda": [
+  "3.11",
+  0,
+  1
+ ],
+ "defesa": [
+  "3.11",
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  "exit:redimido"
+ ],
+ "duvida": [
+  "3.11",
+  18,
+  19,
+  {
+   "Deixar que ele decida": [
+    20,
+    21,
+    "exit:fragil"
+   ],
+   "Dar a ordem": [
+    22,
+    23,
+    "name:-20",
+    "order:1",
+    "exit:fragil"
+   ],
+   "Apagar a lanterna": [
+    24,
+    25,
+    "exit:fragil"
+   ]
+  }
+ ],
+ "medo": [
+  "3.11",
+  26,
+  27,
+  {
+   "Prometer voltar": [
+    28,
+    29,
+    "exit:ficou"
+   ],
+   "Recusar a separação": [
+    31,
+    "stage:presa"
+   ]
+  }
+ ],
+ "presa": [
+  "3.12",
+  0,
+  1,
+  {
+   "Invocar o Vale": [
+    2,
+    3
+   ],
+   "Calcular o custo": [
+    4,
+    5,
+    6
+   ],
+   "Lembrar o quarto": [
+    7
+   ]
+  },
+  "stage:pedra"
+ ],
+ "pedra": [
+  "3.12",
+  8,
+  9,
+  10,
+  11,
+  12,
+  "eyes:-3",
+  "escape:1"
+ ]
+}

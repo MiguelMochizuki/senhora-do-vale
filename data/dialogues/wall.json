@@ -1,0 +1,14 @@
+{
+"_formato": "Mesmo formato de road.json. 'so': sem Theon. 'nomeN': Nome de Theon em N ou mais.",
+"latidos": ["4.1", {"?": "so", "do": [12], "else": [1, 2, 3, {"Correr": [4, 5, "rota:velocidade"], "Ir pelo riacho": [6, 7, 8, "nome:5", "rota:cautela"], "Perguntar a ele": [9, 10, 11, "nome:10", "rota:pao"]}]}],
+"passos": ["4.1", 13],
+"fogueira": ["4.2", {"Ficar em silêncio": [1, 2, 3, 4, "nome:10"], "Puxar conversa": [5, 6, 7, 8, "nome:5"], "Perguntar o que houve": [9, 10, 11, "nome:-15"], "Chamar para perto": [12, "nome:5"]}, {"?": "nome60", "do": [13, 14, 15, 16]}],
+"trecho1": ["4.5", 1, 2, 3, 4, 5],
+"trecho2": ["4.5", 6, 7, 8, 9, 10],
+"trecho3": ["4.5", 11, 12, 13, 14],
+"trecho4": ["4.5", 15, 16, 17, 18, "nome:10"],
+"trecho5": ["4.5", 19, 20, 21, 22, 23, 24],
+"segredo": ["4.3", 1, 2, 3, {"Contar": [4, "segredo:theon"], "Contar devagar": [5, 6, 7, "segredo:theon"], "Desistir de contar": [8, 9, "segredo:guardado"]}, {"?": "contou", "do": [{"?": "nome70", "do": [16, 17, 18, 19, 20, 21, 22, "nome:15"], "else": [{"?": "nome40", "do": [11, 12, 13, 14, 15], "else": [10]}]}]}],
+"sal": ["4.4", 1, 2, 3, {"Deixá-lo escolher": [4, 5, {"?": "nome50", "do": [6, 7, 8, "nome:25", "escolha:propria"], "else": [9, 20, 24, "escolha:mar", "parte"]}], "Convencer pela razão": [10, {"?": "nome40", "do": [11, 12, 13, "escolha:razao"], "else": [9, 20, 24, "escolha:mar", "parte"]}], "Pedir": [14, 15, 16, 17, 18, "nome:-5", "escolha:pedido"], "Deixá-lo partir": [19, 20, 21, 22, 23, 24, "nome:20", "escolha:partida", "parte"]}],
+"toupeira": ["4.6", {"?": "so", "do": [13, 14, 15], "else": [1, 2, 3, 4, 5, {"Não ensaiar": [6, "nome:10"], "Começar pelos meninos": [7, "nome:10"], "Falar por ele": [8, 9, "nome:-10"]}, 10, 11, 12]}]
+}

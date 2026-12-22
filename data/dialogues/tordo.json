@@ -1,0 +1,196 @@
+{
+  "version": 2,
+  "about": "Missão 1, O Tordo. Os textos estão em livro.json com os identificadores do livro de diálogos. Aqui ficam só a ordem, as opções, os efeitos e as condições. Números do livro, sugeridos para calibrar.",
+  "initial": {"desconfianca": 30, "interesse": 0, "exposicao": 0},
+  "duel_starts": ["duelo"],
+  "after_approach": "entre_abordagens",
+  "readings": {
+    "luto_repetido": {"line": "1.5-001", "desconfianca": 15},
+    "mesmo_tom": {"line": "1.5-002", "desconfianca": 10, "count": 3},
+    "contradicao": {"line": "1.5-003", "desconfianca": 15},
+    "repetiu": {"line": "1.5-004", "desconfianca": 20},
+    "demorou": {"line": "1.5-005", "desconfianca": 5, "seconds": 8.0},
+    "rapida": {"line": "1.5-006", "desconfianca": 5, "seconds": 1.0},
+    "confiante": {"line": "1.5-007", "below": 15},
+    "desconfiado": {"line": "1.5-008", "above": 70}
+  },
+  "nodes": {
+    "sonho": {"lines": ["1.1-000", "1.1-001", "1.1-002", "1.1-003", "1.1-004", "1.1-005", "1.1-006"], "event": "acordar", "next": "quarto"},
+    "quarto": {"lines": ["1.1-007", "1.1-008", "1.1-009", "1.1-010"], "choice": [
+      {"tone": "doce", "say": ["1.1-011"], "reply": ["1.1-012", "1.1-013"]},
+      {"tone": "firme", "say": ["1.1-014"], "reply": ["1.1-015", "1.1-016"], "effects": {"set": {"exposicao_previa": 5}}},
+      {"tone": "irônico", "say": ["1.1-017"], "reply": ["1.1-018"]}
+    ], "next": "robin_manha"},
+    "robin_manha": {"lines": ["1.1-019", "1.1-020", "1.1-021", "1.1-022"], "end": true},
+
+    "duelo": {"lines": ["1.2-000", "1.2-001", "1.2-002"], "choice": [
+      {"tone": "firme", "say": ["1.2-003"], "reply": ["1.2-004"], "effects": {"desconfianca": 5}},
+      {"tone": "doce", "say": ["1.2-005"], "reply": ["1.2-006"], "effects": {"desconfianca": -5}, "mark": "abertura_doce"},
+      {"tone": "frio", "say": ["1.2-007"], "reply": ["1.2-008", "1.2-009"], "effects": {"interesse": 5}},
+      {"tone": "irônico", "say": ["1.2-010"], "reply": ["1.2-011"]}
+    ], "next": "tabuleiro"},
+    "tabuleiro": {"lines": ["1.2-012", "1.2-013", "1.2-014", "1.2-015", "1.2-016", "1.3-000"], "next": "abordagem"},
+    "abordagem": {"choice": [
+      {"say": ["1.3-001"], "approach": "Dever", "next": "dever"},
+      {"say": ["1.3-002"], "approach": "Ambição", "next": "ambicao"},
+      {"say": ["1.3-003"], "approach": "Luto", "next": "luto"},
+      {"say": ["1.3-004"], "approach": "Ameaça", "when": {"flag": "ouviu_corredor"}, "next": "ameaca"},
+      {"say": ["1.3-005"], "approach": "Verdade", "next": "verdade"}
+    ]},
+
+    "dever": {"lines": ["1.3a-001", "1.3a-002"], "choice": [
+      {"tone": "firme", "say": ["1.3a-003"], "reply": ["1.3a-004"], "effects": {"interesse": 10}},
+      {"tone": "doce", "say": ["1.3a-005"], "reply": ["1.3a-006"], "effects": {"desconfianca": 5}},
+      {"tone": "frio", "say": ["1.3a-007"], "reply": ["1.3a-008", "1.3a-009", "1.3a-010"], "effects": {"desconfianca": -5, "interesse": 15}},
+      {"tone": "irônico", "say": ["1.3a-011"], "reply": ["1.3a-012"], "effects": {"desconfianca": 5, "interesse": 5}}
+    ], "next": "dever_emissario"},
+    "dever_emissario": {"lines": ["1.3a-013"], "choice": [
+      {"tone": "firme", "say": ["1.3a-014"], "reply": ["1.3a-015"], "effects": {"interesse": 10}, "claim": "ambicao"},
+      {"tone": "doce", "say": ["1.3a-016"], "reply": ["1.3a-017"], "effects": {"desconfianca": -5}},
+      {"tone": "frio", "say": ["1.3a-018"], "reply": ["1.3a-019", "1.3a-020"], "effects": {"desconfianca": 10, "interesse": 5}}
+    ], "next": "entre_abordagens"},
+
+    "ambicao": {"lines": ["1.3b-001", "1.3b-002"], "choice": [
+      {"tone": "firme", "say": ["1.3b-003"], "reply": ["1.3b-004", "1.3b-005", "1.3b-006"], "effects": {"desconfianca": -5, "interesse": 20}, "claim": "ambicao"},
+      {"tone": "doce", "say": ["1.3b-007"], "reply": ["1.3b-008"], "effects": {"desconfianca": 10, "interesse": 5}},
+      {"tone": "frio", "say": ["1.3b-009"], "reply": ["1.3b-010", "1.3b-011", "1.3b-012"], "effects": {"desconfianca": -10, "interesse": 25}, "claim": "ambicao"},
+      {"tone": "irônico", "say": ["1.3b-013"], "reply": ["1.3b-014"], "effects": {"interesse": 10}}
+    ], "next": "ambicao_troco"},
+    "ambicao_troco": {"lines": ["1.3b-015"], "choice": [
+      {"tone": "firme", "say": ["1.3b-016"], "reply": ["1.3b-017", "1.3b-018"], "effects": {"desconfianca": -10, "interesse": 10}},
+      {"tone": "doce", "say": ["1.3b-019"], "reply": ["1.3b-020", "1.3b-021"], "effects": {"desconfianca": 15}, "claim": "nada"},
+      {"tone": "frio", "say": ["1.3b-022"], "reply": ["1.3b-023"], "effects": {"desconfianca": -5, "interesse": 15}},
+      {"tone": "irônico", "say": ["1.3b-024"], "reply": ["1.3b-025"], "effects": {"desconfianca": 5, "interesse": 5}}
+    ], "next": "entre_abordagens"},
+
+    "luto": {"choice": [
+      {"tone": "doce", "say": ["1.3c-001"], "reply": ["1.3c-002", "1.3c-003"], "effects": {"desconfianca": -10, "interesse": 5}},
+      {"tone": "firme", "say": ["1.3c-004"], "reply": ["1.3c-005"], "effects": {"desconfianca": 10}},
+      {"tone": "frio", "say": ["1.3c-006"], "reply": ["1.3c-007"], "effects": {"desconfianca": 15}},
+      {"tone": "irônico", "say": ["1.3c-008"], "reply": ["1.3c-009"], "effects": {"desconfianca": 10}}
+    ], "next": "luto_casa"},
+    "luto_casa": {"lines": ["1.3c-010"], "choice": [
+      {"tone": "doce", "say": ["1.3c-011"], "reply": ["1.3c-012"], "effects": {"desconfianca": -5}},
+      {"tone": "firme", "say": ["1.3c-013"], "reply": ["1.3c-014", "1.3c-015"], "effects": {"desconfianca": -5}},
+      {"tone": "frio", "say": ["1.3c-016"], "reply": ["1.3c-017"], "effects": {"desconfianca": 10, "exposicao": 15}},
+      {"tone": "distraída", "say": ["1.3c-018"], "reply": ["1.3c-019", "1.3c-020"], "effects": {"desconfianca": 5, "exposicao": 25}}
+    ], "next": "entre_abordagens"},
+
+    "entre_abordagens": {"branch": [
+      {"when": {"min": {"exposicao": 40}}, "next": "entendeu"},
+      {"when": {"approaches": 2}, "next": "isca"},
+      {"next": "abordagem"}
+    ]},
+
+    "isca": {"lines": ["1.4-000", "1.4-001", "1.4-002"], "choice": [
+      {"tone": "firme", "say": ["1.4-003"], "reply": ["1.4-004", "1.4-005", "1.4-006"]},
+      {"tone": "frio", "say": ["1.4-007"], "reply": ["1.4-008"], "effects": {"desconfianca": -5, "exposicao": 5}},
+      {"tone": "doce", "say": ["1.4-009"], "reply": ["1.4-010"], "effects": {"desconfianca": 5, "exposicao": 15}},
+      {"tone": "irônico", "say": ["1.4-011"], "reply": ["1.4-012"], "effects": {"desconfianca": 10, "exposicao": 10}},
+      {"tone": "silêncio", "label": "(Ficar em silêncio.)", "say": ["1.4-013"], "reply": ["1.4-014"], "effects": {"desconfianca": 10, "exposicao": 20}}
+    ], "next": "veredicto"},
+
+    "veredicto": {"lines": ["1.6-000"], "branch": [
+      {"when": {"min": {"exposicao": 40}}, "next": "entendeu"},
+      {"when": {"min": {"interesse": 45}}, "next": "contraproposta"},
+      {"when": {"min": {"interesse": 20}, "max": {"desconfianca": 50}}, "next": "vigiada"},
+      {"next": "recusa"}
+    ]},
+    "contraproposta": {"lines": ["1.6-001"], "choice": [
+      {"tone": "firme", "say": ["1.6-002"], "reply": ["1.6-003"], "effects": {"interesse": 10, "set": {"reports": true}}},
+      {"tone": "frio", "say": ["1.6-004"], "reply": ["1.6-005"], "effects": {"interesse": 10, "desconfianca": -5, "set": {"reports": true}}, "claim": "ambicao"},
+      {"tone": "firme", "say": ["1.6-006"], "reply": ["1.6-007"], "effects": {"desconfianca": 15, "set": {"reports": false}}, "next": "vigiada"}
+    ], "next": "contraproposta_aceita"},
+    "contraproposta_aceita": {"branch": [
+      {"when": {"max": {"desconfianca": 25}}, "next": "plena"},
+      {"next": "vigiada"}
+    ]},
+    "plena": {"lines": ["1.6-008", "1.6-009", "1.6-010", "1.6-011", "1.6-012", "1.6-013"], "effects": {"set": {"result": "plena"}}, "end": true},
+    "vigiada": {"lines": ["1.6-014", "1.6-015", "1.6-016"], "effects": {"set": {"result": "vigiada"}}, "end": true},
+    "recusa": {"lines": ["1.6-017", "1.6-018", "1.6-019", "1.6-020"], "effects": {"set": {"result": "recusa", "refused": true}}, "end": true},
+
+    "ameaca": {"lines": ["1.7-000", "1.7-002"], "choice": [
+      {"tone": "frio", "say": ["1.7-003"]},
+      {"tone": "firme", "say": ["1.7-004"], "effects": {"desconfianca": 10}},
+      {"tone": "doce", "say": ["1.7-005"], "effects": {"desconfianca": 5}},
+      {"tone": "irônico", "say": ["1.7-006"], "effects": {"desconfianca": 15}}
+    ], "next": "ameaca_desfecho"},
+    "ameaca_desfecho": {"branch": [
+      {"when": {"max": {"desconfianca": 40}, "not": "theon_revelado"}, "next": "ameaca_cede"},
+      {"next": "ameaca_finge"}
+    ]},
+    "ameaca_cede": {"lines": ["1.7-007", "1.7-008", "1.7-009", "1.7-010", "1.7-011", "1.7-012", "1.7-013", "1.7-014"], "effects": {"set": {"result": "plena", "mindinho": "aliado_temeroso"}}, "end": true},
+    "ameaca_finge": {"lines": ["1.7-015", "1.7-016", "1.7-017", "1.7-018", "1.7-019"], "effects": {"set": {"result": "vigiada", "ordens_secretas": true}}, "end": true},
+
+    "verdade": {"lines": ["1.8-002", "1.8-003", "1.8-004", "1.8-005"], "effects": {"set": {"theon_revelado": true}}, "choice": [
+      {"tone": "firme", "say": ["1.8-006"], "reply": ["1.8-007"], "effects": {"exposicao": 100}},
+      {"tone": "doce", "say": ["1.8-008"], "reply": ["1.8-009", "1.8-010"], "effects": {"exposicao": 100}},
+      {"tone": "frio", "say": ["1.8-011"], "reply": ["1.8-012"], "effects": {"exposicao": 100, "interesse": 20}},
+      {"tone": "irônico", "say": ["1.8-013"], "reply": ["1.8-014"], "effects": {"exposicao": 100}}
+    ], "next": "desfecho_theon"},
+    "entendeu": {"lines": ["1.8b-001"], "effects": {"set": {"theon_revelado": true}}, "choice": [
+      {"tone": "frio", "label": "Você está vendo fantasmas.", "say": ["1.8b-002"], "reply": ["1.8b-003"], "effects": {"desconfianca": 20}},
+      {"tone": "firme", "say": ["1.8b-004"], "reply": ["1.8b-005"], "effects": {"desconfianca": -5}}
+    ], "next": "desfecho_theon"},
+    "desfecho_theon": {"branch": [
+      {"when": {"min": {"interesse": 45}}, "next": "armadilha"},
+      {"next": "recusa_theon"}
+    ]},
+    "recusa_theon": {"lines": ["1.8b-006"], "effects": {"set": {"result": "recusa", "refused": true}}, "end": true},
+    "armadilha": {"lines": ["1.8b-007", "1.8b-008", "1.8b-009"], "effects": {"set": {"result": "vigiada", "ordens_secretas": true, "mindinho_oferece_theon": true}}, "end": true},
+
+    "royce": {"lines": ["1.9a-000", "1.9a-001", "1.9a-002", "1.9a-003", "1.9a-004", "1.9a-005", "1.9a-006"], "choice": [
+      {"tone": "firme", "say": ["1.9a-007"], "reply": ["1.9a-008", "1.9a-009", "1.9a-010"], "effects": {"set": {"royce": true}}},
+      {"tone": "doce", "say": ["1.9a-011"], "reply": ["1.9a-012"], "effects": {"set": {"royce": true, "royce_escolta": true}}},
+      {"tone": "irônico", "say": ["1.9a-013"], "reply": ["1.9a-014"]}
+    ], "end": true},
+    "bau": {"lines": ["1.9b-000", "1.9b-001", "1.9b-002"], "effects": {"set": {"luva_arqueira": true, "carta": true}}, "choice": [
+      {"tone": "doce", "say": ["1.9b-003"]},
+      {"tone": "", "label": "(Segurar a carta contra a vela.)", "say": ["1.9b-004", "1.9b-005", "1.9b-006"]}
+    ], "end": true},
+    "mord_antes": {"lines": ["1.9c-001"], "end": true},
+    "mord": {"lines": ["1.9c-000", "1.9c-001", "1.9c-002", "1.9c-003"], "choice": [
+      {"tone": "frio", "say": ["1.9c-004"], "reply": ["1.9c-005", "1.9c-006", "1.9c-007"], "effects": {"set": {"prova_marillion": true, "mindinho_sabe_da_prova": true}}},
+      {"tone": "", "label": "(Separar as moedas em duas pilhas.)", "say": ["1.9c-008", "1.9c-009"], "reply": ["1.9c-010", "1.9c-011"], "effects": {"set": {"prova_marillion": true}}},
+      {"tone": "firme", "say": ["1.9c-012"], "reply": ["1.9c-013"]}
+    ], "end": true},
+    "segunda_subida": {"lines": ["1.9d-000", "1.9d-001"], "choice": [
+      {"tone": "firme", "when": {"flag": "royce"}, "say": ["1.9d-002"], "reply": ["1.9d-003", "1.9d-004", "1.9d-005", "1.9d-006"], "effects": {"set": {"result": "plena", "royce_escolta": true}}, "next": "fim"},
+      {"tone": "", "when": {"flag": "carta"}, "label": "(Pôr a carta lacrada sobre o tabuleiro.)", "say": ["1.9d-007"], "reply": ["1.9d-008", "1.9d-009", "1.9d-010"], "next": "carta_data"},
+      {"tone": "irônico", "when": {"flag": "prova_marillion"}, "label": "(Pôr a moeda nova sobre a mesa.)", "say": ["1.9d-019", "1.9d-020"], "reply": ["1.9d-021", "1.9d-022", "1.9d-023", "1.9d-024"], "effects": {"set": {"result": "plena", "mindinho": "aliado_temeroso"}}, "next": "fim"}
+    ]},
+    "carta_data": {"choice": [
+      {"tone": "frio", "say": ["1.9d-011"], "reply": ["1.9d-012", "1.9d-013"], "effects": {"desconfianca": -10}},
+      {"tone": "firme", "say": ["1.9d-014"]},
+      {"tone": "irônico", "say": ["1.9d-015"], "effects": {"desconfianca": 5}}
+    ], "next": "carta_fim"},
+    "carta_fim": {"lines": ["1.9d-016", "1.9d-017", "1.9d-018"], "effects": {"set": {"result": "plena", "carta_com_ela": true}}, "end": true},
+    "sem_alavanca": {"lines": ["1.6-020"], "end": true},
+    "fim": {"end": true},
+
+    "fuga": {"lines": ["1.10-000", "1.10-001"], "choice": [
+      {"tone": "firme", "say": ["1.10-002"], "reply": ["1.10-003"], "effects": {"set": {"mya_na_fuga": true}}},
+      {"tone": "doce", "say": ["1.10-004"], "reply": ["1.10-005"], "effects": {"set": {"mya_na_fuga": true}}},
+      {"tone": "frio", "say": ["1.10-006"], "reply": ["1.10-007"], "effects": {"set": {"mya_na_fuga": false}}}
+    ], "next": "fuga_janela"},
+    "fuga_janela": {"lines": ["1.10-008", "1.10-009", "1.10-010"], "effects": {"set": {"mindinho": "inimigo_declarado"}}, "end": true},
+
+    "robin": {"lines": ["1.11a-001", "1.11a-002", "1.11a-003"], "choice": [
+      {"tone": "doce", "say": ["1.11a-004"], "reply": ["1.11a-005"]},
+      {"tone": "firme", "say": ["1.11a-006"]}
+    ], "next": "robin_cobertor"},
+    "robin_cobertor": {"lines": ["1.11a-007", "1.11a-008"], "effects": {"set": {"cobertor_robin": true}}, "branch": [
+      {"when": {"not": "carta"}, "next": "robin_carta"},
+      {"next": "fim"}
+    ]},
+    "robin_carta": {"lines": ["1.11a-009", "1.11a-010"], "effects": {"set": {"carta": true}}, "end": true},
+    "harry": {"lines": ["1.11b-001", "1.11b-002", "1.11b-003"], "choice": [
+      {"tone": "irônico", "say": ["1.11b-004"], "reply": ["1.11b-005"], "effects": {"add": {"afeto_harry": 10}}},
+      {"tone": "frio", "say": ["1.11b-006"], "reply": ["1.11b-007"], "effects": {"add": {"afeto_harry": -5}, "set": {"harry_respeita": true}}},
+      {"tone": "doce", "say": ["1.11b-008"], "reply": ["1.11b-009", "1.11b-010"], "effects": {"add": {"afeto_harry": 15}}},
+      {"tone": "firme", "say": ["1.11b-011"], "reply": ["1.11b-012"], "effects": {"add": {"afeto_harry": 10}, "set": {"harry_na_escolta": true}}}
+    ], "end": true},
+    "lothor": {"lines": ["1.11c-001", "1.11c-002", "1.11c-003", "1.11c-004", "1.11c-005", "1.11c-006"], "end": true},
+    "mya": {"lines": ["1.11d-001", "1.11d-002", "1.11d-003"], "end": true}
+  }
+}
