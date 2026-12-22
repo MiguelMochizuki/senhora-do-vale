@@ -133,6 +133,13 @@ func audience(picks: Array, result: String) -> void:
 
 func new_game() -> void:
 	await button("Novo jogo")
+	for frame in 4:
+		await process_frame
+	check(game.face_room != null and not game.playing, "o ateliê abre antes da história")
+	for child: Button in game.face_room.find_children("*", "Button", true, false):
+		if child.text == "Começar":
+			await press(child)
+			break
 	await converse(["Foi o vento"])
 	await physics_frame
 	check(game.playing and not game.state.departed and not game.ui.card.visible, "Nova partida")

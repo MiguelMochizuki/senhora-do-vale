@@ -37,6 +37,7 @@ one vale 60 game_test; one vale+ler 0 game_test --read
   echo "one luta-afobada 60 melee_test --style=afobada"
   echo "one duelo 0 duel_test"
   echo "one rosto 0 face_test"
+  echo "one atelie 0 face_room_test; one atelie+ler 0 face_room_test --read"
   echo "one movimento 30 motion"
   echo "one rig 30 rig_test"
   echo "one rotina 0 routine_test; one partidas 0 library_test; one lembrancas 0 memory_test"
