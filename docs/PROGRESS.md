@@ -217,3 +217,11 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - Os doze penteados refeitos com mechas achatadas. A Bebel pausou o cabelo para cuidar do rosto primeiro.
 - Conferido: face_test, wardrobe_test, rig_test e duel_test sem falhas; dez combinações medidas, só com os cruzamentos já conhecidos.
 - Falta: suíte inteira, novos executáveis e o sim da Bebel para o rosto.
+
+## Ateliê no jogo e rosto da folha (22/12/2026, noite)
+
+- **Implementado e testado.** O ateliê do rosto faz parte do jogo: abre ao criar uma partida e pelo guarda-roupa. Cada partida guarda o seu rosto.
+- **Implementado e testado.** 80 controles, cinco regiões com oito estilos prontos, cores com amostras e arrasto direto no rosto, conforme o que The Sims 4 oferece.
+- **Implementado, conferido em imagem.** Olho com globo de verdade, íris sob a córnea e pálpebras com espessura. Antes era pintado sobre a pele.
+- **Implementado, conferido em imagem.** Rosto cheio, bochechas redondas e traços suaves, contra o aspecto macilento.
+- **Parcial.** Rosto e penteado iniciais refeitos pela folha de expressões. A meta de 99,5% não foi atingida e não é possível: veja LIKENESS.md.

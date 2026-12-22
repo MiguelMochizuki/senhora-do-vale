@@ -185,6 +185,8 @@ castle_test percorre o grafo (`--viagem=0`) e joga cinco noites (`--viagem=1` a 
 ```
 
 - wardrobe_test veste as combinações, salva e reabre.
+- face_room_test usa o ateliê como uma pessoa, em dois processos: controles, estilos, arrasto, partida nova, gravação e reabertura. face_sweep, com janela, mede quantos pontos do rosto cada controle muda e fotografa os extremos em build/controles_1.png e seguintes.
+- tools/likeness.py mede a semelhança com a folha (LIKENESS.md).
 - face_test confere os sentimentos das falas e as expressões. `tools/face_room.gd -- folha` fotografa todas em build/expressoes.png, sem guardar nada.
 - clip_test aceita `--look=roupa+penteado` e, sem `--shots`, roda sem janela. Rode as combinações em paralelo, cada uma com seu APPDATA. O cabelo largo é medido contra o ponto mais próximo da capa. Trança, rabo e véu são medidos pela profundidade da capa na mesma altura.
 - As outras gravam imagens em build/ (look_*, guarda_*). Olhe as imagens: a medida já errou para os dois lados.

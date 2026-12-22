@@ -71,6 +71,8 @@ O que falta, o que tem defeito e o que ninguém conferiu ainda.
 
 - Bochecha de Eleonora ainda faz um canto duro de três quartos.
 - Esquerda e direita só se movem em separado em alguns movimentos do rosto.
+- Os cachos finos do penteado "Meio preso em ondas" ficam um pouco regulares, e a risca faz um V no alto da cabeça.
+- Correndo com o vestido azul, esse penteado entra 6 mm na capa.
 - Nos penteados soltos, uma mecha faz uma pequena alça no alto da risca.
 - A cauda do vestido de banquete tem cerca de 0,9 m, não 1,5 m, e é rígida.
 - Com o vestido de viagem, a capa toca o braço esquerdo por 12 mm na corrida.

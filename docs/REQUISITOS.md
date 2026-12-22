@@ -98,12 +98,16 @@ Referência: `ELEONORA_LOOKS.md`. Direção de beleza: Bebel.
 | RF7.2 | Cabelo com fios, ondas e brilho | Sem teste: aguarda a opinião da Bebel |
 | RF7.3 | Blush leve e boca natural | Sem teste: aguarda a opinião da Bebel |
 | RF7.4 | Oito roupas da folha e uma camisola | Testado |
-| RF7.5 | Oito penteados da folha e mais quatro | Testado |
+| RF7.5 | Oito penteados da folha e mais cinco | Testado |
 | RF7.6 | Maquiagem, brincos e luvas próprios de cada roupa | Sem teste |
 | RF7.7 | Guarda-roupa na pausa de todas as missões, com combinação livre | Testado |
 | RF7.8 | A escolha fica no save | Testado |
 | RF7.9 | Roupa e cabelo com física, sem atravessar o corpo | Parcial: ver `KNOWN_ISSUES.md` |
 | RF7.10 | Cor dos olhos definida pela Bebel | Implementado e testado: azul-claro acinzentado (ELEONORA_ROSTO.md) |
+| RF7.11 | Ateliê do rosto dentro do jogo, com 80 controles, 40 estilos prontos e arrasto direto no rosto | Testado |
+| RF7.12 | Toda partida nova começa no ateliê, com o rosto da folha, antes da história | Testado |
+| RF7.13 | O rosto fica guardado em cada partida e pode ser mudado depois | Testado |
+| RF7.14 | Rosto inicial próximo da folha de expressões | Parcial: medida em LIKENESS.md, aguarda a opinião da Bebel |
 
 ### RF8. Diário, textos e som
 
