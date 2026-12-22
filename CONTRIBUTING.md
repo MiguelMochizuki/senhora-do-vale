@@ -14,6 +14,10 @@ Projeto privado. O que o jogo precisa fazer está em
   quando o arquivo que o cita muda de pasta.
 - O `.uid` anda sempre com o seu `.gd`.
 
+## Fim de linha
+
+Todo arquivo de texto usa LF, no Windows e no Linux. O `.gitattributes` garante isso sem depender da configuração de cada computador.
+
 ## Commits
 
 [Conventional Commits](https://www.conventionalcommits.org/pt-br/), um assunto
