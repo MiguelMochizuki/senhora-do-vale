@@ -155,9 +155,9 @@ func _init(role: String) -> void:
 	head.position.y = 0.729
 	head.scale = Vector3.ONE * 0.88
 	_face(lady or role == "Shella", knight)
-	var neck := _band(torso, 0.54, 0.16, 0.056 if role == "Eleonora" else 0.072, 0.063 if role == "Eleonora" else 0.065, skin)
+	var neck := _band(torso, 0.54, 0.16, 0.046 if role == "Eleonora" else 0.072, 0.049 if role == "Eleonora" else 0.065, skin)
 	if role == "Eleonora":
-		neck.scale.z = 0.86
+		neck.scale.z = 1.0
 	_band(torso, 0.32, 0.42, 0.228, 0.145, coat)
 	_band(torso, 0.13, 0.075, 0.156, 0.162, BOOT)
 	_ball(torso, Vector3(0, 0.13, 0.11), Vector3(0.074, 0.061, 0.022), GOLD)
