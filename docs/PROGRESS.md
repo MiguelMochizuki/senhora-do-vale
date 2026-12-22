@@ -224,4 +224,4 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - **Implementado e testado.** 80 controles, cinco regiões com oito estilos prontos, cores com amostras e arrasto direto no rosto, conforme o que The Sims 4 oferece.
 - **Implementado, conferido em imagem.** Olho com globo de verdade, íris sob a córnea e pálpebras com espessura. Antes era pintado sobre a pele.
 - **Implementado, conferido em imagem.** Rosto cheio, bochechas redondas e traços suaves, contra o aspecto macilento.
-- **Parcial.** Rosto e penteado iniciais refeitos pela folha de expressões. A meta de 99,5% não foi atingida e não é possível: veja LIKENESS.md.
+- **Rosto inicial aprovado em 22/12/2026.** Rosto e penteado refeitos pela folha de expressões. O penteado ainda aguarda opinião. A meta de 99,5% não foi atingida e não é possível: veja LIKENESS.md.

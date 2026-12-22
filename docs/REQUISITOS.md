@@ -94,7 +94,7 @@ Referência: `ELEONORA_LOOKS.md`. Direção de beleza: Bebel.
 
 | ID | Requisito | Estado |
 |---|---|---|
-| RF7.1 | Rosto de princesa, mais desenhado, feito no Blender e sem VRoid | Sem teste: aguarda a opinião da Bebel |
+| RF7.1 | Rosto de princesa, mais desenhado, feito no Blender e sem VRoid | Aprovado em 22/12/2026 |
 | RF7.2 | Cabelo com fios, ondas e brilho | Sem teste: aguarda a opinião da Bebel |
 | RF7.3 | Blush leve e boca natural | Sem teste: aguarda a opinião da Bebel |
 | RF7.4 | Oito roupas da folha e uma camisola | Testado |
@@ -107,7 +107,7 @@ Referência: `ELEONORA_LOOKS.md`. Direção de beleza: Bebel.
 | RF7.11 | Ateliê do rosto dentro do jogo, com 80 controles, 40 estilos prontos e arrasto direto no rosto | Testado |
 | RF7.12 | Toda partida nova começa no ateliê, com o rosto da folha, antes da história | Testado |
 | RF7.13 | O rosto fica guardado em cada partida e pode ser mudado depois | Testado |
-| RF7.14 | Rosto inicial próximo da folha de expressões | Parcial: medida em LIKENESS.md, aguarda a opinião da Bebel |
+| RF7.14 | Rosto inicial próximo da folha de expressões | Aprovado em 22/12/2026; medida em LIKENESS.md |
 
 ### RF8. Diário, textos e som
 

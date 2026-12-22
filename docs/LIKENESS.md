@@ -41,7 +41,7 @@ Direção de beleza: Bebel. Sem VRoid. A folha dela está em ELEONORA_LOOKS.md e
 - scripts/characters/face.gd guarda as expressões (POSES), cada uma feita de movimentos separados que se misturam. O pedido da Bebel está em ELEONORA_ROSTO.md. Os movimentos equivalem às Shape Keys do pedido, mas ficam no shader, não no Blender.
 - O globo do olho é uma esfera calculada em shaders/face.gdshader, atrás da abertura das pálpebras: a íris fica sob a córnea e gira com a cabeça.
 - scripts/ui/face_room.gd é o ateliê do rosto, dentro do jogo. Formas, limites, estilos e cores estão em scripts/characters/features.gd.
-- data/characters/rosto.json é o rosto oficial, com que toda partida nova começa. `atelie.cmd` abre o ateliê fora do jogo e muda esse arquivo. O rosto que a Bebel esculpiu antes está no histórico do Git, no commit "guarda o rosto esculpido pela Bebel".
+- data/characters/rosto.json é o rosto oficial, aprovado em 22/12/2026, com que toda partida nova começa. Não o mude sem pedir. `atelie.cmd` abre o ateliê fora do jogo e muda esse arquivo. O rosto que a Bebel esculpiu antes está no histórico do Git, no commit "guarda o rosto esculpido pela Bebel".
 - As mechas são folhas achatadas, com fios finos e pontas desfiadas desenhados em shaders/hair.gdshader.
 - tools/hairstyles.py faz os treze penteados: `portrait.py -- --style sela`. O nome da malha decide o movimento: Waves e Tail soltam aos poucos a partir da raiz, Tie vai inteira com a trança. Uma fita chamada Tail fica presa à cabeça.
 - curtain(), em hairstyles.py, traz as mechas da frente para junto da testa e das têmporas.
