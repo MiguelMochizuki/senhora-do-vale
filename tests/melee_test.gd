@@ -1,0 +1,105 @@
+extends "road_test.gd"
+## The fight with the Stone Crows, played with the keyboard. Standing still
+## loses, a careful player wins, and mashing the attack is worse than parrying.
+## --shots keeps pictures of the poses (needs a window).
+
+
+## Starts the road with this escort, ready to fight.
+func setup(escort: Array) -> void:
+	game.close_north()
+	game.restore(State.fresh())
+	game.save_path = SLOT
+	game.playing = true
+	game.state.result = "plena"
+	game.leave(escort, true)
+	game.enter_road()
+	game.road.r.talked = true
+	game.road.r.chase = "corvos"
+	game.state["desafio_frio"] = true
+	game.road.arrive("montanhas")
+	check(pick("Lutar"), "começar a luta")
+	await physics_frame
+
+
+func run() -> void:
+	shots = "--shots" in OS.get_cmdline_user_args()
+	game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	game.set_process_input(false)
+	var only := ""
+	for word in OS.get_cmdline_user_args():
+		if word.begins_with("--style="):
+			only = word.get_slice("=", 1)
+	if only:
+		await rounds(only)
+		return
+	await setup([])
+	if shots:
+		print("fotos ", await duel("cuidadosa"))
+		for pair in [["estalagem", "salteadores"], ["fosso", "desertores"]]:
+			await setup(["Mya"])
+			game.road.r.chase = pair[1]
+			game.road.arrive(pair[0])
+			pick("Lutar")
+			for i in 200:
+				await physics_frame
+				if i in [5, 110, 190]:
+					await snap(pair[1] + str(i))
+		quit()
+		return
+	check(await duel("parada") == "lost", "parada perde")
+	check(int(game.road.r.falls) == 1 and State.read(SLOT).road.chase == "corvos", "derrota não encerra a missão")
+	pick("Lutar de novo")
+	check(pick("Lutar"), "nova luta")
+	check(game.road.fight.hero.full == 6, "mais fôlego depois da derrota")
+	check(await duel("cuidadosa") == "won", "cuidadosa vence")
+	check("corvos" in game.road.r.won and game.state.get("clas_respeito", false), "respeito dos clãs")
+	check(not game.hero.stance.is_valid() and game.hero.rotation.x == 0, "espada guardada")
+	pick("Seguir viagem")
+	check(pick("Cavalgar") and game.road.r.stop == "estalagem" and game.road.mounted, "segue viagem")
+	check(game.shoulder == 0.0, "câmera volta ao centro")
+	# The two ambushes, and who scares them off.
+	game.road.r.talked = true
+	game.road.travel()
+	check(game.road.r.chase == "salteadores" and State.read(SLOT).road.chase == "salteadores", "emboscada depois da estalagem")
+	pick("Lutar")
+	check(await duel("cuidadosa") == "won", "vence os salteadores")
+	check(pick("Seguir viagem") and pick("Cavalgar") and game.road.r.stop != "estalagem", "sai da estalagem")
+	await setup(["Mya", "Lothor", "Harry"])
+	game.road.r.stop = "estalagem"
+	check(game.road.ambush() == "", "escolta grande afasta os salteadores")
+	game.road.r.stop = "fosso"
+	check(game.road.ambush() == "desertores", "desertores depois do Fosso")
+	await setup(["Mya"])
+	game.menu()
+	check(not game.hero.stance.is_valid() and game.hero.rotation.x == 0, "menu no meio da luta")
+	finish()
+
+
+## Ten fights in one style; run one process per style.
+func rounds(style: String) -> void:
+	if style:
+		for escort in [[], ["Lothor"]]:
+			var tally := {"won": 0, "lost": 0, "": 0}
+			var left := 0
+			var time := 0
+			for round in 5:
+				await setup(escort)
+				game.road.fight.rng.seed = round + 1
+				var from := Engine.get_physics_frames()
+				var fight: Node = game.road.fight
+				tally[await duel(style)] += 1
+				left += maxi(0, fight.hero.health)
+				time += Engine.get_physics_frames() - from
+				print("  luta ", round + 1, " ", (Engine.get_physics_frames() - from) / 60, " s")
+			print("%-10s %s vitórias %d/5, sem fim %d, vida média %.1f, %.0f s" % [style, escort, tally.won, tally[""], left / 5.0, time / 300.0])
+			check(tally[""] == 0, "luta sem fim")
+			if style == "cuidadosa":
+				check(tally.won >= 4, "cuidadosa deve vencer")
+	finish()
+
+
+func finish() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SLOT))
+	print("Combate | falhas ", failures)
+	quit(int(failures > 0))
