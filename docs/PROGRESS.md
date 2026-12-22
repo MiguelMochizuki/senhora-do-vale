@@ -191,3 +191,14 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - **Implementado e testado.** `tests/run_all.sh` roda a suíte inteira em paralelo, cada teste com perfil próprio.
 - **Limpeza.** Saíram os arquivos do VRoid, `avatar.gd`, `gown.py`, `portrait.glb` e o ramo de `portrait.py` que o gerava. O rosto, dois penteados e o vestido de corte foram refeitos numa cópia depois disso: arquivos idênticos.
 - **Desempenho.** Medidas e escolha do modo de vídeo em KNOWN_ISSUES.md.
+
+## Modelos importados, pacote e regras escritas (22/12/2026)
+
+- **Causa do bloqueio.** Um arquivo .blend de rascunho em build/ interrompia a importação do Godot inteira. build/ e refs/ agora ficam fora dela.
+- **Implementado e testado.** Modelos e desenho do menu carregados como recursos importados. As 49 imagens de antes e depois foram comparadas: os modelos estão iguais.
+- **Implementado e testado.** Pacote exportado de 66 MB, sem testes nem documentos, aberto de uma pasta vazia no menu, no Ninho e em Winterfell.
+- **Implementado e testado em parte.** Executáveis de Windows (163 MB) e Linux (136 MB) por `tools/export.sh`. No Windows: menu, abertura, conversa, caminhada e gravação feitas à mão. No Ubuntu 24.04: abre até o menu.
+- **Documentação.** GAME_DESIGN.md passou a ter as regras e os números de todos os sistemas, não só do duelo com Mindinho.
+- **Fim de linha.** Todos os arquivos de texto em LF, inclusive Jogar.cmd.
+- **Implementado e testado.** Combate com dano não linear e impacto de golpe iguais para Eleonora e para os inimigos. Falta sentir o ritmo jogando.
+- **Corrigido.** A vida de um inimigo podia ficar negativa e o indicador da luta acusava erro.

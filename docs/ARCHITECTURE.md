@@ -22,6 +22,8 @@ Referências entre scripts usam o caminho completo (`res://scripts/...`). As reg
 
 ## Fluxo
 
+Os modelos de assets/ são importados pelo Godot e carregados com `load(...).instantiate()`. As instâncias dividem malhas e materiais: quem muda uma cor duplica o material antes. As opções de importação ficam em project.godot (`importer_defaults`), sem compressão, porque o corpo é medido a partir dos vértices. As pastas build/ e refs/ têm `.gdignore` para ficarem fora da importação.
+
 main.tscn monta o cenário, a personagem e a interface. scripts/core/main.gd coordena o fluxo e interrompe movimento quando o painel está aberto. vale.gd cria arquitetura, iluminação e colisões. actor.gd anima modelos locais. panel.gd recompõe as ações com botões e Callables.
 
 duel.gd percorre o grafo de data/dialogues/tordo.json, cujas falas vêm de data/dialogues/livro.json pelos identificadores do livro de diálogos (cena-NNN, como 1.2-004; a abertura de cada cena é cena-000). open(state, nó) e choose(state, índice, segundos) devolvem uma batida com falas, opções e se a conversa terminou. Os medidores ficam em state.duel; efeitos "set" e "add" mudam o estado do mundo. main.gd mostra uma fala por página, com plano e contraplano, e entrega a fala escolhida com o gesto do tom. Textos de leitura (diário, livros, lembranças) ficam em data/items/textos.json, e onde achá-los no Ninho em data/items/eyrie_items.json. tools/book.py e tools/texts.py regeneram os dois JSON a partir dos PDFs em docs/, usando as fontes do PDF para separar falas, narração, opções e notas. world_state.gd centraliza valores iniciais, partida e gravação v1 em arquivo temporário com renomeação. Configurações ficam em prefs.cfg. O eixo norte é −Z.

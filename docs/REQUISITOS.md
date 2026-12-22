@@ -69,6 +69,8 @@ Nenhuma missão foi jogada do começo ao fim por uma pessoa. Dificuldade e ritmo
 | ID | Requisito | Estado |
 |---|---|---|
 | RF5.1 | Luta de lâmina: golpe, guarda, aparar e esquiva | Testado |
+| RF5.1a | Dano não linear: a proteção rende cada vez menos, para ela e para os inimigos | Testado |
+| RF5.1b | Impacto do golpe: pausa curta, clarão, recuo e instante de proteção, para os dois lados | Testado |
 | RF5.2 | Escolta e aliados lutam junto | Testado |
 | RF5.3 | Emboscadas na viagem conforme as escolhas | Testado |
 | RF5.4 | Perseguição a cavalo e fuga a pé | Testado |
@@ -128,10 +130,10 @@ Referência: `ELEONORA_LOOKS.md`. Direção de beleza: Bebel.
 | RNF7 | Tudo em português do Brasil, com os nomes consagrados aqui | Atendido |
 | RNF8 | Godot 4.8 com GDScript tipado; modelos feitos no Blender por script | Atendido |
 | RNF9 | Diálogos e missões em JSON, separados do código | Atendido |
-| RNF10 | Rodar bem numa RTX 3050 Laptop com 16 GB | Parcial: 58 a 94 FPS nas missões 2 e 4; Ninho e Winterfell perto de 30 a 38 |
-| RNF11 | Windows 11 | Parcial: roda pelos fontes, sem executável próprio |
-| RNF12 | Linux (Ubuntu) | Planejado: nunca foi testado |
-| RNF13 | Executáveis privados para os dois sistemas | Bloqueado: faltam os modelos de exportação do Godot |
+| RNF10 | Rodar bem numa RTX 3050 Laptop com 16 GB | Parcial: 93 a 98 FPS no Ninho e 83 a 86 em Winterfell com a câmera parada; falta medir um percurso inteiro |
+| RNF11 | Windows 11 | Parcial: executável abre, joga e salva; falta uma partida inteira nele |
+| RNF12 | Linux (Ubuntu) | Parcial: executável abre até o menu no Ubuntu 24.04; falta jogar |
+| RNF13 | Executáveis privados para os dois sistemas | Atendido: `bash tools/export.sh` gera os dois, com os avisos de licença |
 | RNF14 | Texto legível, com opção de letra maior | Testado |
 | RNF15 | Testes não tocam nas partidas de verdade | Atendido |
 | RNF16 | Toda mudança visual é conferida em imagem, não só em teste | Atendido |

@@ -12,6 +12,21 @@ bash tests/run_all.sh
 
 Os comandos abaixo rodam cada parte em separado. As imagens não entram na suíte: olhe também as de `*_shots.gd`.
 
+## Executáveis
+
+`bash tools/export.sh` gera os dois em build/windows e build/linux, em cerca de 30 segundos. Precisa dos modelos de exportação oficiais da mesma versão do Godot, na pasta `export_templates` do perfil dele.
+
+O executável final ignora `--script`: teste-o pela tela, fora da pasta do projeto e com APPDATA isolado. Para uma foto do menu sem mexer na tela, use `--write-movie pasta/q.png --fixed-fps 10 --quit-after 20`.
+
+## Pacote exportado
+
+O pacote não precisa dos modelos de exportação e mostra se algum arquivo ficou de fora. Abra-o a partir de uma pasta vazia, com APPDATA isolado.
+
+```bash
+"$GODOT" --headless --export-pack Windows build/windows/teste.pck
+"$GODOT" --main-pack caminho/completo/teste.pck
+```
+
 ## Um teste por vez
 
 No PowerShell, na raiz, use o executável de console.

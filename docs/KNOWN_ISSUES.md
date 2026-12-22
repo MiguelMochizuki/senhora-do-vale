@@ -9,7 +9,8 @@ O que falta, o que tem defeito e o que ninguém conferiu ainda.
 - Mya e Lothor usam os trajes do conselho tingidos, com tecido de pesos. Um representante indica o grupo de Royce. O fim da missão usa uma travessia encenada. 
 - Mapa textual e diário compartilhado com Tab. Faltam inventário independente, remapeamento, opções completas de áudio e legendas. Esc atua na exploração.
 - A lixeira é local. Não há sincronização externa. Duplicar cria uma cópia independente. Salvamentos automáticos substituem o último progresso da partida ativa.
-- Linux e execução exportada ainda não validados. A medição no Windows cobre câmeras fixas e não representa todos os percursos.
+- O executável de Linux abriu até o menu no Ubuntu 24.04 deste computador, sem placa de vídeo. Falta jogá-lo num Linux de verdade. O de Windows foi aberto fora da pasta do projeto, com abertura, conversa, caminhada e gravação feitas à mão; falta uma partida inteira.
+- Os executáveis não têm ícone próprio nem assinatura digital. O Windows pode avisar que o programa é desconhecido. A medição no Windows cobre câmeras fixas e não representa todos os percursos.
 - Os gestos por tom foram ajustados para a câmera de diálogo. Não há teste de colisão entre as mãos e o broche fora dessa pose.
 
 - Livro de diálogos: a leitura 1.5-009 (olhar para a janela da Porta da Lua durante o duelo) não está ligada, porque o aposento não tem essa janela em cena. As falas de mundo do Septão e do Cavalariço (F.1-003 e F.1-004) aguardam esses personagens no Ninho.
@@ -81,4 +82,4 @@ O que falta, o que tem defeito e o que ninguém conferiu ainda.
 - Medido em 1280×720 numa RTX 3050 de notebook, sem VSync, com a câmera parada. A placa de vídeo gasta de 8 a 11 ms por quadro; o resto é processador, quase todo em roupa, cabelo e pose.
 - Com o computador ocupado, um passo de física passa de 16 ms. O jogo recupera no máximo 3 passos por quadro: fica mais lento em vez de engasgar.
 - Forward+ custou cerca de 15 ms de placa de vídeo com a mesma cena e muda as cores, porque a luz foi ajustada para o modo Compatibility. Trocar exige refazer a luz de cada lugar.
-- Os GLB são lidos em tempo de execução, sem níveis de detalhe automáticos. Num executável exportado eles precisam ser cenas importadas ou entrar no filtro de exportação; isso ainda não foi feito.
+- Os modelos são cenas importadas pelo Godot, com níveis de detalhe automáticos. Os triângulos desenhados caíram de 1,27 milhão para 970 mil no Ninho e de 1,08 milhão para 554 mil em Winterfell. Os quadros por segundo foram de 86 para 93 a 98 no Ninho e de 74 para 83 a 86 em Winterfell.

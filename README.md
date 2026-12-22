@@ -1,6 +1,6 @@
 # A Senhora do Vale
 
-Jogo privado em português brasileiro. No Windows deste computador, abra Jogar.cmd ou importe project.godot no Godot 4.8 e pressione F5. No Linux com Godot instalado, execute `godot --headless --import` na primeira vez e depois `godot --path .`. O projeto roda a partir dos fontes.
+Jogo privado em português brasileiro. No Windows deste computador, abra Jogar.cmd ou importe project.godot no Godot 4.8 e pressione F5. No Linux com Godot instalado, execute `godot --headless --import` na primeira vez e depois `godot --path .`. O projeto roda a partir dos fontes. Para gerar os executáveis privados, rode `bash tools/export.sh`.
 
 ## O Tordo
 
