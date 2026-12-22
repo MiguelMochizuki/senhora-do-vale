@@ -665,7 +665,7 @@ func advance() -> void:
 		var who: String = said.who.split(" (")[0].capitalize()
 		var speaker: Node3D = game.hero if who == "Eleonora" else cast.get(who)
 		if speaker and not speaker.stance.is_valid() and place != "escada":
-			game.director.portrait(speaker, mood(who))
+			game.director.portrait(speaker, game.duel.feeling(said, mood(who)))
 		else:
 			wide()
 			if speaker:

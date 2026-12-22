@@ -2,7 +2,7 @@ extends RefCounted
 ## How a line is said: one gesture of arms and head for each tone, and the arm
 ## solver that every pose of the hands goes through.
 
-const MOOD := {"firme": "neutral", "doce": "feliz", "frio": "raiva", "irônico": "desconfiada"}
+const MOOD := {"firme": "neutral", "doce": "terna", "frio": "raiva", "irônico": "desconfiada"}
 const LENGTH := {"firme": 1.25, "doce": 1.65, "frio": 1.4, "irônico": 1.55}
 const UPPER := 0.247
 const LOWER := 0.238
@@ -35,7 +35,10 @@ static func pose(actor: Node3D, tone: String) -> void:
 		"irônico":
 			# The palm turns up beside the hip, then a late eyebrow lift.
 			reach(actor, 1, Vector3(0.24, 1.17 + 0.06 * beat, 0.30), Vector3(0.2, 1.5 * beat, 0.3), progress)
-			actor.brows[1].position.y += 0.012 * beat
+			if actor.visage:
+				actor.visage.lift = beat * progress
+			else:
+				actor.brows[1].position.y += 0.012 * beat
 			tilt = Vector3(-0.05, 0.13 * beat, 0.13)
 	actor.head.rotation += tilt * progress
 

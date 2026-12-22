@@ -3,11 +3,11 @@
 Run: blender --background --factory-startup --python-exit-code 1 --python tools/portrait.py
 
 With `-- --style ID`: Eleonora under one of her hairstyles
-(tools/hairstyles.py), exported as portrait_ID.glb. With `-- --features`:
-what is drawn on her face. Without arguments: Mindinho and Royce.
+(tools/hairstyles.py), exported as portrait_ID.glb. Without arguments:
+Mindinho and Royce. Her features are painted by shaders/face.gdshader.
 Axes are x, height, forward."""
 from pathlib import Path
-from math import sin, cos, pi, exp, sqrt
+from math import sin, cos, pi, tau, exp, sqrt
 from random import Random
 import bpy
 import sys
@@ -67,17 +67,22 @@ HERS = [(-146, 4, 97, 72), (-141, 29, 109, 42), (-127, 53, 118, -8),
     (78, 122, 130, -135), (115, 105, 107, -111), (145, 77, 78, -86), (165, 4, 2, -6)]
 
 
+def ease(t):
+    t = max(0, min(1, t))
+    return t*t*(3-2*t)
+
+
 def relief(x, y):
     """How far her features stand out of the profile, in millimetres."""
-    return (8*gaussian(x, y+12, 11, 34)+18*gaussian(x, y+37, 11, 12)
-        +6*gaussian(abs(x)-11, y+42, 7, 7)
-        +7*gaussian(abs(x)-60, y+22, 32, 22)
-        +2*gaussian(abs(x)-52, y-35, 46, 12)
-        -5*gaussian(abs(x)-50, y-7, 27, 14)
-        +5*gaussian(x, y+80, 25, 13)
-        -2*gaussian(x, y+98, 22, 7)
-        +5*gaussian(x, y+126, 22, 14)
-        -1*gaussian(abs(x)-62, y+60, 21, 23))
+    a = abs(x)
+    # The nose rises from between the brows to its tip and ends sharply.
+    bridge = (4.5+15.5*ease((12-y)/47))*ease((y+51)/9)*ease((34-y)/24)
+    nose = bridge*exp(-(x/(8.2+3.4*ease((-y-14)/24)))**2)+7*gaussian(a-12, y+42, 5.5, 6)
+    eyes = -9*gaussian(a-46, y-15, 28, 12)+5.5*gaussian(a-50, y-4, 23, 11)+3.5*gaussian(a-44, y-37, 40, 11)
+    cheeks = 7.5*gaussian(a-62, y+20, 30, 20)-2.5*gaussian(a-66, y+62, 20, 22)
+    mouth = (6*gaussian(x, y+80, 27, 15)-1.2*gaussian(x, y+62, 3.4, 8)+3.2*gaussian(x, y+76, 18, 4)
+        -2.4*gaussian(x, y+80.6, 23, 1.8)+4.2*gaussian(x, y+86.5, 15, 5)-3.5*gaussian(x, y+98, 19, 6))
+    return nose+eyes+cheeks+mouth+6*gaussian(x, y+126, 21, 13)
 
 
 def contour(y):
@@ -102,14 +107,24 @@ def hers(x, y):
     return ((f+r)/2+(f-r)/2*c+relief(mx, my))/1000
 
 
+ROUND = 160
+
+
+def around(j):
+    """Angle of a column of her face: finer at the front, where the features are."""
+    t = j*tau/ROUND
+    return t-.62*sin(t)
+
+
 her_rows = []
 for a, b in zip(HERS, HERS[1:]):
-    for step in range(6):
-        y = a[0]+(b[0]-a[0])*step/6
+    steps = max(6, round((b[0]-a[0])/2)) if -141 <= a[0] < 78 else 6
+    for step in range(steps):
+        y = a[0]+(b[0]-a[0])*step/steps
         w, f, r = contour(y)
         row = []
-        for j in range(112):
-            t = j*pi/56
+        for j in range(ROUND):
+            t = around(j)
             x = w*sin(t)
             z = (f+r)/2+(f-r)/2*cos(t)
             if cos(t) > 0:
@@ -137,15 +152,14 @@ for a, b in zip(profile, profile[1:]):
                     -3*gaussian(abs(x)-67, y+58, 21, 23))
             row.append((x/1000, y/1000, z/1000))
         rows.append(row)
-if "--features" in sys.argv:
-    # The drawn features alone: features.glb, one object per moving part.
-    sys.path.insert(0, str(Path(__file__).parent))
-    import features
-    features.build(mesh, hers)
-    bpy.ops.object.select_all(action='SELECT')
-    bpy.ops.export_scene.gltf(filepath=str(root/"assets/characters/features.glb"), export_format='GLB', use_selection=True)
-    sys.exit()
 face = grid("Eleonora", her_rows, "dfa88c")
+# For shaders/face.gdshader: the place on the face, in units of 400 mm, and
+# then how far to the front. The first shares its name with the hair's.
+place, ahead = (face.data.uv_layers.new(name=n) for n in ("Fios", "Frente"))
+for corner in face.data.loops:
+    spot = face.data.vertices[corner.vertex_index].co
+    place.data[corner.index].uv = (spot.x/.4+.5, 1-(spot.z/.4+.5))
+    ahead.data[corner.index].uv = (cos(around(corner.vertex_index % ROUND)), 0)
 
 # Locks that hang free and are carried by the hair chains (scripts/characters/physics/hair.gd).
 HANGING = {"Waves", "Tail", "Tie"}
@@ -230,9 +244,6 @@ if STYLE:
     import hairstyles
     RIG = hairstyles.RIG.get(STYLE, {})
     hairstyles.build(STYLE, strand, grid, mesh, rng, chestnut, hers)
-for s in (-1, 1):
-    strand("Nostril", lambda t:(s*(.0045+.0075*t), -.0475+.0022*sin(pi*t), hers(.0045+.0075*t, -.0475)+.0004),
-           lambda t:.0011*sin(pi*t), "a5604c")
 (root/"build").mkdir(exist_ok=True)
 (root/"assets/characters").mkdir(parents=True, exist_ok=True)
 

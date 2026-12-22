@@ -347,7 +347,7 @@ func advance() -> void:
 		elif who != "":
 			speaker = host
 		if speaker:
-			game.director.portrait(speaker, "neutral")
+			game.director.portrait(speaker, game.duel.feeling(line))
 		else:
 			game.director.reset()
 			game.follow()

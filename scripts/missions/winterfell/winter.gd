@@ -439,7 +439,7 @@ func advance() -> void:
 		if line.who == "GUARDA MAGRO":
 			speaker = patrol
 		if speaker and speaker.is_visible_in_tree():
-			game.director.portrait(speaker, "desconfiada" if role == "Roose" else "neutral")
+			game.director.portrait(speaker, game.duel.feeling(line, "desconfiada" if role == "Roose" else "neutral"))
 		else:
 			game.director.reset()
 			game.follow()

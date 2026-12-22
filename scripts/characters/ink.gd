@@ -5,18 +5,17 @@ extends RefCounted
 const PAINT = preload("res://shaders/illustration.gdshader")
 ## Materials that let light through, by the start of their name.
 const GAUZE = preload("res://shaders/sheer.gdshader")
-const SHEER := {"Tule": 0.42, "Rubor": 0.03}
+const SHEER := {"Tule": 0.42}
 const SILK = preload("res://shaders/hair.gdshader")
 ## Colours of Eleonora's hair, by which her portrait names its materials.
 const TRESSES := ["2b1716", "43221b", "5f3020", "743a23", "351b19", "a05d36", "905236", "945635", "a55e36"]
-## Everything tools/features.py draws on her face.
-const DRAWN := ["Esclera", "Iris", "IrisClara", "Aro", "Pupila", "Luz", "Cilio", "Dobra", "Sombra", "Sobrancelha",
-	"Labio", "LabioBaixo", "LabioLuz", "Boca", "Brilho", "Nariz", "Rubor"]
 ## Eleonora's skin, lit softly.
 const SKIN := Color("dfa88c")
 
 var palette := {}
 var flexible: Array[ShaderMaterial] = []
+## Her neck, bust and hands.
+var bare: Array[ShaderMaterial] = []
 
 
 ## Repaints every mesh under [param node]. Materials are shared by source.
@@ -48,12 +47,15 @@ func dress(node: Node) -> void:
 						paint.set_shader_parameter("sheer", SHEER[kind])
 				if source.resource_name in TRESSES and node.name == "Eleonora":
 					paint.shader = SILK
-				if source.resource_name in DRAWN or source.resource_name.begins_with("Pele "):
+				if source.resource_name.begins_with("Pele "):
 					paint.set_shader_parameter("drawn", 1.0)
 				var tint: Color = source.albedo_color
 				if absf(tint.r - SKIN.r) + absf(tint.g - SKIN.g) + absf(tint.b - SKIN.b) < 0.05:
 					paint.set_shader_parameter("soft", 1.0)
-				paint.set_shader_parameter("pigment", source.albedo_color)
+					tint = SKIN
+					if paint not in bare:
+						bare.append(paint)
+				paint.set_shader_parameter("pigment", tint)
 				paint.set_shader_parameter("metal", source.metallic)
 				paint.set_shader_parameter("fabric", fabric)
 				palette[key] = paint
@@ -65,6 +67,13 @@ func dress(node: Node) -> void:
 				node.set_surface_override_material(index, palette[key])
 	for child in node.get_children():
 		dress(child)
+
+
+## Tells the skin where the torso is, for the shades of neck and collarbones.
+func settle(torso: Node3D) -> void:
+	var trunk := Projection(torso.global_transform.affine_inverse())
+	for material in bare:
+		material.set_shader_parameter("trunk", trunk)
 
 
 func sway(phase: float, intensity: float, turn: float) -> void:

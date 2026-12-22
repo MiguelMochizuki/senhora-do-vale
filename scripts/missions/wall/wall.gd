@@ -503,7 +503,7 @@ func advance() -> void:
 		var who: String = line.who.split(" (")[0]
 		var speaker: Node3D = {"ELEONORA": game.hero, "THEON": theon, "TAVERNEIRO": keeper}.get(who)
 		if speaker:
-			game.director.portrait(speaker, "neutral")
+			game.director.portrait(speaker, game.duel.feeling(line))
 		else:
 			game.director.reset()
 			wide()

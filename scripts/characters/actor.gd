@@ -291,13 +291,11 @@ func wear(dress: String, style: String) -> void:
 		_portrait.free()
 		_portrait = portrait
 		head.add_child(portrait)
+		if visage:
+			visage.cover(portrait)
 		_hair(locks.from_portrait(portrait))
 	_finish(fashion)
 	ink.dress(self)
-	for mesh: MeshInstance3D in head.find_children("Cheek*", "MeshInstance3D", true, false):
-		var paint := mesh.get_surface_override_material(0).duplicate() as ShaderMaterial
-		paint.set_shader_parameter("sheer", fashion.get("corado", 0.03))
-		mesh.set_surface_override_material(0, paint)
 	animate(0, 0)
 
 
@@ -309,15 +307,8 @@ func _finish(fashion: Dictionary) -> void:
 	for jewel in _jewels:
 		jewel.free()
 	_jewels.clear()
-	var colours: Dictionary = fashion.get("rosto", {})
-	for mesh: MeshInstance3D in head.find_children("*", "MeshInstance3D", true, false):
-		for i in mesh.mesh.get_surface_count():
-			var source := mesh.mesh.surface_get_material(i) as StandardMaterial3D
-			if source and String(source.resource_name) in ["Sombra", "Labio", "LabioBaixo", "LabioLuz"]:
-				var dyed := source.duplicate() as StandardMaterial3D
-				if colours.has(source.resource_name):
-					dyed.albedo_color = Color.html(colours[source.resource_name])
-				mesh.set_surface_override_material(i, dyed)
+	if visage:
+		visage.make_up(fashion)
 	for i in 2:
 		var side := float(i * 2 - 1)
 		if fashion.has("brinco"):
@@ -545,6 +536,8 @@ func animate(speed: float, delta: float, airborne: bool = false, vertical: float
 	elif woven_cape:
 		woven_cape.rotation.x = cape.rotation.x - 0.14 + 0.07 * flight
 	ink.sway(stride, gait * 0.75 + sprint * 0.25 + flight * 0.2, bank)
+	if visage and is_inside_tree():
+		ink.settle(torso)
 	for i in 2:
 		var sign_side := float(i * 2 - 1)
 		var cycle := stride + PI * i
@@ -665,7 +658,7 @@ func _face(lady: bool, knight: bool) -> void:
 		_hair(locks.from_portrait(portrait))
 	else:
 		_basic_head()
-	if not (name == "Eleonora" and _drawn_features()):
+	if not (name == "Eleonora" and portrait and _painted_features(portrait)):
 		_features_mesh(lady, knight, portrait != null)
 	if not portrait and not _hanging.is_empty():
 		# Lanes from one side round the back to the other.
@@ -730,55 +723,19 @@ func _features_mesh(lady: bool, knight: bool, custom: bool) -> void:
 	lips.append(_ball(head, Vector3(0, -0.089, 0.132), Vector3(0.062, 0.016, 0.016), "be6454"))
 
 
-## Eleonora's features come drawn from Blender (tools/features.py). They hang
-## on the same pivots the primitive ones use, so every expression works.
-var _drawn := false
+## Eleonora's face, painted and moved by face.gd. Null for everyone else.
+var visage: RefCounted
 
 
-## Hangs assets/characters/features.glb on the head's pivots. False without it.
-func _drawn_features() -> bool:
-	var model := module("features")
-	if not model:
+## Her ears; the rest is in the paint.
+func _painted_features(portrait: Node3D) -> bool:
+	visage = preload("res://scripts/characters/face.gd").new()
+	if not visage.cover(portrait):
+		visage = null
 		return false
-	var parts := {}
-	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		parts[String(mesh.name)] = mesh
-	opening = _ball(head, Vector3(0, -0.082, 0.131), Vector3(0.034, 0.008, 0.006), "5a2226")
-	for tag in ["A", "B"]:
-		var side := -1.0 if tag == "A" else 1.0
-		var eye := Node3D.new()
-		head.add_child(eye)
-		eyes.append(eye)
-		eye.position = parts["Eye_Esclera" + tag].position
-		for part: String in parts:
-			if part.begins_with("Eye_") and part.ends_with(tag):
-				_adopt(parts[part], eye)
-				parts[part].position = Vector3.ZERO
-		_adopt(parts["Brow" + tag], head)
-		brows.append(parts["Brow" + tag])
-		_adopt(parts["Lip" + tag], head)
-		lips.append(parts["Lip" + tag])
-		_adopt(parts["LipSeam" + tag], parts["Lip" + tag])
-		parts["LipSeam" + tag].position = Vector3.ZERO
+	for side: float in [-1.0, 1.0]:
 		_ball(head, Vector3(side * 0.119, -0.012, -0.004), Vector3(0.028, 0.062, 0.038), skin).rotation.z = -side * 0.12
-	for part: String in parts:
-		if part.begins_with("Nose") or part.begins_with("Cheek"):
-			_adopt(parts[part], head)
-	_adopt(parts["LipLow"], head)
-	lips.append(parts["LipLow"])
-	for part: String in ["LipLow_Luz", "LipLow_Brilho"]:
-		_adopt(parts[part], parts["LipLow"])
-		parts[part].position = Vector3.ZERO
-	model.free()
-	_drawn = true
 	return true
-
-
-func _adopt(part: Node3D, parent: Node3D) -> void:
-	part.get_parent().remove_child(part)
-	part.owner = null
-	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(part)
 
 
 ## Hanging lock nodes of a primitive head, by (side, row), top to bottom.
@@ -826,20 +783,18 @@ func _features(delta: float) -> void:
 	var anger := mood_weight.z
 	var syllable := maxf(0, 0.5 + 0.37 * sin(phrase * 24.6) + 0.26 * sin(phrase * 16.1))
 	var gap := speech * syllable * 0.012 * smoothstep(0.04, 0.17, absf(sin(phrase * 3.3)))
+	head.rotation.z = doubt * 0.095
+	if visage:
+		visage.move(feeling, clock, delta, gap / 0.012)
+		return
 	opening.scale.y = 0.007 + gap
 	opening.position.y = -0.082 - gap * 0.44
-	lips[2].position.y = -0.089 - gap + (joy * 0.004 if _drawn else 0.0)
+	lips[2].position.y = -0.089 - gap
 	var blink := clampf(absf(fmod(clock, 3.7) - 3.58) * 12, 0.04, 1)
 	for i in 2:
 		var side := 2 * i - 1
 		brows[i].rotation.z = side * (0.12 + 0.32 * anger + 0.2 * doubt - 0.17 * joy)
 		brows[i].position.y = 0.038 + side * doubt * 0.012 + joy * 0.006 - anger * 0.011
 		eyes[i].scale.y = blink * (1 - 0.25 * anger - 0.16 * joy - 0.25 * doubt)
-		if _drawn:
-			# Her drawn lips meet at the seam: they bend less and stay closed.
-			lips[i].rotation.z = side * (0.15 * joy - 0.13 * anger + 0.02)
-			lips[i].position.y = -0.078 + joy * 0.004
-			continue
 		lips[i].rotation.z = side * (0.4 * joy - 0.27 * anger - 0.09)
 		lips[i].position.y = -0.078 + joy * 0.005 - anger * 0.003
-	head.rotation.z = doubt * 0.095

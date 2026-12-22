@@ -689,7 +689,7 @@ func perform(entry: Dictionary) -> void:
 			elif meters and meters.desconfianca < 20:
 				mood = "feliz"
 			director.portrait(actors[0], mood)
-		"ELEONORA": director.portrait(hero, "neutral")
+		"ELEONORA": director.portrait(hero, duel.feeling(entry))
 		"ROYCE": director.portrait(actors[1], "desconfiada")
 		"MORD": director.portrait(actors[2], "desconfiada")
 		"":

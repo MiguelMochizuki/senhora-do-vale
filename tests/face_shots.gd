@@ -1,9 +1,10 @@
 extends "look_shots.gd"
-## Close portraits: build/rosto_<name>.png, one per expression in turn.
+## Close portraits: build/rosto_<name>.png, every expression in turn.
 
 
 func run() -> void:
-	root.size = Vector2i(1600, 800)
+	root.size = Vector2i(1880, 1100)
+	root.msaa_3d = Viewport.MSAA_4X
 	var air := WorldEnvironment.new()
 	air.environment = Environment.new()
 	air.environment.background_mode = Environment.BG_COLOR
@@ -15,17 +16,19 @@ func run() -> void:
 	lamp(Vector3(-35, -20, 0), 1.1, "fff1da")
 	var camera := Camera3D.new()
 	root.add_child(camera)
-	camera.fov = 14
-	camera.position = Vector3(0.36, 1.52, 2.6)
+	camera.fov = 18.5
+	camera.position = Vector3(0.63, 1.38, 2.9)
+	var moods := ["neutral", "neutral", "terna", "feliz", "triste", "desconfiada", "raiva", "medo"]
 	for look in OS.get_cmdline_user_args():
 		var cast := []
-		for i in 3:
+		for i in moods.size():
 			var actor: Node3D = load("res://scripts/characters/actor.gd").new("Eleonora")
 			actor.wear(look.get_slice("+", 0), look.get_slice("+", 1))
 			root.add_child(actor)
-			actor.position.x = i * 0.36
-			actor.rotation.y = [0.0, 0.55, 0.0][i]
-			actor.expression(["neutral", "feliz", "raiva"][i])
+			# The second row stands lower and nearer, before the first one's dress.
+			actor.position = Vector3((i % 4) * 0.42, -0.46 * (i / 4), 0.30 * (i / 4))
+			actor.rotation.y = 0.6 if i in [1, 5] else 0.0
+			actor.expression(moods[i])
 			cast.append(actor)
 		for i in 60:
 			await physics_frame

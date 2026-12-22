@@ -15,11 +15,24 @@ const METERS := ["desconfianca", "interesse", "exposicao"]
 
 var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GRAPH))
 var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BOOK))
+var _feelings := {}
 
 
 func line(id: String) -> Dictionary:
 	var entry: Dictionary = book.lines[id]
 	return {"id": id, "who": entry.who, "name": speaker(entry.who), "dir": entry.dir, "text": entry.text}
+
+
+## The feeling on her face for a line (data/dialogues/feicoes.json), or
+## [param usual] for everyone else and for lines without one.
+func feeling(said: Dictionary, usual: String = "neutral") -> String:
+	if _feelings.is_empty():
+		var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogues/feicoes.json"))
+		for mood: String in table:
+			if table[mood] is Array:
+				for id: String in table[mood]:
+					_feelings[id] = mood
+	return _feelings.get(said.get("id", ""), usual)
 
 
 ## Display form of a speaker code: "VOZ DE THEON" becomes "Voz de Theon".
