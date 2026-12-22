@@ -202,3 +202,10 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - **Fim de linha.** Todos os arquivos de texto em LF, inclusive Jogar.cmd.
 - **Implementado e testado.** Combate com dano não linear e impacto de golpe iguais para Eleonora e para os inimigos. Falta sentir o ritmo jogando.
 - **Corrigido.** A vida de um inimigo podia ficar negativa e o indicador da luta acusava erro.
+
+## Tranças, rede e pescoço (22/12/2026)
+
+- **Conferido em imagem, aguarda a opinião da Bebel.** As tranças da rede de prata e da trança de sela deitam sobre a superfície real do cabelo, medida por raios, em vez de flutuar 3 cm acima do crânio.
+- **Conferido em imagem, aguarda a opinião da Bebel.** Rede em losangos, com pontos de pérola nos cruzamentos, presa entre as quatro tranças e o broche. Fio de prata trançado nas quatro.
+- **Conferido em imagem.** Pescoço mais fino e com curva até o ombro, nas oito roupas de wardrobe.py e no vestido azul.
+- **Corrigido.** O coque e a trança de ninguém tinham um vão aberto na risca. A trança de ninguém perdeu a risca torta de lado que a folha pede: hoje é penteada para trás.

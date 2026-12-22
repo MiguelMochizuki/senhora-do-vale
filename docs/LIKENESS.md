@@ -42,4 +42,5 @@ Direção de beleza: Bebel. Sem VRoid. A folha dela está em ELEONORA_LOOKS.md e
 - curtain(), em hairstyles.py, traz as mechas da frente para junto da testa e das têmporas.
 - A pele de Eleonora usa a opção soft de illustration.gdshader: a luz passa aos poucos, sem faixa dura.
 - tools/wardrobe.py costura as oito roupas da folha e a camisola.
+- Em tools/hairstyles.py, `combed()` mede a superfície do cabelo já penteado e `hugged()` deita uma trança sobre ela. Use os dois para qualquer enfeite novo: com altura fixa, a trança flutua no alto da cabeça.
 - shaders/hair.gdshader dá o brilho e depende das tangentes exportadas. shaders/sheer.gdshader faz o tule e o blush.

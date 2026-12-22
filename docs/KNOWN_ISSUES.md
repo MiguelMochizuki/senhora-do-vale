@@ -75,6 +75,8 @@ O que falta, o que tem defeito e o que ninguém conferiu ainda.
 - Com o véu, a física de Eleonora custa cerca de 9 ms por quadro no processador; com o cabelo solto, 7 ms.
 - Os vestidos novos a cavalo não foram conferidos em imagem.
 - Em preto, quatro roupas têm quase o mesmo contorno: Azul do Vale, Discreta, Luto e Manto.
+- As mãos dela ainda são simples e as pregas das saias, um pouco duras.
+- A trança de ninguém está penteada para trás, sem a risca torta de lado da folha.
 - Nos penteados soltos ainda aparece um ponto de pele na têmpora, junto da trança, em meio perfil.
 
 ## Desempenho (22/12/2026)
