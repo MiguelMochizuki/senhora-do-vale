@@ -11,3 +11,7 @@ esac
 shift
 mkdir -p build/blender
 printf '%s\n' "$@" | xargs -P 5 -I{} sh -c '"$BLENDER" --background --factory-startup --python-exit-code 1 --python $SCRIPT -- $STYLE {} > build/blender/{}.txt 2>&1 || { echo "failed: {}"; grep -A12 Traceback build/blender/{}.txt; exit 1; }'
+status=$?
+# The game reads the copies that Godot imports, not the .glb themselves.
+"${GODOT:-$HOME/Downloads/Godot_v4.8-stable_win64.exe/Godot_v4.8-stable_win64_console.exe}" --headless --import > build/blender/import.txt 2>&1 || { echo "failed: import"; exit 1; }
+exit $status
