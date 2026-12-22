@@ -1,0 +1,79 @@
+# Contribuir com A Senhora do Vale
+
+Projeto privado. O que o jogo precisa fazer está em
+[docs/REQUISITOS.md](docs/REQUISITOS.md); os testes, em
+[docs/TESTING.md](docs/TESTING.md).
+
+## Pastas
+
+- Arquivos e pastas em `snake_case`. O que é usado junto fica junto.
+- `scripts/` é dividido por assunto: `core`, `persistence`, `characters`
+  (com `physics`), `combat`, `dialogue`, `ai`, `ui` e `missions/<missão>`.
+- Referências entre scripts usam o caminho completo
+  (`preload("res://scripts/characters/actor.gd")`), que continua valendo
+  quando o arquivo que o cita muda de pasta.
+- O `.uid` anda sempre com o seu `.gd`.
+
+## Commits
+
+[Conventional Commits](https://www.conventionalcommits.org/pt-br/), um assunto
+por commit. O escopo é a pasta de `scripts/` ou a missão: `feat(characters): ...`,
+`fix(road): ...`, `docs: ...`. Rode `bash tests/run_all.sh` antes.
+
+## Documentation Conventions
+
+Duas ferramentas conferem estas regras. Rode as duas antes de um commit:
+
+```powershell
+python -X utf8 tools/format_code.py
+python -X utf8 tools/check_docs.py
+```
+
+Comentários de código em inglês, porque o código é em inglês. Textos que a
+jogadora lê e documentos ficam em português.
+
+### GDScript
+
+Padrão oficial do Godot: comentários `##`, que aparecem na ajuda do editor.
+
+- Todo arquivo tem um cabeçalho `##` na linha depois de `extends`, seguido de uma
+  linha em branco: uma frase do que ele é e, se preciso, o que não é óbvio.
+- Funções públicas, internas pouco óbvias e todas com mais de 12 linhas levam
+  `##` logo acima, em frase curta com ponto final.
+- `[param nome]` só quando o nome e o tipo não bastam.
+- Espaços do guia de estilo do Godot: duas linhas em branco entre funções, uma
+  entre grupos de membros, espaço em volta de operadores e depois de vírgulas.
+- `#` fica para explicar uma linha dentro da função.
+- Não se documenta o evidente (`_ready`, um getter, uma função de uma linha
+  com bom nome).
+
+```gdscript
+extends RefCounted
+## A long open sleeve hung at the elbow (SleeveHang* of a *_cloth.glb).
+##
+## The piece is rigid, but its own weight aims it: whatever the forearm does,
+## it falls towards the ground and stays outside the skirt.
+
+## Aims the sleeve for this frame. [param floor_y] is the ground under her,
+## in world space.
+func update(actor: Node3D, shape: RefCounted, floor_y: float, delta: float) -> void:
+```
+
+### Python
+
+PEP 257 simples, sem seções `Args`/`Returns`.
+
+- Todo arquivo começa com uma docstring: uma frase do que gera e uma linha `Run:`.
+- Funções pouco óbvias levam uma frase; mais texto só quando faz falta.
+
+```python
+def on_face(x, y, lift):
+    """A point just above her skin, or above the skull where that is higher."""
+```
+
+### Documentos
+
+- Markdown, em português, com um só título `#`, que diz o que o documento é, e
+  uma frase de abertura. Os gerados por `tools/pdf2md.py` seguem o PDF.
+- Seções datadas terminam com a data entre parênteses: `(22/12/2026)`.
+- Documento que conta a história leva o aviso para a Bebel no topo.

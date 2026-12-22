@@ -1,0 +1,193 @@
+# Progresso
+
+O que foi feito em cada sessão, da mais antiga para a mais nova. O estado atual está em REQUISITOS.md.
+
+## Fase 1, O Tordo (21/12/2026)
+
+Os sete critérios de aceite funcional da primeira entrega passaram no Godot 4.8 stable no Windows. Consulte TESTING.md para reproduzir.
+
+| Critério | Evidência automatizada |
+| --- | --- |
+| 1. Abrir e iniciar | Menu, Novo jogo e Levantar |
+| 2. Controlar Eleonora | Percurso físico com WASD e interação E |
+| 3. Reações à fala e ao tom | Resposta do livro conferida na interface e 25.062 caminhos do grafo |
+| 4. Reverter a recusa | Verdade, conversa com Royce, reconsideração e nova audiência |
+| 5. Sair por caminhos diferentes | Permissão plena, vigiada e fuga |
+| 6. Escolher escolta e partir | Mya com Lothor obrigatório, Mya com homens de Royce e fuga solitária |
+| 7. Salvar e reabrir | Salvar na recusa, encerrar o processo e continuar em outro com estado comparado. Carregar o salvamento automático da fuga |
+
+**Implementado e testado.** As verificações acima usam eventos de entrada simulados. Integração, reabertura e duelo sem falhas. Execução gráfica na RTX 3050 Laptop e revisão de capturas em build/ do menu, sonho, salão, três retratos e duas saídas. GLBs gerados no Blender 5.3.1. Corrigidos os materiais do cabelo e o recorte do menu. Execução gráfica final sem aviso de texturas.
+
+**Implementado sem teste manual completo.** Som sintetizado, configurações, atalho Jogar.cmd. Não houve avaliação auditiva nem uma partida humana integral.
+
+**Parcial.** Animação procedural, ambiente compacto, diário, mapa e apresentação da abertura. Veja KNOWN_ISSUES.md.
+
+**Planejado.** Polimento e rotinas do Vale, seguidos da próxima fase conforme ROADMAP.md. Nenhuma missão posterior foi iniciada.
+
+**Bloqueado.** Exportações independentes não foram geradas. O perfil verificado não tinha templates instalados. O projeto roda pelos fontes. A comparação facial foi retirada do projeto.
+
+## Segunda revisão visual da Fase 1 (21/12/2026)
+
+Galeria e figurinos gerados no Blender 5.3.1. As três malhas de retrato foram simplificadas para cerca de 24,5 mil triângulos cada. Revisadas as imagens do Godot com sombras em blocos, bordado nas costas, tapete, relevos e montanhas. Nova animação articulada com inclinação nas curvas, salto, pouso e gestos. A câmera acompanha a altura e a velocidade com suavização.
+
+Validados no Godot 4.8 o movimento a 30 fps fixos, 1.787 sequências do duelo, integração, reabertura e os sete critérios de aceite. Zero falhas. A primeira captura da fuga expôs acompanhantes residuais ao trocar de partida diretamente. Corrigido, testado e confirmado visualmente. Prévia de 360 quadros locais em build/Vale.mp4, 1280 × 720, 30 fps, sem áudio. Avaliação por quadros selecionados. A taxa fixa é de captura e não mede desempenho em tempo real.
+
+## Rig, apoio e gestos por tom (21/12/2026)
+
+Concluída a etapa iniciada na sessão anterior. Membros com esqueleto de 12 ossos gerado por tools/limbs.py, tecidos com pesos por tools/cloth.py, apoio dos pés em scripts/characters/footing.gd e gestos em scripts/characters/gesture.gd.
+
+Corrigidos dois defeitos. O teste calculava a sola com precedência errada e com o eixo do osso invertido, o que indicava 69 mm de folga inexistente. Na marcha, o alcance limitado a 0,30 m fazia o quadril passar do limiar e o pé era reposicionado durante o apoio, com 68 mm de deslizamento. O apoio agora encurta quando o passo excede o alcance. Medido 0,03 mm de deslizamento e 0 mm de folga em 178 amostras.
+
+Os gestos usavam ângulos fixos e as mãos atravessavam o corpete e a gola nos tons doce e frio. Agora usam IK de dois ossos com alvos de pulso à frente do corpo e cotovelo orientado para baixo e para fora. Firme marca a frase com a mão adiante, doce leva a mão espalmada ao coração, frio cruza os antebraços e irônico vira a palma ao lado do quadril. Conferido em quadros renderizados na RTX 3050.
+
+**Implementado e testado.** Integração, reabertura, aceite em dois processos, 1.787 sequências do duelo, movimento a 30 fps e rig_test sem falhas no Godot 4.8. Capturas do jogo regeneradas sem falhas.
+
+## Escolta com tecido e rotinas do Ninho (21/12/2026)
+
+Implementado e testado. Lothor, Mya e os guardas usam os trajes bronze e counsel com tecido de pesos, tingidos por material em scripts/characters/actor.gd. A capa de Eleonora cobre os dois ombros. scripts/ai/household.gd assa a NavigationMesh a partir dos colisores do Vale. scripts/ai/routine.gd move cada morador entre paradas por utilidade (peso vezes tempo desde a última visita), cede passagem a Eleonora e guarda só o que viu. As paradas ficam em data/characters/eyrie_routines.json. Na recusa, os Portões da Lua só deixam fugir com o posto vazio, ou depois de "Esperar a troca da guarda".
+
+Resultados (Godot 4.8): duel_test com 1.787 sequências e 0 falhas, game_test e --read sem falhas, as duas etapas de acceptance OK, motion a 30 fps sem falhas, rig_test a 30 fps sem falhas, routine_test com 0 falhas (portão vigiado 257 s e livre 643 s, espera de 16,3 s) e --quit-after 3 limpo. A captura build/household.png mostra o guarda e a criada andando.
+
+Próximos passos: falas de mundo F.1 do livro de diálogos para guardas e criados, incorporar as cenas 1.1 a 1.11 do livro à Missão 1 e a partida humana integral.
+
+## Livro de diálogos na Missão 1 (21/12/2026)
+
+Implementado e testado. O livro de diálogos e o livro de textos do usuário estão no jogo, com os mesmos identificadores. O usuário aprovou os pontos listados nos PDFs (números, medidores novos, personagens de apoio, filhos do moleiro, Mindinho sem cobiça, D3, D6, D10, D14 e 10 pontos de Nome por lembrança).
+
+- Cenas 1.1 a 1.11 completas: sonho e Robin pela manhã, primeira resposta, duas abordagens com duas escolhas cada, isca, leituras, veredicto com contraproposta, Ameaça, Verdade, "Ele entendeu tudo", alavancas (Royce, baú, Mord nas celas do céu), segunda subida, fuga com Mya e despedidas.
+- Falas de mundo F.1 dos guardas e da criada, sem repetir na sessão.
+- Diário e livros legíveis no Ninho: caderno azul, baú, papéis soltos, lareira, estante e banco. Diário (J) lista o que foi lido.
+- Interface: uma fala por página, plano e contraplano, escolhas longas na base da tela.
+
+Resultados (Godot 4.8): duel_test com 25.062 caminhos e 0 falhas (recusa 11.639, vigiada 11.516, plena 1.907), game_test e --read sem falhas, acceptance nas duas etapas OK, motion e rig_test a 30 fps sem falhas, routine_test sem falhas, --quit-after 3 limpo. Capturas conferidas: sonho, duelo, página de escolha, Royce, Eleonora no gesto, texto de livro.
+
+Próximos passos: partida humana inteira para calibrar números e ritmo; depois a Fase 2, Winterfell (lembranças L1 a L5 e 3.6 já extraídas).
+
+## Física de tecido e cabelo para todo o elenco (21/12/2026)
+
+**Implementado e testado.** A física agora fica em scripts/physics/ e todos os personagens a herdam: uma classe base de corpo macio, com a capa e o cabelo como subclasses, e uma forma de corpo por personagem. Detalhes em ARCHITECTURE.md.
+- A capa colide pelas próprias pregas: as sondas são os vértices mais internos de cada partícula. As manchas do peitoral de Royce, Lothor e Guarda que apareciam entre as dobras sumiram nas capturas.
+- O cabelo esculpido de Eleonora e as mechas de Mya e da Criada simulam contra a cabeça, o pescoço, o corpo com o manto, os membros e o lado de fora da capa.
+- tests/clip_test.gd terminou assim:
+  - Roupa: pior excesso de 8,7 mm, nenhum par acima de 12 mm.
+  - Cabelo contra capa: 0 vértices por dentro.
+- Capturas conferidas em build/clip.
+- O espaço não escolhe mais opções de diálogo. Ele é a tecla de pular; Enter e o mouse continuam escolhendo.
+- Foi corrigido `posmod` em floats no casco, trocado por `fposmod`. Antes o casco tinha um setor só.
+
+**Pendente.**
+- Passe de beleza em Eleonora comparado com assets/concept/eleonora.png. Inclui os triângulos pontudos no alto do cabelo.
+- Pontos do percurso da Missão 1 listados em KNOWN_ISSUES.md.
+
+## Eleonora do VRoid, abandonada depois (21/12/2026)
+
+- `tools/gown.py` (Blender): veste o corpo VRoid (`assets/characters/eleanor_arryn_body.vrm`) com o vestido de princesa (painel marfim bordado, gola e punhos), pele mais bronzeada, capa caída por simulação de tecido do Blender (rente ao vestido, com ossos `Anchor_*`/`Train_*`), broche, trança em coroa opcional (malha `HairBraid`) e cabelo alongado por cima da capa. Saída: `assets/characters/eleanor_arryn.glb` e prévias em `build/gown/`.
+- `scripts/characters/avatar.gd`: o esqueleto VRM segue o rig de pivôs do ator (retarget de rotações, T-pose como repouso). `actor.gd` usa o modelo para "Eleonora" e esconde as primitivas.
+- Testado: boot sem erros; game_test com imagens (Integration failures 0; Eleonora nova em build/walk.png e build/hero.png); motion, rig_test, routine_test com 0 falhas; acceptance passo 1 OK.
+- Pendente: física da capa e do cabelo para este modelo (hoje a capa acompanha o peito rigidamente e o cabelo não se mexe); expressões e boca com os blend shapes do rosto; penteados (a usuária não gostou do cabelo atual, quer tranças como opção); clip_test ainda mede o modelo antigo; menos narrativa no começo (memórias iniciais em revisão).
+
+## Eleonora volta ao modelo do Blender (21/12/2026)
+
+- A pedido do usuário, o jogo voltou a usar a Eleonora feita no Blender (`AVATARS` vazio em `scripts/characters/actor.gd`). O modelo VRoid (`eleanor_arryn.glb`, `scripts/characters/avatar.gd`) fica guardado como referência.
+- Rosto: mesmos formatos de traços dos outros personagens; só as cores são dela (íris azul `4f7896`, sobrancelhas `6e3826`, boca rosada). Tentativa de rosto "kawaii" (olhos maiores, rubor, rosto afinado) desfeita: o usuário quer o rosto na mesma linha dos outros.
+- Testado: game_test sozinho com imagens, Integration failures 0 (uma falha "walk north" apareceu só quando três Godot rodavam em paralelo); acceptance passo 1 OK; rig_test falhas 0. Retrato em build/rosto.png.
+
+## Winterfell jogável, Fase 2 parcial (22/12/2026)
+
+Miguel prioriza o detalhe 3D em Winterfell antes da Estrada e do final. Recomendo manter Godot 4.8. Nenhuma migração iniciada.
+
+- Implementado e testado. Abrir Jogar.cmd, carregar o fim de O Tordo e escolher Seguir para Winterfell. A ponte provisória cria outra partida. A biblioteca permite consultar, duplicar, remover com confirmação e restaurar. Em empate de segundos o slot novo precede vale1.json. O teste compara a cópia à linha selecionada e altera a cópia verificando o original.
+- Parcial. Chegada, conversas do livro, ronda com visibilidade, captura, fuga, Nome, quatro lembranças ilustradas, cinco leituras no diário, saídas e estado final de Theon. winter_test cobre rotas com reposicionamento e valores injetados. winter_walk cobre caminhada no pátio e seguidor com etapa de fuga preparada. Falta jogar do começo ao fim sem injeção.
+- Integração futura. Conferir corvo_interceptado, resposta_fosso_id e mesa_frey na Fase 3. Preservar theon_nome, olhos_bolton, theon_final, saida_winterfell, roose e custo_roose para a perseguição. Reavaliar os limites de Nome e a vigilância.
+- tests/frame_test.gd, RTX 3050 Laptop, 1280×720, sem VSync, 35 quadros de aquecimento e 150 de amostra por câmera. Com MultiMesh, menos cascatas de sombra, atualização espaçada à distância e MSAA desligado por padrão, Ninho de 19,9 a 37,7 FPS e Winterfell de 19,5 a 30,1 FPS. P95 final de 41,84 e 46,34 ms. Os valores iniciais já incluíam ajustes de CPU. Medir novamente em movimento. MSAA opcional nas configurações.
+- Validação em APPDATA temporário conforme docs/TESTING.md. Passaram os 25.062 caminhos do duelo, game_test e releitura, acceptance nos dois processos, motion, rig, routine, library, memory, winter e winter_walk. Após os últimos ajustes repeti library, winter e routine. Conferi build/norte.png, roose.png e theon.png. O teste gráfico com --shots registrou duas texturas OpenGL de 349524 bytes ainda alocadas na saída mesmo após queue_free e cinco quadros. Isolar com e sem capturas e verificar ciclos de troca de cena.
+- Próxima sessão. Validar uma partida contínua com retomada após reiniciar. Trabalhar interiores, navegação de Theon nas curvas, rotinas de criados e guardas, lembranças em 3D e legibilidade da neve ao sol. Depois ligar a Estrada e avançar para as missões 4 e 5. O Ato I continua aberto.
+
+## Missão 2, A Estrada: primeira versão jogável (22/12/2026)
+
+O fim de O Tordo agora oferece "Seguir viagem". A Estrada termina em Winterfell e leva as consequências para lá. A ponte provisória deixou de existir; saves antigos que já estão em Winterfell continuam abrindo lá.
+
+- **Implementado e testado (tests/road_test.gd).** Oito paradas com falas do livro (2.1 a 2.8), no grafo data/dialogues/road.json lido por scripts/missions/road/road_story.gd. As paradas dependem das escolhas: Gêmeas só com estandarte, Gargalo só disfarçada, corvo só com Lothor, cavaleiros do Vale só na fuga sem permissão. Perseguição a cavalo no desfiladeiro, com captura e nova tentativa. Save e recarga no meio da viagem.
+- **Consequências ligadas a Winterfell.** corvo_interceptado, resposta_fosso_id, mesa_frey, olhos_bolton. Perder a compostura nas Gêmeas soma um ponto aos Olhos.
+- **Cenário e montaria.** scripts/missions/road/road.gd (controle), scripts/missions/road/road_land.gd (cenários por código), scripts/characters/horse.gd (cavalo por código), `seated` em scripts/characters/actor.gd (pose na sela). F monta e desmonta, Shift galopa.
+- **Conferido em imagem.** tests/road_shots.gd grava build/estrada_*.png. A primeira captura mostrou Eleonora sob o cavalo e o relevo invisível com os testes verdes; olhe as imagens sempre.
+- **Parcial.** As paradas são áreas curtas ligadas por cartões, não mundo aberto. Cenários ainda são primitivas. Shella, Walder e o cranogmano reusam trajes e feições. Compostura e favor de Walder são gravados, mas o favor ainda não muda nada depois.
+- **Textos fora do livro, aprovados por Miguel em 22/12.** Os avisos curtos de captura e de fuga vencida em scripts/missions/road/road.gd (`caught` e `escaped`) e as notas do diário da Estrada (`journal`).
+- **Próximos passos.** Fechar o que falta na Fase 2 (KNOWN_ISSUES.md), partida humana inteira e depois Missões 4 e 5 com as falas 4.x, 5.x e R.x do livro.
+- **Validação.** Suíte completa de docs/TESTING.md mais winter_flow, winter_routine e road_test, tudo com 0 falhas em APPDATA isolado. Estrada em 1280×720 com a escolta parada: 63 a 81 FPS por parada. Falta medir em movimento e na perseguição.
+
+## Interiores de Winterfell e combate na Estrada (22/12/2026)
+
+**Winterfell.** Cozinha, canil e quarto das crianças são salas próprias, com porta de entrada e saída (scripts/missions/winterfell/winter_room.gd). O solar recebe as conversas com Roose. A detenção acontece no quarto, com a porta trancada; saves antigos nessa etapa abrem dentro dele. A neve do pátio usa um material mais escuro com ondulação e não estoura mais ao sol. Medido com corrida em curvas fechadas, Theon se afasta no máximo 0,11 m do caminho de Eleonora: não corta curvas.
+
+**Nome, simulado só com as escolhas de diálogo.** Melhores escolhas: 66 sem lembranças, 78 com uma, 100 com três ou mais. Escolhas ao acaso: média 27, 39, 51, 56 e 73 com 0 a 4 lembranças. Sem lembrança ninguém chega a 70. Limites mantidos.
+
+**Combate corpo a corpo.** scripts/combat/melee.gd (regras) e scripts/combat/fighter.gd (tempos e poses). Golpe em sequência de três, guarda, aparo, esquiva e fôlego. Cada acompanhante segura um adversário. Sem sangue: os vencidos caem. Perder oferece nova luta com mais vida e golpes mais anunciados.
+
+| Luta | Quando |
+| --- | --- |
+| Corvos de Pedra | Montanhas da Lua, conforme a resposta a Shella. Substitui a fuga a cavalo que havia ali |
+| Homens quebrados | Ao deixar a Estalagem, com menos de três acompanhantes |
+| Desertores | Depois de Fosso Cailin, sempre |
+
+As duas últimas não estão no livro nem em HISTORIA.md. Usam só textos curtos de interface, sem falas. A fuga dos cavaleiros do Vale continua sendo a cavalo.
+
+Dez lutas por estilo, jogadas pelo robô contra os Corvos de Pedra, em grupos de cinco (sozinha e com Lothor):
+
+- cuidadosa  [] vitórias 5/5, sem fim 0, vida média 3.2, 11 s
+- cuidadosa  ["Lothor"] vitórias 5/5, sem fim 0, vida média 3.2, 16 s
+- afobada    [] vitórias 5/5, sem fim 0, vida média 3.2, 10 s
+- afobada    ["Lothor"] vitórias 5/5, sem fim 0, vida média 1.8, 15 s
+
+Suíte completa sem falhas em 22/12, com perfis isolados.
+
+## Missão 4, Rumo à Muralha (22/12/2026)
+
+**Implementado e testado por robô.** Da fuga à Vila Toupeira, com as falas 4.x do livro. Fuga a pé por três planos (correr, riacho, pão), fôlego de Theon, quedas e luta se forem alcançados. Fogueira, conversas na estrada, o segredo dos meninos, a escolha de Theon entre o mar e a Muralha, a linha branca e a taverna. Eleonora segue sozinha se Theon ficou em Winterfell ou partiu.
+
+- Grafo: 5.070 caminhos em 54 estados iniciais, 114 falas, nenhuma fala 4.x sem uso.
+- Quatro viagens jogadas com o teclado, salvando e reabrindo em cada parada.
+- Correndo com pausas para Theon, o robô escapou com 59 m de vantagem. Correndo sem parar, foi alcançado.
+- A captura não limpava a perseguição e travava a luta. O teste encontrou o erro, já corrigido.
+- FPS em 1280×720: fuga 62, demais lugares de 58 a 94. Antes de agrupar o cenário, a fuga ficava entre 19 e 29. As medições variam bastante de uma execução para outra.
+- As imagens mostraram Theon na frente da câmera, rostos laranja junto ao fogo e conversas fora do quadro. Corrigido e conferido de novo.
+
+**Fora do livro.** Títulos, objetivos, botões, avisos da fuga e notas do diário são textos curtos de interface, ainda não revisados por Miguel.
+
+**Lixeira.** Apagar para sempre e Esvaziar lixeira, com confirmação. Testado em library_test.
+
+**Neve da Estrada.** Material mais escuro com ondulação também na Estrada do Rei e nas Montanhas da Lua. Conferido em imagem.
+
+Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajuste de câmera, repetidos wall_test e library_test, também sem falhas.
+
+**Planejado.** Missão 5, Castelo Negro, e os finais do Ato I.
+
+## Castelo Negro, aparência e requisitos (22/12/2026)
+
+**Implementado e testado**
+- Missão 5 completa, com noite livre e todos os finais do Ato I. O teste de caminhos percorreu 75.907 caminhos, 15.433 noites e 292 falas, e chegou a 23 desfechos.
+- Guarda-roupa em todas as missões, com nove roupas e doze penteados. A escolha fica no save.
+- Trança, rabo e véu não afundam mais na capa na corrida. A medida caiu de 400 mm para 8 mm no véu.
+
+**Implementado, conferido em imagem**
+- Rosto, cabelo com brilho, boca e blush refeitos a pedido da Bebel. Falta a opinião dela.
+- Câmera das conversas sentadas em Castelo Negro: os dois rostos aparecem ao lado do texto.
+
+**Defeitos achados e corrigidos**
+- A fita da trança estava presa à cabeça e ficava para trás na corrida.
+- clip_test contava a cabeça inteira como cabelo solto e acusava pernas debaixo da saia.
+
+**Documentação**
+- REQUISITOS.md e REQUISITOS_NARRATIVA.md registram todos os requisitos e o estado de cada um.
+- Os três PDFs viraram DIALOGOS.md, TEXTOS.md e ELEONORA_LOOKS.md.
+
+**Pendente:** partida humana, revisão dos textos de interface das missões 4 e 5, calibração do afeto e cor dos olhos.
+
+## Aparência, organização e limpeza (22/12/2026)
+
+- **Implementado e testado.** Scripts separados por assunto, com todas as referências em caminho completo. Cabeçalho `##` em todo script e teste, e descrição em toda função pública, pouco óbvia ou longa. Espaços e linhas em branco uniformes. Padrão em CONTRIBUTING.md, conferido por `tools/format_code.py` e `tools/check_docs.py`.
+- **Implementado e testado.** Mangas abertas com queda própria (`hanging_sleeve.gd`). clip_test do vestido de corte: de 5 atravessamentos para 0.
+- **Implementado, conferido em imagem, aguarda a opinião da Bebel.** Mechas junto da testa e das têmporas nos penteados soltos, sombra suave na pele, olhos, cílios e boca redesenhados, vestido de corte novo.
+- **Implementado e testado.** `tests/run_all.sh` roda a suíte inteira em paralelo, cada teste com perfil próprio.
+- **Limpeza.** Saíram os arquivos do VRoid, `avatar.gd`, `gown.py`, `portrait.glb` e o ramo de `portrait.py` que o gerava. O rosto, dois penteados e o vestido de corte foram refeitos numa cópia depois disso: arquivos idênticos.
+- **Desempenho.** Medidas e escolha do modo de vídeo em KNOWN_ISSUES.md.

@@ -1,0 +1,144 @@
+# Requisitos do jogo
+
+Registro de tudo o que o jogo precisa fazer, com o estado real em 22/12/2026. Este arquivo não conta a história e pode ser lido pela Bebel. Os requisitos de narrativa, com spoilers, estão em `REQUISITOS_NARRATIVA.md`.
+
+**Estados**
+
+- **Testado:** implementado, com teste automático passando.
+- **Sem teste:** implementado, conferido só em imagem ou uso pontual.
+- **Parcial:** funciona, mas falta parte do que foi pedido.
+- **Planejado:** ainda não começou.
+- **Bloqueado:** depende de algo de fora.
+
+Nenhuma missão foi jogada do começo ao fim por uma pessoa. Dificuldade e ritmo foram medidos só por robôs de teste.
+
+## Requisitos funcionais
+
+### RF1. Partida
+
+| ID | Requisito | Estado |
+|---|---|---|
+| RF1.1 | Menu com Novo jogo, Continuar, Carregar partida, Configurações, Créditos e Sair | Testado |
+| RF1.2 | O jogo começa direto na Missão 1 | Testado |
+| RF1.3 | Salvar, fechar, reabrir e encontrar o mesmo estado | Testado |
+| RF1.4 | Uma partida por arquivo, com duplicar, mover para a lixeira e restaurar | Testado |
+| RF1.5 | Apagar de vez pela lixeira, com confirmação | Testado |
+| RF1.6 | Saves antigos (v1 e `vale1.json`) continuam abrindo | Testado |
+| RF1.7 | Salvamento automático ao fim de cada etapa das missões 2 a 5 | Testado |
+| RF1.8 | Cinco missões principais em sequência, com consequências de uma para outra | Testado |
+| RF1.9 | Mundo aberto entre as missões | Parcial: áreas jogáveis ligadas por cenas de viagem |
+| RF1.10 | Falha volta ao último ponto e oferece nova tentativa | Testado |
+
+### RF2. Controle e câmera
+
+| ID | Requisito | Estado |
+|---|---|---|
+| RF2.1 | WASD anda, mouse gira, Shift corre, Espaço pula, E interage | Testado |
+| RF2.2 | Ctrl anda devagar, para passar sem ser notada | Testado |
+| RF2.3 | F monta e desmonta; Shift galopa | Testado |
+| RF2.4 | J e Tab abrem o diário, M o mapa, Esc a pausa | Testado |
+| RF2.5 | Câmera em terceira pessoa com colisão, suavização e zoom | Testado |
+| RF2.6 | Câmera de conversa com plano e contraplano, sem o painel cobrir quem fala | Sem teste |
+| RF2.7 | Teclas remapeáveis | Planejado |
+| RF2.8 | Inventário separado do diário | Planejado |
+
+### RF3. Conversas
+
+| ID | Requisito | Estado |
+|---|---|---|
+| RF3.1 | Duelo de conversa guiado por dados, com medidores escondidos | Testado |
+| RF3.2 | A resposta depende do conteúdo e do tom; o tom não é mostrado à jogadora | Testado |
+| RF3.3 | O outro lado lembra o que foi dito e percebe repetição e contradição | Testado |
+| RF3.4 | Opções aparecem conforme o que já aconteceu | Testado |
+| RF3.5 | Nenhuma conversa termina sem saída | Testado |
+| RF3.6 | Falas vêm do livro de diálogos, pelo identificador | Testado |
+| RF3.7 | Expressões e gestos acompanham o tom | Testado |
+| RF3.8 | Dublagem | Planejado |
+
+### RF4. Furtividade e mundo vivo
+
+| ID | Requisito | Estado |
+|---|---|---|
+| RF4.1 | Moradores e guardas seguem rotinas por navegação | Testado |
+| RF4.2 | Guardas só sabem o que viram ou ouviram | Testado |
+| RF4.3 | Medidor de vigilância de 0 a 5, que passa de uma missão para outra | Testado |
+| RF4.4 | Rotinas também dentro das salas | Planejado |
+
+### RF5. Combate e perseguição
+
+| ID | Requisito | Estado |
+|---|---|---|
+| RF5.1 | Luta de lâmina: golpe, guarda, aparar e esquiva | Testado |
+| RF5.2 | Escolta e aliados lutam junto | Testado |
+| RF5.3 | Emboscadas na viagem conforme as escolhas | Testado |
+| RF5.4 | Perseguição a cavalo e fuga a pé | Testado |
+| RF5.5 | Socos, agarrões, arco e luta montada | Planejado |
+| RF5.6 | Dificuldade ajustada por gente jogando | Planejado |
+
+### RF6. Romance
+
+| ID | Requisito | Estado |
+|---|---|---|
+| RF6.1 | Três pretendentes, com afeto que sobe e desce | Testado |
+| RF6.2 | A jogadora pode escolher um deles ou ninguém | Testado |
+| RF6.3 | Ciúme entre pretendentes | Testado |
+| RF6.4 | Trava que impede qualquer romance com menores e com os vilões | Testado |
+| RF6.5 | Nenhum casamento imposto | Testado |
+| RF6.6 | Números de afeto calibrados por gente jogando | Planejado |
+
+### RF7. Aparência de Eleonora
+
+Referência: `ELEONORA_LOOKS.md`. Direção de beleza: Bebel.
+
+| ID | Requisito | Estado |
+|---|---|---|
+| RF7.1 | Rosto de princesa, mais desenhado, feito no Blender e sem VRoid | Sem teste: aguarda a opinião da Bebel |
+| RF7.2 | Cabelo com fios, ondas e brilho | Sem teste: aguarda a opinião da Bebel |
+| RF7.3 | Blush leve e boca natural | Sem teste: aguarda a opinião da Bebel |
+| RF7.4 | Oito roupas da folha e uma camisola | Testado |
+| RF7.5 | Oito penteados da folha e mais quatro | Testado |
+| RF7.6 | Maquiagem, brincos e luvas próprios de cada roupa | Sem teste |
+| RF7.7 | Guarda-roupa na pausa de todas as missões, com combinação livre | Testado |
+| RF7.8 | A escolha fica no save | Testado |
+| RF7.9 | Roupa e cabelo com física, sem atravessar o corpo | Parcial: ver `KNOWN_ISSUES.md` |
+| RF7.10 | Cor dos olhos definida pela Bebel | Planejado: hoje azul |
+
+### RF8. Diário, textos e som
+
+| ID | Requisito | Estado |
+|---|---|---|
+| RF8.1 | Diário com o que foi lido e vivido | Testado |
+| RF8.2 | Cartas, livros e lembranças para achar e ler | Testado |
+| RF8.3 | Mapa | Parcial: em texto |
+| RF8.4 | Vento, passos, cães, lâminas e música gerados no computador | Sem teste: ninguém ouviu ainda |
+| RF8.5 | Música própria por missão | Planejado |
+| RF8.6 | Configurações de som, tela, texto, sensibilidade e suavização | Testado |
+| RF8.7 | Volumes separados e opções de legenda | Planejado |
+
+## Requisitos não funcionais
+
+| ID | Requisito | Estado |
+|---|---|---|
+| RNF1 | Presente privado e sem fins comerciais: nada de publicação, upload ou vídeo público | Atendido |
+| RNF2 | Nenhum dado pessoal enviado para fora | Atendido |
+| RNF3 | Funciona sem internet e sem serviço pago | Atendido |
+| RNF4 | Nada extraído da série: nem imagem, logo, trilha ou fala literal | Atendido |
+| RNF5 | Rostos originais, sem foto pessoal, ator ou comparação de rostos | Atendido |
+| RNF6 | Crueldade nunca aparece na tela; romance vai no máximo até um beijo | Atendido |
+| RNF7 | Tudo em português do Brasil, com os nomes consagrados aqui | Atendido |
+| RNF8 | Godot 4.8 com GDScript tipado; modelos feitos no Blender por script | Atendido |
+| RNF9 | Diálogos e missões em JSON, separados do código | Atendido |
+| RNF10 | Rodar bem numa RTX 3050 Laptop com 16 GB | Parcial: 58 a 94 FPS nas missões 2 e 4; Ninho e Winterfell perto de 30 a 38 |
+| RNF11 | Windows 11 | Parcial: roda pelos fontes, sem executável próprio |
+| RNF12 | Linux (Ubuntu) | Planejado: nunca foi testado |
+| RNF13 | Executáveis privados para os dois sistemas | Bloqueado: faltam os modelos de exportação do Godot |
+| RNF14 | Texto legível, com opção de letra maior | Testado |
+| RNF15 | Testes não tocam nas partidas de verdade | Atendido |
+| RNF16 | Toda mudança visual é conferida em imagem, não só em teste | Atendido |
+| RNF17 | Licença de cada material registrada em `ASSET_LICENSES.md` | Atendido |
+| RNF18 | Toda documentação em Markdown; PDF recebido vira Markdown | Atendido |
+| RNF19 | Documentos com a história avisam a Bebel no topo | Atendido |
+
+## Como manter
+
+Ao mudar o jogo, atualize o estado aqui na mesma sessão. Só marque **Testado** com teste automático passando. PDF novo entra por `tools/pdf2md.py`.
