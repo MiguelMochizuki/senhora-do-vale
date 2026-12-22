@@ -397,13 +397,9 @@ func _dye(node: Node, colors: Dictionary) -> void:
 ## Loads assets/characters/<id>.glb, or null when there is none.
 func module(id: String) -> Node3D:
 	var path := "res://assets/characters/" + id + ".glb"
-	if not FileAccess.file_exists(path):
+	if not ResourceLoader.exists(path):
 		return null
-	var doc := GLTFDocument.new()
-	var data := GLTFState.new()
-	if doc.append_from_file(path, data) != OK:
-		return null
-	return doc.generate_scene(data) as Node3D
+	return (load(path) as PackedScene).instantiate() as Node3D
 
 
 func _band(parent: Node3D, y: float, h: float, top: float, bottom: float, dye: String) -> MeshInstance3D:

@@ -27,15 +27,9 @@ var _corner_turn: Array[Basis] = [Basis.IDENTITY, Basis.IDENTITY]
 ## Loads <id>_cloth.glb and finds its bones. False when there is none.
 func setup(id: String) -> bool:
 	var path := "res://assets/characters/%s_cloth.glb" % id
-	if not FileAccess.file_exists(path):
+	if not ResourceLoader.exists(path):
 		return false
-	var document := GLTFDocument.new()
-	var state := GLTFState.new()
-	if document.append_from_file(path, state) != OK:
-		return false
-	var outfit := document.generate_scene(state)
-	if not outfit:
-		return false
+	var outfit := (load(path) as PackedScene).instantiate()
 	var rigs := outfit.find_children("*", "Skeleton3D", true, false)
 	if rigs.size() != 1:
 		outfit.free()

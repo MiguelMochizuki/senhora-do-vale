@@ -24,7 +24,7 @@ func _ready() -> void:
 	gallery.add_child(paper)
 	var picture := TextureRect.new()
 	var portrait := AtlasTexture.new()
-	portrait.atlas = ImageTexture.create_from_image(Image.load_from_file("res://assets/concept/eleonora.png"))
+	portrait.atlas = load("res://assets/concept/eleonora.png")
 	portrait.region = Rect2(793, 0, 350, 497)
 	picture.texture = portrait
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

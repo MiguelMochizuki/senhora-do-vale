@@ -218,12 +218,7 @@ func _starlight() -> void:
 
 
 func _gallery() -> void:
-	var document := GLTFDocument.new()
-	var state := GLTFState.new()
-	if document.append_from_file("res://assets/environments/eyrie.glb", state) != OK:
-		push_error("Falha ao carregar a galeria do Ninho da Águia")
-		return
-	var gallery := document.generate_scene(state)
+	var gallery := (load("res://assets/environments/eyrie.glb") as PackedScene).instantiate()
 	add_child(gallery)
 	for part in gallery.get_children():
 		if part is MeshInstance3D and (part.name.begins_with("Serra") or part.name.begins_with("Passadeira")):

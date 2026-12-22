@@ -8,12 +8,7 @@ var elapsed := 0.0
 
 
 func _ready() -> void:
-	var document := GLTFDocument.new()
-	var data := GLTFState.new()
-	if document.append_from_file("res://assets/environments/winter.glb", data) != OK:
-		push_error("Falha ao carregar Winterfell")
-		return
-	var castle := document.generate_scene(data)
+	var castle := (load("res://assets/environments/winter.glb") as PackedScene).instantiate()
 	add_child(castle)
 	drifts(castle)
 	add_child(walls)

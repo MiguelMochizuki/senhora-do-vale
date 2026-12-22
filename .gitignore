@@ -1,6 +1,7 @@
 .godot/
 refs/
-build/
+build/*
+!build/.gdignore
 *.log
 *.tmp
 __pycache__/

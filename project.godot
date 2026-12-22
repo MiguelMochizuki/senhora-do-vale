@@ -6,6 +6,16 @@ run/main_scene="res://main.tscn"
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
+[filesystem]
+import/blender/enabled=false
+[importer_defaults]
+scene={
+"animation/import": false,
+"meshes/create_shadow_meshes": true,
+"meshes/force_disable_compression": true,
+"meshes/generate_lods": true,
+"meshes/light_baking": 0
+}
 [rendering]
 renderer/rendering_method="gl_compatibility"
 anti_aliasing/quality/msaa_3d=1
