@@ -6,8 +6,6 @@ extends RefCounted
 const PAINT = preload("res://shaders/face.gdshader")
 ## Name of the skin's material in tools/portrait.py.
 const SKIN := "dfa88c"
-## What was sculpted in tools/face_room.gd: {"forma": {}, "expressoes": {}}.
-const SAVED := "res://data/characters/rosto.json"
 ## What a feeling leaves out stays as in "neutral".
 const NEUTRAL := {
 	"open": 0.87, "squint": 0.20, "droop": 0.0, "frown_lid": 0.0, "look_x": 0.0, "look_y": 0.0,
@@ -39,6 +37,8 @@ const POSES := {
 	"decepcionada": {"open": 0.42, "droop": 0.5, "look_y": -6.0, "inner": 5.0, "arch": -1.5, "tail": -2.0, "squeeze": 1.0,
 		"smile": -0.08, "corner": -0.45, "press": 0.35, "wet": 0.4}
 }
+## Skin and hair as they look with no tone chosen.
+const TONES := {"skin_tone": "d9a98c", "hair_tone": "6b3a22"}
 ## Speed of each group: eyes arrive before the brows, and the mouth last.
 const PACE := {"open": 13.0, "squint": 11.0, "look_x": 16.0, "look_y": 16.0, "wet": 1.6, "blush": 1.8, "smile": 6.0, "corner": 6.0, "gap": 7.0, "press": 6.0, "cheek": 6.0}
 
@@ -54,6 +54,10 @@ var restless := true
 ## POSES with what was changed in the face room.
 var poses := POSES.duplicate(true)
 
+var _shaped := {}
+var _tone := {}
+## Colours the dress asks for, worn where the player chose none.
+var _outfit := {"shadow": "cf9180", "lip": "bb6862"}
 var _paint := ShaderMaterial.new()
 var _now := NEUTRAL.duplicate()
 var _warmth := 0.21
@@ -61,18 +65,48 @@ var _warmth := 0.21
 
 func _init() -> void:
 	_paint.shader = PAINT
-	if FileAccess.file_exists(SAVED):
-		sculpt(JSON.parse_string(FileAccess.get_file_as_string(SAVED)))
 
 
-## Gives her the features and poses of the face room.
-func sculpt(saved: Dictionary) -> void:
-	for key: String in saved.get("forma", {}):
-		var value: Variant = saved.forma[key]
-		_paint.set_shader_parameter(key, Color.html(value) if value is String else value)
-	for mood: String in saved.get("expressoes", {}):
+## Gives her a whole face of features.gd; what it leaves out is as built.
+func sculpt(face: Dictionary) -> void:
+	for key: String in _shaped:
+		if key not in TONES:
+			_paint.set_shader_parameter(key, null)
+	_shaped.clear()
+	for key: String in _outfit.keys() + TONES.keys():
+		shape(key, "")
+	for key: String in face.get("forma", {}):
+		shape(key, face.forma[key])
+	poses = POSES.duplicate(true)
+	for mood: String in face.get("expressoes", {}):
 		if poses.has(mood):
-			poses[mood] = saved.expressoes[mood].duplicate()
+			poses[mood] = face.expressoes[mood].duplicate()
+
+
+## Changes one feature: a number, or a colour such as "698aa1".
+func shape(key: String, value: Variant) -> void:
+	_shaped[key] = true
+	if key in TONES:
+		# Her neck, hands and every lock share it, so it is not of the face alone.
+		if not value:
+			_shaped.erase(key)
+		var from := Color.html(TONES[key]).srgb_to_linear()
+		var to := Color.html(value).srgb_to_linear() if value else from
+		_tone[key] = Color.html(value if value else TONES[key])
+		RenderingServer.global_shader_parameter_set(key, Vector3(to.r / from.r, to.g / from.g, to.b / from.b))
+		return
+	if value is String and not value:
+		_shaped.erase(key)
+		value = _outfit[key]
+	_paint.set_shader_parameter(key, Color.html(value) if value is String else value)
+
+
+## The colour of a feature as it is painted now.
+func colour(key: String) -> Color:
+	if key in TONES:
+		return _tone.get(key, Color.html(TONES[key]))
+	var painted: Variant = _paint.get_shader_parameter(key)
+	return painted if painted else RenderingServer.shader_get_parameter_default(PAINT.get_rid(), key)
 
 
 ## Paints the skin of [param portrait]. False if it has none.
@@ -90,8 +124,10 @@ func cover(portrait: Node) -> bool:
 func make_up(fashion: Dictionary) -> void:
 	var colours: Dictionary = fashion.get("rosto", {})
 	_warmth = fashion.get("corado", 0.03) * 7.0
-	_paint.set_shader_parameter("shadow", Color.html(colours.get("Sombra", "cf9180")))
-	_paint.set_shader_parameter("lip", Color.html(colours.get("Labio", "bb6862")))
+	_outfit = {"shadow": colours.get("Sombra", "cf9180"), "lip": colours.get("Labio", "bb6862")}
+	for key: String in _outfit:
+		if key not in _shaped:
+			shape(key, "")
 
 
 ## One tick. [param syllable] opens the mouth in speech, from 0 to 1.

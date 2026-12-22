@@ -10,6 +10,7 @@ uniform vec4 pigment : source_color;
 uniform vec4 blend : source_color = vec4(0.265, 0.130, 0.082, 1.0);
 uniform vec4 gloss : source_color = vec4(1.0, 0.70, 0.46, 1.0);
 uniform vec3 motion;
+global uniform vec3 hair_tone; // the player's choice
 
 float hash(float n) { return fract(sin(n*127.1)*43758.5453); }
 float streak(float x) {
@@ -45,7 +46,7 @@ void fragment() {
 		if (t > 0.84+0.22*hair) { discard; }
 	}
 
-	vec3 base = mix(pigment.rgb, blend.rgb, 0.84);
+	vec3 base = mix(pigment.rgb, blend.rgb, 0.84)*hair_tone;
 	base *= 0.66+0.86*grain;
 	base *= mix(0.82, 1.06, smoothstep(0.0, 0.35, t));
 	base = mix(base, base*vec3(1.18, 1.04, 0.92), 0.8*smoothstep(0.45, 1.0, t));

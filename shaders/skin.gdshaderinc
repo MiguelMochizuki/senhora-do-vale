@@ -1,7 +1,8 @@
 // Light on Eleonora's skin, shared by her face and by her neck and hands, so
 // the jaw line shows no seam. It rolls off, and turns red before it gets dark.
 
-const vec3 SKIN_TONE = vec3(0.93, 0.955, 0.97); // keeps the red from burning out
+global uniform vec3 skin_tone; // the player's choice, over the painted skin
+#define SKIN_TONE (vec3(0.93, 0.955, 0.97)*skin_tone) // keeps the red from burning out
 
 vec3 skin_glow(vec3 normal, vec3 view, vec3 base) {
 	float key = dot(normal, normalize(vec3(-0.56, 0.55, 0.63)));

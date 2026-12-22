@@ -19,5 +19,14 @@ scene={
 [rendering]
 renderer/rendering_method="gl_compatibility"
 anti_aliasing/quality/msaa_3d=1
+[shader_globals]
+skin_tone={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+hair_tone={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
 [physics]
 common/max_physics_steps_per_frame=3
