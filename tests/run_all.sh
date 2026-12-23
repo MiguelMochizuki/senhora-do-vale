@@ -5,7 +5,7 @@
 cd "$(dirname "$0")/.."
 export GODOT="${GODOT:-$HOME/Downloads/Godot_v4.8-stable_win64.exe/Godot_v4.8-stable_win64_console.exe}"
 export OUT="$PWD/build/tests"
-rm -rf "$OUT"; mkdir -p "$OUT"
+rm -rf "$OUT"; mkdir -p "$OUT"; rm -f build/castelo_partida_*.json
 
 # one NAME FPS SCRIPT [ARGS]: names sharing what comes before + share a profile.
 one() {
@@ -25,7 +25,8 @@ export -f one
 # The Eyrie walk is sensitive to a busy machine: alone, first.
 one vale 60 game_test; one vale+ler 0 game_test --read
 {
-  for i in 0 1 2 3 4 5; do echo "one castelo$i 60 castle_test --viagem=$i"; done
+  for i in 0 1 2 3 4 5 6 7 8 9; do echo "one castelo-partida$i 60 castle_test --partida=$i"; done
+  for i in 1 2 3 4 5 6 7; do echo "one castelo$i 60 castle_test --viagem=$i"; done
   for i in 0 1 2 3 4; do echo "one muro$i 60 wall_test --viagem=$i"; done
   for i in 1 2 3; do echo "one estrada$i 60 road_test --viagem=$i"; done
   echo "one guarda-roupa 0 wardrobe_test"
@@ -43,6 +44,7 @@ one vale 60 game_test; one vale+ler 0 game_test --read
   echo "one rotina 0 routine_test; one partidas 0 library_test; one lembrancas 0 memory_test"
   echo "one guardas 60 guard_test; one circulos 60 marker_test; one winterfell 60 winter_test; one caminhada 60 winter_walk"
 } | xargs -P 5 -d '\n' -I{} bash -c "{}"
+one castelo-soma 60 castle_test --soma
 
 if [ -s "$OUT/falhas" ]; then echo "FALHOU: $(tr '\n' ' ' < "$OUT/falhas")"; exit 1; fi
 echo "Tudo passou em $SECONDS s"
