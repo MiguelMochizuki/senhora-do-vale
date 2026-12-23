@@ -30,6 +30,7 @@ func setup(camera: Camera3D, panel: CanvasLayer, sound: AudioStreamPlayer, back:
 	view.inverted = prefs.get_value("game", "inverted", false)
 	Controls.read(prefs)
 	ui.font_size = prefs.get_value("game", "size", 20)
+	ui.gradual = prefs.get_value("game", "gradual", true)
 	ui.markers.wanted = prefs.get_value("game", "marks", true)
 	music.volume_db = prefs.get_value("game", "volume", LOUD)
 	view.get_viewport().msaa_3d = prefs.get_value("game", "msaa", Viewport.MSAA_2X)
@@ -41,6 +42,7 @@ func save() -> void:
 	prefs.set_value("game", "inverted", view.inverted)
 	Controls.write(prefs)
 	prefs.set_value("game", "size", ui.font_size)
+	prefs.set_value("game", "gradual", ui.gradual)
 	prefs.set_value("game", "marks", ui.markers.wanted)
 	prefs.set_value("game", "volume", music.volume_db)
 	prefs.set_value("game", "msaa", view.get_viewport().msaa_3d)
@@ -48,13 +50,18 @@ func save() -> void:
 
 
 func page() -> void:
-	ui.page("Configurações", "Sensibilidade  %.1f    •    Texto  %d px" % [view.sensitivity * 1000, ui.font_size], {
-		"Controles": open_controls, "Alternar sensibilidade": _change.bind(_next_sensitivity),
-		"Câmera na vertical   •   " + ("invertida" if view.inverted else "normal"): _change.bind(_invert), "Alternar tamanho do texto": _change.bind(_next_size),
-		"Círculos nos lugares   •   " + ("ligados" if ui.markers.wanted else "desligados"): _change.bind(_toggle_marks),
-		"Som   •   " + ("desligado" if _silent() else "ligado"): _change.bind(_toggle_sound),
-		"Suavização de bordas   •   " + ("desligada" if view.get_viewport().msaa_3d == 0 else "ligada"): _change.bind(_toggle_smoothing),
-		"Alternar tela cheia": _toggle_fullscreen, "Voltar": leave})
+	var window := view.get_window()
+	ui.page("Configurações", "", {
+		"Controles\tteclas e botões": open_controls,
+		"Sensibilidade\t%.1f" % (view.sensitivity * 1000): _change.bind(_next_sensitivity),
+		"Câmera na vertical\t" + ("invertida" if view.inverted else "normal"): _change.bind(_invert),
+		"Tamanho do texto\t" + ("grande" if ui.font_size > 20 else "normal"): _change.bind(_next_size),
+		"Texto das falas\t" + ("aos poucos" if ui.gradual else "inteiro"): _change.bind(_toggle_gradual),
+		"Círculos nos lugares\t" + ("ligados" if ui.markers.wanted else "desligados"): _change.bind(_toggle_marks),
+		"Som\t" + ("desligado" if _silent() else "ligado"): _change.bind(_toggle_sound),
+		"Suavização de bordas\t" + ("desligada" if view.get_viewport().msaa_3d == 0 else "ligada"): _change.bind(_toggle_smoothing),
+		"Tela cheia\t" + ("ligada" if window.mode == Window.MODE_FULLSCREEN else "desligada"): _change.bind(_toggle_fullscreen),
+		"Voltar": leave})
 
 
 ## Opens the page of keys and buttons over this one.
@@ -87,6 +94,10 @@ func _next_sensitivity() -> void:
 
 func _next_size() -> void:
 	ui.font_size = 24 if ui.font_size == 20 else 20
+
+
+func _toggle_gradual() -> void:
+	ui.gradual = not ui.gradual
 
 
 func _toggle_marks() -> void:

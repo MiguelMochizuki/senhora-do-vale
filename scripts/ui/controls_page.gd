@@ -21,16 +21,18 @@ var _buttons := {}
 func open(panel: CanvasLayer) -> void:
 	_panel = panel
 	layer = 6
+	# The page underneath must not show through the paper.
+	panel.box.modulate.a = 0.0
 	var paper := ColorRect.new()
-	paper.color = Color("0a1b2e")
+	paper.color = Color("0a1b2ee0")
 	paper.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(paper)
 	var list := VBoxContainer.new()
-	list.position = Vector2(140, 14)
+	list.position = Vector2(64, 14)
 	list.size = Vector2(1000, 690)
-	list.add_theme_constant_override("separation", 5)
+	list.add_theme_constant_override("separation", 4)
 	add_child(list)
-	_label(list, "Controles", 28, GOLD)
+	_label(list, "Controles", 32, GOLD)
 	list.add_child(said)
 	_ink(said, 16, INK)
 	var grid := GridContainer.new()
@@ -75,10 +77,7 @@ func _button(parent: Control, text: String, action: Callable, width: float) -> B
 	var button := Button.new()
 	button.text = text
 	button.custom_minimum_size.x = width
-	_ink(button, 16, INK)
-	for state: String in ["normal", "hover", "pressed"]:
-		button.add_theme_stylebox_override(state, _panel.style("20374b" if state == "normal" else "415e71", 4))
-	button.add_theme_stylebox_override("focus", _panel.ring(4))
+	_panel.paint(button, 16, 4)
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button

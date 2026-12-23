@@ -21,6 +21,7 @@ var settings := preload("res://scripts/core/settings.gd").new()
 var body := Player.new()
 var hero: Node3D = body.hero
 var view := View.new()
+var title := preload("res://scripts/core/title.gd").new()
 var director := preload("res://scripts/dialogue/direction.gd").new()
 var music := preload("res://scripts/core/sound.gd").new()
 var steps := preload("res://scripts/core/steps.gd").new(self)
@@ -46,6 +47,9 @@ func _ready() -> void:
 	add_child(music)
 	add_child(steps)
 	add_child(ui)
+	director.listen(ui)
+	add_child(title)
+	title.setup(self)
 	settings.setup(view, ui, music, leave_settings)
 	restore(State.fresh())
 	menu()
@@ -61,13 +65,15 @@ func _exit_tree() -> void:
 
 ## The title page.
 func menu() -> void:
+	if playing:
+		ui.veil.scene()
 	close_mission()
 	director.reset()
 	eyrie.clear_departure()
 	playing = false
-	view.position = Vector3(-3, 2, 5)
-	view.look_at(Vector3(-3, 2, -9))
-	ui.page("A Senhora do Vale", "ATO I     /     O TORDO     •     303 DC", {
+	if not title.on:
+		title.enter()
+	ui.page(ui.TITLE, "Ato I     •     303 DC", {
 		"Novo jogo": create, "Continuar": continue_latest, "Carregar partida": load_page,
 		"Configurações": settings.page, "Créditos": credits, "Sair": get_tree().quit})
 
@@ -85,6 +91,8 @@ func leave_settings() -> void:
 
 ## A new journey, in a file of its own, with the face made for it if any.
 func start(face: Dictionary = {}) -> void:
+	ui.veil.scene()
+	title.leave()
 	close_mission()
 	if library.managed(save_path):
 		save_path = library.new_path()
@@ -137,6 +145,8 @@ func reload_game() -> void:
 	if not data:
 		load_page()
 		return
+	ui.veil.scene()
+	title.leave()
 	close_mission()
 	if state.departed:
 		eyrie.renew()
@@ -167,6 +177,8 @@ func summary(data: Dictionary) -> String:
 func enter(id: String) -> void:
 	if Catalog.reached(state) == Catalog.HOME and library.managed(save_path):
 		save_path = library.new_path()
+	ui.veil.scene()
+	title.leave()
 	_put_away()
 	eyrie.clear_departure()
 	director.reset()
@@ -191,6 +203,7 @@ func close_mission() -> void:
 
 ## Frees a later mission and undoes what it did to her and to the camera.
 func _put_away() -> void:
+	director.blocking.strike()
 	if mission == eyrie:
 		return
 	mission.free()
@@ -206,8 +219,10 @@ func pause_game() -> void:
 
 ## Closes the page and gives control back.
 func resume() -> void:
+	title.leave()
 	mission.resumed()
 	director.reset()
+	director.blocking.strike()
 	hero.position = Vector3.ZERO
 	ui.close()
 	follow()
@@ -229,7 +244,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not playing and ui.gallery.visible:
+	if title.on:
 		return
 	mission.step(delta)
 	if ui.card.visible:
@@ -272,9 +287,15 @@ func open_face_room() -> void:
 ## A new journey begins in the face room, with her as she was drawn. The story
 ## waits until the player is content with her.
 func create() -> void:
+	title.approach(_open_first_face)
+
+
+## The face room of a new journey, with [param place] behind her.
+func _open_first_face(place: Texture2D) -> void:
 	if is_instance_valid(face_room) and not face_room.is_queued_for_deletion():
 		return
 	face_room = preload("res://scripts/ui/face_room.gd").new()
+	face_room.backdrop = place
 	face_room.outfit = ["costume", FIRST_HAIR]
 	face_room.note = "É assim que ela vai entrar na história."
 	face_room.leave_text = "Começar"
@@ -283,8 +304,15 @@ func create() -> void:
 	add_child(face_room)
 	face_room.changed.connect(func(face: Dictionary) -> void: _say_kept(Features.write(face, Features.LAST)))
 	face_room.closed.connect(func() -> void: start(face_room.result()))
-	face_room.cancelled.connect(menu)
+	face_room.cancelled.connect(_back_to_title)
 	face_room.open(ui, Features.official(), Features.official())
+
+
+## Gives up the new journey: the camera goes back to where it was.
+func _back_to_title() -> void:
+	ui.veil.cross(0.5)
+	title.withdraw()
+	menu()
 
 
 ## Keeps the face at once, without saving the rest of the journey: only the

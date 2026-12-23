@@ -14,11 +14,16 @@ const Features = preload("res://scripts/characters/features.gd")
 const INK := Color("f3eddf")
 const GOLD := Color("eac98b")
 const PANEL := 470.0
+## The first shot: how far the camera is, at what height, and its lens. The
+## title brings its own camera to the same place (title.gd).
+const AWAY := 2.2
+const EYES := 1.60
+const LENS := 13.0
 
 var she: Node3D
 var camera := Camera3D.new()
 var turn := 0.0
-var away := 2.2
+var away := AWAY
 var mood := "neutral"
 var form := Features.plain()
 var outfit := ["corte", "vale"]
@@ -29,6 +34,8 @@ var note := "Tudo fica guardado sozinho."
 var sheet_path := ""
 ## Label of a button that gives up, and a face made before, offered anew.
 var back_text := ""
+## The place she was in, kept behind her. Without one, a plain wall.
+var backdrop: Texture2D
 var last: Variant
 var said := Label.new()
 
@@ -78,6 +85,13 @@ func result() -> Dictionary:
 
 ## Head, light and camera, to the left of the panel.
 func _stage() -> void:
+	if backdrop:
+		var place := TextureRect.new()
+		place.texture = backdrop
+		place.set_anchors_preset(Control.PRESET_FULL_RECT)
+		place.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		place.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(place)
 	var glass := SubViewportContainer.new()
 	glass.stretch = true
 	glass.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -86,12 +100,13 @@ func _stage() -> void:
 	add_child(glass)
 	var room := SubViewport.new()
 	room.own_world_3d = true
+	room.transparent_bg = backdrop != null
 	room.msaa_3d = Viewport.MSAA_4X
 	room.handle_input_locally = false
 	glass.add_child(room)
 	var air := WorldEnvironment.new()
 	air.environment = Environment.new()
-	air.environment.background_mode = Environment.BG_COLOR
+	air.environment.background_mode = Environment.BG_CLEAR_COLOR if backdrop else Environment.BG_COLOR
 	air.environment.background_color = Color("b9b3a8")
 	air.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	air.environment.ambient_light_color = Color("dfe3ee")
@@ -112,8 +127,8 @@ func _stage() -> void:
 
 
 func _frame() -> void:
-	camera.position = Vector3(0, 1.60, away)
-	camera.fov = 13.0
+	camera.position = Vector3(0, EYES, away)
+	camera.fov = LENS
 
 
 func _physics_process(delta: float) -> void:
@@ -167,6 +182,11 @@ func _controls() -> void:
 	back.set_content_margin_all(14)
 	side.add_theme_stylebox_override("panel", back)
 	add_child(side)
+	if backdrop and not _panel.veil.still:
+		var slide := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		slide.tween_property(side, "offset_left", -PANEL, 0.6).from(0.0)
+		slide.tween_property(side, "offset_right", 0.0, 0.6).from(PANEL)
+		slide.tween_property(bar, "modulate:a", 1.0, 0.6).from(0.0)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	side.add_child(column)
