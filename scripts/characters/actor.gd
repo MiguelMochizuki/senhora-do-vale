@@ -225,7 +225,8 @@ func _init(role: String) -> void:
 			_dye(costume, DYES[role])
 		if costume != null:
 			for piece in torso.get_children():
-				if piece is MeshInstance3D and piece != neck:
+				# Eleonora's dresses bring her neck with them.
+				if piece is MeshInstance3D and (piece != neck or role == "Eleonora"):
 					piece.hide()
 			if not weighted:
 				torso.add_child(costume)
