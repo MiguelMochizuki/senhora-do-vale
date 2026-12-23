@@ -1,10 +1,12 @@
+> **Cita cenas das missões. Bebel, melhor não abrir.**
+
 # Progresso
 
-O que foi feito em cada sessão, da mais antiga para a mais nova. O estado atual está em REQUISITOS.md.
+Diário de cada sessão de trabalho, da mais antiga para a mais nova. Não é manual: o que vale hoje está nos outros documentos, e o estado atual está em [REQUISITOS](REQUISITOS.md).
 
 ## Fase 1, O Tordo (21/12/2026)
 
-Os sete critérios de aceite funcional da primeira entrega passaram no Godot 4.8 stable no Windows. Consulte TESTING.md para reproduzir.
+Os sete critérios de aceite funcional da primeira entrega passaram no Godot 4.8 stable no Windows. Consulte [TESTING](../tecnico/TESTING.md) para reproduzir.
 
 | Critério | Evidência automatizada |
 | --- | --- |
@@ -20,9 +22,9 @@ Os sete critérios de aceite funcional da primeira entrega passaram no Godot 4.8
 
 **Implementado sem teste manual completo.** Som sintetizado, configurações, atalho Jogar.cmd. Não houve avaliação auditiva nem uma partida humana integral.
 
-**Parcial.** Animação procedural, ambiente compacto, diário, mapa e apresentação da abertura. Veja KNOWN_ISSUES.md.
+**Parcial.** Animação procedural, ambiente compacto, diário, mapa e apresentação da abertura. Veja [KNOWN_ISSUES](KNOWN_ISSUES.md).
 
-**Planejado.** Polimento e rotinas do Vale, seguidos da próxima fase conforme ROADMAP.md. Nenhuma missão posterior foi iniciada.
+**Planejado.** Polimento e rotinas do Vale, seguidos da próxima fase conforme [ROADMAP](ROADMAP.md). Nenhuma missão posterior foi iniciada.
 
 **Bloqueado.** Exportações independentes não foram geradas. O perfil verificado não tinha templates instalados. O projeto roda pelos fontes. A comparação facial foi retirada do projeto.
 
@@ -65,7 +67,7 @@ Próximos passos: partida humana inteira para calibrar números e ritmo; depois 
 
 ## Física de tecido e cabelo para todo o elenco (21/12/2026)
 
-**Implementado e testado.** A física agora fica em scripts/physics/ e todos os personagens a herdam: uma classe base de corpo macio, com a capa e o cabelo como subclasses, e uma forma de corpo por personagem. Detalhes em ARCHITECTURE.md.
+**Implementado e testado.** A física agora fica em scripts/physics/ e todos os personagens a herdam: uma classe base de corpo macio, com a capa e o cabelo como subclasses, e uma forma de corpo por personagem. Detalhes em [ARCHITECTURE](../tecnico/ARCHITECTURE.md).
 - A capa colide pelas próprias pregas: as sondas são os vértices mais internos de cada partícula. As manchas do peitoral de Royce, Lothor e Guarda que apareciam entre as dobras sumiram nas capturas.
 - O cabelo esculpido de Eleonora e as mechas de Mya e da Criada simulam contra a cabeça, o pescoço, o corpo com o manto, os membros e o lado de fora da capa.
 - tests/clip_test.gd terminou assim:
@@ -77,7 +79,7 @@ Próximos passos: partida humana inteira para calibrar números e ritmo; depois 
 
 **Pendente.**
 - Passe de beleza em Eleonora comparado com assets/concept/eleonora.png. Inclui os triângulos pontudos no alto do cabelo.
-- Pontos do percurso da Missão 1 listados em KNOWN_ISSUES.md.
+- Pontos do percurso da Missão 1 listados em [KNOWN_ISSUES](KNOWN_ISSUES.md).
 
 ## Eleonora do VRoid, abandonada depois (21/12/2026)
 
@@ -100,7 +102,7 @@ Miguel prioriza o detalhe 3D em Winterfell antes da Estrada e do final. Recomend
 - Parcial. Chegada, conversas do livro, ronda com visibilidade, captura, fuga, Nome, quatro lembranças ilustradas, cinco leituras no diário, saídas e estado final de Theon. winter_test cobre rotas com reposicionamento e valores injetados. winter_walk cobre caminhada no pátio e seguidor com etapa de fuga preparada. Falta jogar do começo ao fim sem injeção.
 - Integração futura. Conferir corvo_interceptado, resposta_fosso_id e mesa_frey na Fase 3. Preservar theon_nome, olhos_bolton, theon_final, saida_winterfell, roose e custo_roose para a perseguição. Reavaliar os limites de Nome e a vigilância.
 - tests/frame_test.gd, RTX 3050 Laptop, 1280×720, sem VSync, 35 quadros de aquecimento e 150 de amostra por câmera. Com MultiMesh, menos cascatas de sombra, atualização espaçada à distância e MSAA desligado por padrão, Ninho de 19,9 a 37,7 FPS e Winterfell de 19,5 a 30,1 FPS. P95 final de 41,84 e 46,34 ms. Os valores iniciais já incluíam ajustes de CPU. Medir novamente em movimento. MSAA opcional nas configurações.
-- Validação em APPDATA temporário conforme docs/TESTING.md. Passaram os 25.062 caminhos do duelo, game_test e releitura, acceptance nos dois processos, motion, rig, routine, library, memory, winter e winter_walk. Após os últimos ajustes repeti library, winter e routine. Conferi build/norte.png, roose.png e theon.png. O teste gráfico com --shots registrou duas texturas OpenGL de 349524 bytes ainda alocadas na saída mesmo após queue_free e cinco quadros. Isolar com e sem capturas e verificar ciclos de troca de cena.
+- Validação em APPDATA temporário conforme [TESTING](../tecnico/TESTING.md). Passaram os 25.062 caminhos do duelo, game_test e releitura, acceptance nos dois processos, motion, rig, routine, library, memory, winter e winter_walk. Após os últimos ajustes repeti library, winter e routine. Conferi build/norte.png, roose.png e theon.png. O teste gráfico com --shots registrou duas texturas OpenGL de 349524 bytes ainda alocadas na saída mesmo após queue_free e cinco quadros. Isolar com e sem capturas e verificar ciclos de troca de cena.
 - Próxima sessão. Validar uma partida contínua com retomada após reiniciar. Trabalhar interiores, navegação de Theon nas curvas, rotinas de criados e guardas, lembranças em 3D e legibilidade da neve ao sol. Depois ligar a Estrada e avançar para as missões 4 e 5. O Ato I continua aberto.
 
 ## Missão 2, A Estrada: primeira versão jogável (22/12/2026)
@@ -114,7 +116,7 @@ O fim de O Tordo agora oferece "Seguir viagem". A Estrada termina em Winterfell 
 - **Parcial.** As paradas são áreas curtas ligadas por cartões, não mundo aberto. Cenários ainda são primitivas. Shella, Walder e o cranogmano reusam trajes e feições. Compostura e favor de Walder são gravados, mas o favor ainda não muda nada depois.
 - **Textos fora do livro, aprovados por Miguel em 22/12.** Os avisos curtos de captura e de fuga vencida em scripts/missions/road/road.gd (`caught` e `escaped`) e as notas do diário da Estrada (`journal`).
 - **Próximos passos.** Fechar o que falta na Fase 2 (KNOWN_ISSUES.md), partida humana inteira e depois Missões 4 e 5 com as falas 4.x, 5.x e R.x do livro.
-- **Validação.** Suíte completa de docs/TESTING.md mais winter_flow, winter_routine e road_test, tudo com 0 falhas em APPDATA isolado. Estrada em 1280×720 com a escolta parada: 63 a 81 FPS por parada. Falta medir em movimento e na perseguição.
+- **Validação.** Suíte completa de [TESTING](../tecnico/TESTING.md) mais winter_flow, winter_routine e road_test, tudo com 0 falhas em APPDATA isolado. Estrada em 1280×720 com a escolta parada: 63 a 81 FPS por parada. Falta medir em movimento e na perseguição.
 
 ## Interiores de Winterfell e combate na Estrada (22/12/2026)
 
@@ -130,7 +132,7 @@ O fim de O Tordo agora oferece "Seguir viagem". A Estrada termina em Winterfell 
 | Homens quebrados | Ao deixar a Estalagem, com menos de três acompanhantes |
 | Desertores | Depois de Fosso Cailin, sempre |
 
-As duas últimas não estão no livro nem em HISTORIA.md. Usam só textos curtos de interface, sem falas. A fuga dos cavaleiros do Vale continua sendo a cavalo.
+As duas últimas não estão no livro nem em [HISTORIA](../historia/HISTORIA.md). Usam só textos curtos de interface, sem falas. A fuga dos cavaleiros do Vale continua sendo a cavalo.
 
 Dez lutas por estilo, jogadas pelo robô contra os Corvos de Pedra, em grupos de cinco (sozinha e com Lothor):
 
@@ -178,19 +180,19 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - clip_test contava a cabeça inteira como cabelo solto e acusava pernas debaixo da saia.
 
 **Documentação**
-- REQUISITOS.md e REQUISITOS_NARRATIVA.md registram todos os requisitos e o estado de cada um.
-- Os três PDFs viraram DIALOGOS.md, TEXTOS.md e ELEONORA_LOOKS.md.
+- [REQUISITOS](REQUISITOS.md) e [REQUISITOS_NARRATIVA](../historia/REQUISITOS_NARRATIVA.md) registram todos os requisitos e o estado de cada um.
+- Os três PDFs viraram [DIALOGOS](../historia/DIALOGOS.md), [TEXTOS](../historia/TEXTOS.md) e [ELEONORA_LOOKS](../arte/ELEONORA_LOOKS.md).
 
 **Pendente:** partida humana, revisão dos textos de interface das missões 4 e 5, calibração do afeto e cor dos olhos.
 
 ## Aparência, organização e limpeza (22/12/2026)
 
-- **Implementado e testado.** Scripts separados por assunto, com todas as referências em caminho completo. Cabeçalho `##` em todo script e teste, e descrição em toda função pública, pouco óbvia ou longa. Espaços e linhas em branco uniformes. Padrão em CONTRIBUTING.md, conferido por `tools/format_code.py` e `tools/check_docs.py`.
+- **Implementado e testado.** Scripts separados por assunto, com todas as referências em caminho completo. Cabeçalho `##` em todo script e teste, e descrição em toda função pública, pouco óbvia ou longa. Espaços e linhas em branco uniformes. Padrão em [CONTRIBUTING](../../CONTRIBUTING.md), conferido por `tools/format_code.py` e `tools/check_docs.py`.
 - **Implementado e testado.** Mangas abertas com queda própria (`hanging_sleeve.gd`). clip_test do vestido de corte: de 5 atravessamentos para 0.
 - **Implementado, conferido em imagem, aguarda a opinião da Bebel.** Mechas junto da testa e das têmporas nos penteados soltos, sombra suave na pele, olhos, cílios e boca redesenhados, vestido de corte novo.
 - **Implementado e testado.** `tests/run_all.sh` roda a suíte inteira em paralelo, cada teste com perfil próprio.
 - **Limpeza.** Saíram os arquivos do VRoid, `avatar.gd`, `gown.py`, `portrait.glb` e o ramo de `portrait.py` que o gerava. O rosto, dois penteados e o vestido de corte foram refeitos numa cópia depois disso: arquivos idênticos.
-- **Desempenho.** Medidas e escolha do modo de vídeo em KNOWN_ISSUES.md.
+- **Desempenho.** Medidas e escolha do modo de vídeo em [KNOWN_ISSUES](KNOWN_ISSUES.md).
 
 ## Modelos importados, pacote e regras escritas (22/12/2026)
 
@@ -198,7 +200,7 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - **Implementado e testado.** Modelos e desenho do menu carregados como recursos importados. As 49 imagens de antes e depois foram comparadas: os modelos estão iguais.
 - **Implementado e testado.** Pacote exportado de 66 MB, sem testes nem documentos, aberto de uma pasta vazia no menu, no Ninho e em Winterfell.
 - **Implementado e testado em parte.** Executáveis de Windows (163 MB) e Linux (136 MB) por `tools/export.sh`. No Windows: menu, abertura, conversa, caminhada e gravação feitas à mão. No Ubuntu 24.04: abre até o menu.
-- **Documentação.** GAME_DESIGN.md passou a ter as regras e os números de todos os sistemas, não só do duelo com Mindinho.
+- **Documentação.** [GAME_DESIGN](../historia/GAME_DESIGN.md) passou a ter as regras e os números de todos os sistemas, não só do duelo com Mindinho.
 - **Fim de linha.** Todos os arquivos de texto em LF, inclusive Jogar.cmd.
 - **Implementado e testado.** Combate com dano não linear e impacto de golpe iguais para Eleonora e para os inimigos. Falta sentir o ritmo jogando.
 - **Corrigido.** A vida de um inimigo podia ficar negativa e o indicador da luta acusava erro.
@@ -224,11 +226,11 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - **Implementado e testado.** 80 controles, cinco regiões com oito estilos prontos, cores com amostras e arrasto direto no rosto, conforme o que The Sims 4 oferece.
 - **Implementado, conferido em imagem.** Olho com globo de verdade, íris sob a córnea e pálpebras com espessura. Antes era pintado sobre a pele.
 - **Implementado, conferido em imagem.** Rosto cheio, bochechas redondas e traços suaves, contra o aspecto macilento.
-- **Rosto inicial aprovado em 22/12/2026.** Rosto e penteado refeitos pela folha de expressões. O penteado ainda aguarda opinião. A meta de 99,5% não foi atingida e não é possível: veja LIKENESS.md.
+- **Rosto inicial aprovado em 22/12/2026.** Rosto e penteado refeitos pela folha de expressões. O penteado ainda aguarda opinião. A meta de 99,5% não foi atingida e não é possível: veja [LIKENESS](../arte/LIKENESS.md).
 
 ## Cabelo, vestidos e mãos (22/12/2026, noite)
 
-- **Implementado, conferido em imagem.** Penteado "Meio preso em ondas" refeito pela folha: testa aberta, risca fina, laterais presas em ondas e fios soltos. A semelhança é medida só no cabelo, com três redes: veja LIKENESS.md.
+- **Implementado, conferido em imagem.** Penteado "Meio preso em ondas" refeito pela folha: testa aberta, risca fina, laterais presas em ondas e fios soltos. A semelhança é medida só no cabelo, com três redes: veja [LIKENESS](../arte/LIKENESS.md).
 - **Implementado, conferido em imagem.** Azul da casa refeito pela folha: painel marfim, videiras em relevo, gola aberta, manta franzida e falcão de prata.
 - **Implementado, conferido em imagem.** Lavanda da corte com bordado só no decote e no alto do braço e mangas de tule até o chão. Azul do banquete com plumas de prata, pérolas e uma cauda de chiffon sobre o veludo.
 - **Implementado, conferido em imagem.** Mãos modeladas, com unhas e anel, para todos os personagens.
@@ -243,13 +245,13 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - **Implementado e testado.** Os sete medidos em movimento: nenhum fio entra na capa. O maior contato é da capa do brocado real com o braço, 6,5 mm na corrida, abaixo do limite de 12 mm.
 - **Implementado, conferido em imagem.** Brocado com desenho de flores, decotes de corte limpo e tule que não faz sombra dura.
 - **Implementado, conferido em imagem.** Um pescoço só para os 14 trajes: antes, as golas fechadas mostravam um cilindro antigo, mais escuro. Ele agora entra na cabeça sem canto e tem contorno fino.
-- **Implementado, conferido em imagem.** As frases dos cinco vestidos novos e da camisola, registradas em ELEONORA_LOOKS.md.
+- **Implementado, conferido em imagem.** As frases dos cinco vestidos novos e da camisola, registradas em [ELEONORA_LOOKS](../arte/ELEONORA_LOOKS.md).
 - Falta o sim da Bebel para os sete.
 
 ## Referências em Godot (22/12/2026, noite)
 
-- **Análise feita.** Cinco projetos abertos comparados com o nosso em REFERENCIAS_GODOT.md. Os clones ficam fora deste repositório.
-- **Implementado e testado.** Colisão da capa e do cabelo reescrita para todos os personagens: de 5,0 a 9,2 ms para 2,6 a 3,8 ms por passo, com o mesmo movimento (diferença máxima de 0,014 mm). Medidas em REFERENCIAS_GODOT.md.
+- **Análise feita.** Cinco projetos abertos comparados com o nosso em [REFERENCIAS_GODOT](../tecnico/REFERENCIAS_GODOT.md). Os clones ficam fora deste repositório.
+- **Implementado e testado.** Colisão da capa e do cabelo reescrita para todos os personagens: de 5,0 a 9,2 ms para 2,6 a 3,8 ms por passo, com o mesmo movimento (diferença máxima de 0,014 mm). Medidas em [REFERENCIAS_GODOT](../tecnico/REFERENCIAS_GODOT.md).
 - **Planejado.** Nove melhorias de controle, som, furtividade e acesso, tiradas das mesmas referências. A primeira é trocar teclas fixas por ações, que abre o remapeamento e o controle de videogame.
 
 ## Modularidade (22/12/2026, noite)
@@ -258,7 +260,7 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - **Implementado e testado.** Toda missão segue `mission.gd` e entra no jogo por uma linha em `catalog.gd`. A gravação e a lista de partidas também perguntam ao catálogo. `mission_test.gd` impede a volta atrás.
 - **Implementado e testado.** Cores, tamanho, roupa e rosto de cada personagem saíram do código para `data/characters/people.json`. As peças, posições e cores de 26 personagens, antes e depois, são idênticas.
 - Nada muda para quem joga, e os saves antigos continuam valendo.
-- Regras em CONTRIBUTING.md; o desenho e o que ficou de fora, em ARCHITECTURE.md.
+- Regras em [CONTRIBUTING](../../CONTRIBUTING.md); o desenho e o que ficou de fora, em [ARCHITECTURE](../tecnico/ARCHITECTURE.md).
 
 ## Controles (22/12/2026, noite)
 
@@ -297,3 +299,10 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 
 - **Corrigido e testado.** Miguel jogou a partida até o fim no executável e não conseguiu falar com Miguel Vellar. O afeto estava em 15 e a primeira cena pedia 20: nada se abria e nada avisava.
 - As cartas agora abrem com 10. Quem está no pátio sempre responde.
+
+## Documentação reorganizada (23/12/2026)
+
+- Documentos em quatro pastas, com índice em [docs/README.md](../README.md), a partir do que os cinco projetos de referência fazem.
+- Testes, arquitetura e limitações reescritos por assunto, sem datas. Exportação e guia das missões ganharam arquivo próprio.
+- O documento da Bebel sobre o rosto estava truncado desde 22/12, por erro na gravação. Foi recuperado inteiro da mensagem original.
+- `check_docs.py` agora acusa link quebrado e documento fora do índice.

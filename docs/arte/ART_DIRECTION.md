@@ -16,4 +16,4 @@ Winterfell usa pedra azul-acinzentada, bandeiras rosadas e uma árvore branca co
 
 ## Eleonora (22/12/2026)
 
-Decisões da Bebel: rosto de princesa, mais desenhado; cabelo macio e brilhoso; blush bem leve; boca natural; véu delicado. As cores e os tecidos de cada roupa estão em ELEONORA_LOOKS.md. Olhos, boca e blush recebem luz uniforme, sem contorno preto.
+Decisões da Bebel: rosto de princesa, mais desenhado; cabelo macio e brilhoso; blush bem leve; boca natural; véu delicado. As cores e os tecidos de cada roupa estão em [ELEONORA_LOOKS](ELEONORA_LOOKS.md). Olhos, boca e blush recebem luz uniforme, sem contorno preto.

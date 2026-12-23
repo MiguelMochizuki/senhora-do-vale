@@ -2,11 +2,11 @@
 
 # Regras do jogo
 
-As regras e os números de cada sistema, conferidos no código em 22/12/2026. A história está em `HISTORIA.md` e o estado de cada requisito em `REQUISITOS.md`. Quem mudar um número no jogo muda aqui também.
+As regras e os números de cada sistema, conferidos no código em 22/12/2026. A história está em [HISTORIA](HISTORIA.md) e o estado de cada requisito em [REQUISITOS](../projeto/REQUISITOS.md). Quem mudar um número no jogo muda aqui também.
 
 ## Duelo com Mindinho (Missão 1)
 
-A jogadora pode manter o motivo em segredo ou pagar pela franqueza. O duelo segue o livro de diálogos (`DIALOGOS.md`), com os números sugeridos nele, aprovados para calibrar em teste:
+A jogadora pode manter o motivo em segredo ou pagar pela franqueza. O duelo segue o livro de diálogos ([DIALOGOS](DIALOGOS.md)), com os números sugeridos nele, aprovados para calibrar em teste:
 
 - Desconfiança começa em 30, Interesse e Exposição em 0. A primeira resposta (1.2) já mexe nos medidores. O tom de cada opção não aparece: ela vê só a frase.
 - Duas abordagens (Dever, Ambição, Luto), depois a isca (1.4) e o veredicto (1.6). Ameaça (exige o corredor) e Verdade encerram o duelo na hora.
@@ -18,7 +18,7 @@ A jogadora pode manter o motivo em segredo ou pagar pela franqueza. O duelo segu
 
 Os valores estão em `data/dialogues/tordo.json`.
 
-A Porta da Lua habilita Ameaça. Após recusa, Royce abre nova audiência. A revelação sobre Theon sobrevive à negociação. A fuga abre mão da escolta e do estandarte. Lothor é obrigatório na permissão vigiada. O roteiro completo está em `HISTORIA.md`.
+A Porta da Lua habilita Ameaça. Após recusa, Royce abre nova audiência. A revelação sobre Theon sobrevive à negociação. A fuga abre mão da escolta e do estandarte. Lothor é obrigatório na permissão vigiada. O roteiro completo está em [HISTORIA](HISTORIA.md).
 
 ## A Estrada (Missão 2)
 

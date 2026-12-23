@@ -35,10 +35,10 @@ Testado no Blender 5.3.1. A API use_nodes emite aviso de descontinuação para o
 
 ## Rosto, penteados e vestidos (22/12/2026)
 
-Direção de beleza: Bebel. Sem VRoid. A folha dela está em ELEONORA_LOOKS.md e as referências de figurino em ELEONORA_REFERENCIAS.md. Uma roupa por vez, e a próxima só depois do sim dela.
+Direção de beleza: Bebel. Sem VRoid. A folha dela está em [ELEONORA_LOOKS](ELEONORA_LOOKS.md) e as referências de figurino em [ELEONORA_REFERENCIAS](ELEONORA_REFERENCIAS.md). Uma roupa por vez, e a próxima só depois do sim dela.
 
 - tools/portrait.py esculpe a cabeça e faz os fios e o rig do cabelo. shaders/face.gdshader pinta olhos, sobrancelhas, nariz e boca, e move a pele.
-- scripts/characters/face.gd guarda as expressões (POSES), cada uma feita de movimentos separados que se misturam. O pedido da Bebel está em ELEONORA_ROSTO.md. Os movimentos equivalem às Shape Keys do pedido, mas ficam no shader, não no Blender.
+- scripts/characters/face.gd guarda as expressões (POSES), cada uma feita de movimentos separados que se misturam. O pedido da Bebel está em [ELEONORA_ROSTO](ELEONORA_ROSTO.md). Os movimentos equivalem às Shape Keys do pedido, mas ficam no shader, não no Blender.
 - O globo do olho é uma esfera calculada em shaders/face.gdshader, atrás da abertura das pálpebras: a íris fica sob a córnea e gira com a cabeça.
 - scripts/ui/face_room.gd é o ateliê do rosto, dentro do jogo. Formas, limites, estilos e cores estão em scripts/characters/features.gd.
 - data/characters/rosto.json é o rosto oficial, aprovado em 22/12/2026, com que toda partida nova começa. Não o mude sem pedir. `atelie.cmd` abre o ateliê fora do jogo e muda esse arquivo. O rosto que a Bebel esculpiu antes está no histórico do Git, no commit "guarda o rosto esculpido pela Bebel".

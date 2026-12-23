@@ -2,7 +2,7 @@
 
 # Requisitos de narrativa
 
-Estado em 22/12/2026. A história completa está em `HISTORIA.md`, as falas em `DIALOGOS.md` e os textos de leitura em `TEXTOS.md`. Direção de narrativa: Miguel. Os estados são os mesmos de `REQUISITOS.md`.
+Estado em 22/12/2026. A história completa está em [HISTORIA](HISTORIA.md), as falas em [DIALOGOS](DIALOGOS.md) e os textos de leitura em [TEXTOS](TEXTOS.md). Direção de narrativa: Miguel. Os estados são os mesmos de [REQUISITOS](../projeto/REQUISITOS.md).
 
 ## Regras da história
 
@@ -98,4 +98,4 @@ Todos os estados abaixo foram alcançados pelo teste de caminhos.
 - **Afeto na Missão 5:** Miguel começa com 10, a confissão pede 50 e a carta de Harry pede 15. Escolhi esses números para teste. As cartas abrem com 10, e não com os 20 do livro, porque entre 10 e 19 ele ficava mudo a noite toda. Os outros números não mudaram: das 144 combinações de respostas dela a Miguel até a estrela errante, só 37 chegam à confissão.
 - **Gestos de quem já disse tudo no pátio (Missão 5):** as três frases de Miguel, Theon e Harry são minhas e não vêm do livro.
 - **Textos de interface das missões 4 e 5:** títulos, objetivos, botões e avisos não vêm do livro e ainda não foram revisados.
-- **Nomes das roupas no guarda-roupa:** são meus. As frases embaixo deles vêm da folha de beleza, menos as dos cinco vestidos novos e da camisola: essas eu escrevi a pedido de Miguel, e estão em ELEONORA_LOOKS.md.
+- **Nomes das roupas no guarda-roupa:** são meus. As frases embaixo deles vêm da folha de beleza, menos as dos cinco vestidos novos e da camisola: essas eu escrevi a pedido de Miguel, e estão em [ELEONORA_LOOKS](../arte/ELEONORA_LOOKS.md).

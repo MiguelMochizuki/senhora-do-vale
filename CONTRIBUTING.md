@@ -1,8 +1,8 @@
 # Contribuir com A Senhora do Vale
 
 Projeto privado. O que o jogo precisa fazer está em
-[docs/REQUISITOS.md](docs/REQUISITOS.md); os testes, em
-[docs/TESTING.md](docs/TESTING.md).
+[docs/projeto/REQUISITOS.md](docs/projeto/REQUISITOS.md); os testes, em
+[docs/tecnico/TESTING.md](docs/tecnico/TESTING.md).
 
 ## Pastas
 
@@ -21,7 +21,7 @@ Projeto privado. O que o jogo precisa fazer está em
 - Diferença entre personagens é dado, em `data/characters/people.json`, e não um `if` com o nome.
 - Só crie uma abstração quando houver dois usos de verdade.
 
-O porquê e o passo a passo para incluir uma missão estão em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+O porquê e o passo a passo para incluir uma missão estão em [docs/tecnico/ARCHITECTURE.md](docs/tecnico/ARCHITECTURE.md).
 
 ## Fim de linha
 
@@ -88,5 +88,11 @@ def on_face(x, y, lift):
 
 - Markdown, em português, com um só título `#`, que diz o que o documento é, e
   uma frase de abertura. Os gerados por `tools/pdf2md.py` seguem o PDF.
+- Cada um na sua pasta de `docs/`: `projeto` (o que se quer e o que existe),
+  `arte`, `tecnico` ou `historia` (tudo o que conta a história). Documento novo
+  ganha uma linha em [docs/README.md](docs/README.md).
+- Um assunto por arquivo. O texto descreve o jogo de hoje; o que aconteceu em
+  cada sessão vai só para `PROGRESS.md`.
+- Documentos se citam por link relativo, e não só pelo nome do arquivo.
 - Seções datadas terminam com a data entre parênteses: `(22/12/2026)`.
 - Documento que conta a história leva o aviso para a Bebel no topo.

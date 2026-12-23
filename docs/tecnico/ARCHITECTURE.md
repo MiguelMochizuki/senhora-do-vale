@@ -2,6 +2,18 @@
 
 Como o código está dividido e o que cada parte faz.
 
+- [Pastas](#pastas)
+- [Quem conhece quem](#quem-conhece-quem)
+- [Fluxo de um quadro](#fluxo-de-um-quadro)
+- [Partidas gravadas](#partidas-gravadas)
+- [Conversas e textos](#conversas-e-textos)
+- [Modelos e aparência](#modelos-e-aparência)
+- [Física de tecido e cabelo](#física-de-tecido-e-cabelo)
+- [Teclas e botões](#teclas-e-botões)
+- [Onde ela pode agir](#onde-ela-pode-agir)
+- [Som dos passos](#som-dos-passos)
+- [Guardas de Winterfell](#guardas-de-winterfell)
+
 ## Pastas
 
 `scripts/` é dividido por assunto, como sugere a [documentação do Godot](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html): o que é usado junto fica junto.
@@ -19,7 +31,7 @@ Como o código está dividido e o que cada parte faz.
 | `missions/` | contrato (`mission.gd`) e catálogo (`catalog.gd`) das missões |
 | `missions/<missão>/` | controlador, cenário e grafo de cada missão |
 
-Referências entre scripts usam o caminho completo (`res://scripts/...`). As regras de código estão em [CONTRIBUTING.md](../CONTRIBUTING.md).
+Referências entre scripts usam o caminho completo (`res://scripts/...`). As regras de código estão em [CONTRIBUTING](../../CONTRIBUTING.md).
 
 ## Quem conhece quem
 
@@ -47,21 +59,43 @@ O jogo segue os princípios SOLID onde eles resolvem um problema real. Não há 
 
 - As missões recebem o jogo inteiro (`game`) e usam dele a página, o corpo, a personagem e a câmera. É o acoplamento que resta. Separar isso agora daria mais código sem facilitar nada que esteja planejado.
 
-## Fluxo
+## Fluxo de um quadro
 
-Os modelos de assets/ são importados pelo Godot e carregados com `load(...).instantiate()`. As instâncias dividem malhas e materiais: quem muda uma cor duplica o material antes. As opções de importação ficam em project.godot (`importer_defaults`), sem compressão, porque o corpo é medido a partir dos vértices. As pastas build/ e refs/ têm `.gdignore` para ficarem fora da importação.
+`main.tscn` abre `scripts/core/main.gd`, que guarda a partida e a missão aberta. A cada quadro ele chama `mission.step`; depois `mission.rest`, se há uma página aberta, ou `mission.drive` e `mission.hud`. Enquanto outra missão está aberta, o Ninho sai da árvore de cenas, e volta no menu.
 
-main.tscn abre scripts/core/main.gd, que guarda a partida e a missão aberta. A cada quadro ele chama `mission.step`; depois `mission.rest`, se há uma página aberta, ou `mission.drive` e `mission.hud`. vale.gd cria arquitetura, iluminação e colisões. actor.gd anima modelos locais. panel.gd recompõe as ações com botões e Callables.
+O eixo norte é −Z. `panel.gd` recompõe as páginas com botões e Callables. `direction.gd` coordena o sonho e os retratos em plano e contraplano, e o retorno à exploração interrompe os movimentos de câmera. `sound.gd` gera vento e notas no próprio computador, exceto em headless.
 
-duel.gd percorre o grafo de data/dialogues/tordo.json, cujas falas vêm de data/dialogues/livro.json pelos identificadores do livro de diálogos (cena-NNN, como 1.2-004; a abertura de cada cena é cena-000). open(state, nó) e choose(state, índice, segundos) devolvem uma batida com falas, opções e se a conversa terminou. Os medidores ficam em state.duel; efeitos "set" e "add" mudam o estado do mundo. eyrie.gd mostra uma fala por página, com plano e contraplano, e entrega a fala escolhida com o gesto do tom. Textos de leitura (diário, livros, lembranças) ficam em data/items/textos.json, e onde achá-los no Ninho em data/items/eyrie_items.json. tools/book.py e tools/texts.py regeneram os dois JSON a partir dos PDFs em docs/, usando as fontes do PDF para separar falas, narração, opções e notas. world_state.gd centraliza valores iniciais, partida e gravação v1 em arquivo temporário com renomeação. Configurações ficam em prefs.cfg. O eixo norte é −Z.
+## Partidas gravadas
 
-direction.gd coordena o sonho e os retratos em plano e contraplano. O retorno à exploração interrompe os movimentos de câmera. A saída usa um Tween paralelo e o ambiente volta ao dia sem reconstruir o céu. sound.gd gera um ciclo de vento e notas localmente, exceto em headless. O painel usa fonte de sistema com alternativas e recorta a folha do menu com AtlasTexture. Veja LIKENESS.md para os módulos exportados pelo Blender.
+- `scripts/persistence/world_state.gd` guarda os valores iniciais e a gravação v1, escrita num arquivo temporário e depois renomeada.
+- `scripts/persistence/library.gd` cuida da lista de partidas: arquivos numerados, lixeira por renomeação e o antigo `vale1.json`.
+- Cada missão guarda a sua parte numa chave própria e opcional. `valid(data)`, na história dela, recusa dados estragados. Roupa e penteado também são chaves opcionais.
+- Winterfell publica ao encerrar `theon_nome`, `olhos_bolton`, `saida_winterfell`, `theon_final`, `roose` e `custo_roose`.
+- As preferências ficam em `prefs.cfg`, separadas das partidas.
 
-scripts/characters/ink.gd adapta materiais locais ao shader shaders/illustration.gdshader. Os nomes Cape, Robe e Eleonora selecionam deformações específicas de capa, saia e cabelo. scripts/characters/actor.gd controla juntas modulares, expressões e transições de movimento. A velocidade vem do deslocamento real do CharacterBody3D. scripts/missions/eyrie/vale.gd combina o GLB visual com as colisões existentes. O mundo permanece no formato de save v1.
+## Conversas e textos
 
-## Física de tecido e cabelo (scripts/characters/physics/)
+As falas vêm dos livros, pelos identificadores deles (cena-NNN, como 1.2-004; a abertura de cada cena é cena-000). `data/dialogues/livro.json` tem os textos; o grafo de cada missão, em `data/dialogues/`, diz a ordem, as escolhas e os efeitos. `tools/book.py` e `tools/texts.py` regeneram os textos a partir dos PDFs, usando as fontes para separar falas, narração, opções e notas.
 
-Todo personagem herda o mesmo comportamento. `actor.gd` guarda uma `BodyShape` e uma lista `soft_bodies`, e a cada quadro, depois da pose, chama `shape.update` e depois `update` de cada corpo macio, na ordem em que entraram: primeiro a capa, depois o cabelo.
+- **Missão 1:** `duel.gd` percorre `tordo.json`. `open(state, nó)` e `choose(state, índice, segundos)` devolvem falas, opções e se a conversa terminou. Os medidores ficam em `state.duel`; "set" e "add" mudam o estado do mundo. `eyrie.gd` mostra uma fala por página e a entrega com o gesto do tom.
+- **Missões 2 a 5:** a história de cada uma lê o seu JSON. O primeiro campo de cada sequência é o prefixo do livro. Números selecionam falas, objetos abrem escolhas e textos aplicam efeitos.
+- **Leituras:** diário, livros e lembranças em `data/items/textos.json`; onde achá-los no Ninho, em `eyrie_items.json`.
+- **Câmera:** nas conversas sentadas do Castelo Negro, ela gira e abre até todos os rostos caberem ao lado do painel (`FREE`).
+
+## Modelos e aparência
+
+Os modelos de `assets/` são importados pelo Godot e carregados com `load(...).instantiate()`. As instâncias dividem malhas e materiais: quem muda uma cor duplica o material antes. As opções de importação ficam em `project.godot` (`importer_defaults`), sem compressão, porque o corpo é medido a partir dos vértices. As pastas `build/` e `refs/` têm `.gdignore` para ficarem fora da importação.
+
+- `actor.gd` controla juntas, expressões e transições. A velocidade vem do deslocamento real do corpo.
+- `ink.gd` adapta os materiais a `shaders/illustration.gdshader`. Os nomes de malha Cape, Robe e Eleonora selecionam deformações próprias de capa, saia e cabelo: não os mude.
+- `wardrobe.gd` guarda as roupas (`DRESSES`) e os penteados (`HAIRS`), `actor.gd` os aplica em `wear()` e `scripts/ui/dressing.gd` é a página com o espelho.
+- `vale.gd` junta o cenário do Ninho às colisões, à luz e ao céu.
+
+Como os modelos são feitos está em [LIKENESS](../arte/LIKENESS.md).
+
+## Física de tecido e cabelo
+
+Fica em `scripts/characters/physics/`. Todo personagem herda o mesmo comportamento. `actor.gd` guarda uma `BodyShape` e uma lista `soft_bodies`, e a cada quadro, depois da pose, chama `shape.update` e depois `update` de cada corpo macio, na ordem em que entraram: primeiro a capa, depois o cabelo.
 
 - `soft_body.gd`: classe base. Partículas em grade presas a uma linha de âncoras. Tem inércia em espaço de mundo (Verlet), gravidade, arrasto do ar, ligações de distância e restrições da subclasse no fim de cada iteração. O cálculo é feito no espaço do torso.
 - `body_shape.gd`: aquilo com que os corpos macios colidem.
@@ -72,24 +106,10 @@ Todo personagem herda o mesmo comportamento. `actor.gd` guarda uma `BodyShape` e
 - `hair.gd`: cabelo longo.
   - Origem das cadeias: os ossos Hair de `portrait_<penteado>.glb` (tools/portrait.py), ou os nós de mechas de cabeças primitivas (Mya, Criada).
   - Restrições: puxão para o penteado, cabeça e pescoço, casco externo, membros, e o lado de fora da capa.
-
+  - `hangs()` separa trança, rabo e véu do cabelo largo. Os primeiros ficam além da profundidade da capa na mesma altura, o que vale para qualquer dobra. O cabelo largo usa o ponto mais próximo da capa.
 - `hanging_sleeve.gd`: manga aberta pendurada no cotovelo (peças SleeveHang). É rígida, mas o peso aponta sempre para o chão; atrasa quando ela anda, desvia da saia e encurta quando ela se senta.
 
 `cloth.gd` cuida só do traje: carrega o GLB, controla as molas da barra da saia e gira as calotas do manto e os cantos da capa junto com os braços.
-
-## Norte e persistência
-
-main.gd tira o Ninho da árvore enquanto outra missão está aberta e o devolve no menu. O controlador scripts/missions/winterfell/winter.gd reutiliza a movimentação, a câmera e os atores. scripts/missions/winterfell/winter_story.gd lê data/dialogues/winter.json. O primeiro campo de cada sequência é o prefixo do livro. Números selecionam falas, objetos abrem escolhas e strings aplicam efeitos. Os textos vêm de livro.json e textos.json.
-
-O save v1 aceita a chave opcional winter. O controlador salva ao terminar cenas e publica theon_nome, olhos_bolton, saida_winterfell, theon_final, roose e custo_roose ao encerrar. O gerenciador scripts/persistence/library.gd usa arquivos numéricos e lixeira por renomeação, além do legado vale1.json. A transição para Winterfell cria uma ramificação independente.
-
-## Castelo Negro e guarda-roupa
-
-scripts/missions/castle_black/castle.gd conduz a Missão 5, castle_story.gd lê o grafo e castle_land.gd constrói o lugar. Nas conversas sentadas, a câmera gira e abre até todos os rostos caberem ao lado do painel (FREE).
-
-scripts/characters/wardrobe.gd guarda as roupas (DRESSES) e os penteados (HAIRS). scripts/ui/dressing.gd é a página com o espelho. actor.gd aplica a escolha em wear(). O save v1 ganha as chaves opcionais vestido e penteado.
-
-Em scripts/characters/physics/hair.gd, hangs() separa trança, rabo e véu do cabelo largo. Os primeiros ficam além da profundidade da capa na mesma altura, o que vale para qualquer dobra. O cabelo largo usa o ponto mais próximo da capa.
 
 ## Teclas e botões
 
@@ -103,6 +123,10 @@ label.text = Controls.text("{interact}   •   Sair")
 
 Uma ação nova é uma linha em `ACTIONS`: nome na página, tecla, botão e onde vale. Duas ações só podem dividir uma tecla se nunca valem ao mesmo tempo, como interagir e golpear. As escolhas ficam em `prefs.cfg`, separadas das partidas.
 
+## Onde ela pode agir
+
+Cada missão responde `marks()`: rótulo, lugar, alcance e altura do círculo. `nearby()`, em `mission.gd`, tira dali o que está ao alcance, e `scripts/ui/markers.gd` desenha tudo. Um lugar novo é uma linha em `marks()`; a missão não sabe como o círculo é.
+
 ## Som dos passos
 
 O pé que pousa chama o grupo `steps` (`footing.gd`); o cavalo faz o mesmo com os cascos. Quem anda não sabe quem ouve. `scripts/core/steps.gd` pergunta à missão qual é o chão e toca o som naquele ponto. Um chão novo é uma linha em `GROUNDS`. Em Winterfell, os guardas ouvem o mesmo sinal.
@@ -110,7 +134,3 @@ O pé que pousa chama o grupo `steps` (`footing.gd`); o cavalo faz o mesmo com o
 ## Guardas de Winterfell
 
 `scripts/ai/watcher.gd` guarda o que um guarda pensa dela: suspeita, humor (`calmo`, `atento`, `procura`) e o último lugar. Não conhece cena, mapa nem missão, então serve para outros castelos. `winter_house.gd` diz o que ele vê e ouve e o leva até lá; `winter.gd` decide o que é suspeito em cada momento da história e mostra na tela. A suspeita não vai para o save; o posto para onde ele deve voltar, sim.
-
-## Onde ela pode agir
-
-Cada missão responde `marks()`: rótulo, lugar, alcance e altura do círculo. `nearby()`, em `mission.gd`, tira dali o que está ao alcance, e `scripts/ui/markers.gd` desenha tudo. Um lugar novo é uma linha em `marks()`; a missão não sabe como o círculo é.

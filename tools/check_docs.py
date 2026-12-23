@@ -6,7 +6,8 @@ GDScript: a ## header right after `extends` and a blank line below it; ##, not
 #, above functions and variables; a description on every function longer than
 LONG lines. Python: the same with docstrings, and a `Run:` line for whatever
 can be run. Shaders: a // header after render_mode. Comments in English.
-Documents: one title, on the first line that is not a warning."""
+Documents: one title, on the first line that is not a warning; links that lead
+somewhere; a line for each of them in docs/README.md."""
 import ast, re, sys
 from pathlib import Path
 
@@ -84,6 +85,10 @@ def document(path):
              if x.strip() and not x.startswith((">", "<!--"))]
     if not lines[0].startswith("# "):
         report(path, 1, "does not start with a title")
+    for i, line in enumerate(path.read_text(encoding="utf-8").split("\n")):
+        for target in re.findall(r"\]\(([^)#\s]+)", line):
+            if "://" not in target and not (path.parent/target).exists():
+                report(path, i+1, f"broken link: {target}")
 
 
 for folder in ("scripts", "tests"):
@@ -93,7 +98,10 @@ for file in sorted(Path("tools").glob("*.py")):
     python(file)
 for file in sorted(Path("shaders").glob("*.gdshader")):
     shader(file)
-for file in [Path("README.md"), Path("CONTRIBUTING.md"), *sorted(Path("docs").glob("*.md"))]:
+index = Path("docs/README.md").read_text(encoding="utf-8")
+for file in [Path("README.md"), Path("CONTRIBUTING.md"), *sorted(Path("docs").rglob("*.md"))]:
     document(file)
+    if len(file.parts) > 2 and f"({file.relative_to('docs').as_posix()})" not in index:
+        report(file, 1, "not in docs/README.md")
 print("\n".join(problems) or "Documentation: no problems.")
 sys.exit(bool(problems))

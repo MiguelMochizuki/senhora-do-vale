@@ -1,6 +1,6 @@
 # Requisitos do jogo
 
-Registro de tudo o que o jogo precisa fazer, com o estado real em 22/12/2026. Este arquivo não conta a história e pode ser lido pela Bebel. Os requisitos de narrativa, com spoilers, estão em `REQUISITOS_NARRATIVA.md`.
+Registro de tudo o que o jogo precisa fazer, com o estado real em 22/12/2026. Este arquivo não conta a história e pode ser lido pela Bebel. Os requisitos de narrativa, com spoilers, estão em [REQUISITOS_NARRATIVA](../historia/REQUISITOS_NARRATIVA.md).
 
 **Estados**
 
@@ -94,24 +94,24 @@ Nenhuma missão foi jogada do começo ao fim por uma pessoa. Dificuldade e ritmo
 
 ### RF7. Aparência de Eleonora
 
-Referência: `ELEONORA_LOOKS.md`. Direção de beleza: Bebel.
+Referência: [ELEONORA_LOOKS](../arte/ELEONORA_LOOKS.md). Direção de beleza: Bebel.
 
 | ID | Requisito | Estado |
 |---|---|---|
 | RF7.1 | Rosto de princesa, mais desenhado, feito no Blender e sem VRoid | Aprovado em 22/12/2026 |
-| RF7.2 | Cabelo com fios, ondas e brilho | Conferido em imagem; medida em LIKENESS.md |
+| RF7.2 | Cabelo com fios, ondas e brilho | Conferido em imagem; medida em [LIKENESS](../arte/LIKENESS.md) |
 | RF7.3 | Blush leve e boca natural | Sem teste: aguarda a opinião da Bebel |
 | RF7.4 | Dez vestidos de gala, três roupas de uso (estrada, disfarce e manto antigo) e uma camisola | Três vestidos aprovados pela Bebel; os outros sete conferidos em imagem |
 | RF7.5 | Oito penteados da folha e mais cinco | Testado |
 | RF7.6 | Maquiagem, brincos e luvas próprios de cada roupa | Sem teste |
 | RF7.7 | Guarda-roupa na pausa de todas as missões, com combinação livre | Testado |
 | RF7.8 | A escolha fica no save | Testado |
-| RF7.9 | Roupa e cabelo com física, sem atravessar o corpo | Parcial: ver `KNOWN_ISSUES.md` |
-| RF7.10 | Cor dos olhos definida pela Bebel | Implementado e testado: azul-claro acinzentado (ELEONORA_ROSTO.md) |
+| RF7.9 | Roupa e cabelo com física, sem atravessar o corpo | Parcial: ver [KNOWN_ISSUES](KNOWN_ISSUES.md) |
+| RF7.10 | Cor dos olhos definida pela Bebel | Implementado e testado: azul-claro acinzentado ([ELEONORA_ROSTO](../arte/ELEONORA_ROSTO.md)) |
 | RF7.11 | Ateliê do rosto dentro do jogo, com 80 controles, 40 estilos prontos e arrasto direto no rosto | Testado |
 | RF7.12 | Toda partida nova começa no ateliê, com o rosto da folha, antes da história | Testado |
 | RF7.13 | O rosto fica guardado em cada partida e pode ser mudado depois | Testado |
-| RF7.14 | Rosto inicial próximo da folha de expressões | Aprovado em 22/12/2026; medida em LIKENESS.md |
+| RF7.14 | Rosto inicial próximo da folha de expressões | Aprovado em 22/12/2026; medida em [LIKENESS](../arte/LIKENESS.md) |
 
 ### RF8. Diário, textos e som
 
@@ -135,7 +135,7 @@ Referência: `ELEONORA_LOOKS.md`. Direção de beleza: Bebel.
 | RNF2 | Nenhum dado pessoal enviado para fora | Atendido |
 | RNF3 | Funciona sem internet e sem serviço pago | Atendido |
 | RNF4 | Nada extraído da série: nem imagem, logo, trilha ou fala literal | Atendido |
-| RNF5 | Rostos originais, sem foto pessoal, ator ou comparação de rostos | Atendido |
+| RNF5 | Rostos originais, sem foto pessoal nem ator. A única comparação de rosto é com a folha desenhada da própria Eleonora | Atendido |
 | RNF6 | Crueldade nunca aparece na tela; romance vai no máximo até um beijo | Atendido |
 | RNF7 | Tudo em português do Brasil, com os nomes consagrados aqui | Atendido |
 | RNF8 | Godot 4.8 com GDScript tipado; modelos feitos no Blender por script | Atendido |
@@ -147,8 +147,8 @@ Referência: `ELEONORA_LOOKS.md`. Direção de beleza: Bebel.
 | RNF14 | Texto legível, com opção de letra maior | Testado |
 | RNF15 | Testes não tocam nas partidas de verdade | Atendido |
 | RNF16 | Toda mudança visual é conferida em imagem, não só em teste | Atendido |
-| RNF17 | Licença de cada material registrada em `ASSET_LICENSES.md` | Atendido |
-| RNF18 | Toda documentação em Markdown; PDF recebido vira Markdown | Atendido |
+| RNF17 | Licença de cada material registrada em [ASSET_LICENSES](../arte/ASSET_LICENSES.md) | Atendido |
+| RNF18 | Toda documentação em Markdown, com índice em [docs/README.md](../README.md); PDF recebido vira Markdown | Testado, para links e índice, por `check_docs.py` |
 | RNF19 | Documentos com a história avisam a Bebel no topo | Atendido |
 | RNF20 | Código modular: missão e personagem novos entram sem mexer no que já existe | Testado, para as missões, por `mission_test.gd` |
 

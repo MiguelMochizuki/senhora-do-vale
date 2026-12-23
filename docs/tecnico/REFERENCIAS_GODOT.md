@@ -69,11 +69,22 @@ Também vale oferecer câmera vertical invertida, que o GDQuest, a Cogito e a Th
 | Pastas por assunto | Todos | Igual |
 | Tamanho dos arquivos | tps-demo: maior com 460 linhas. GDQuest: maior com 296 | `main.gd` tinha 942 e agora tem cerca de 310; `castle.gd`, 821 |
 | Configurações | tps-demo: um arquivo próprio, com valores iniciais e aplicação num lugar só | Igual, desde a refatoração: `settings.gd` |
-| Regras escritas de código | Thrive: guia de estilo, revisão e testes | CONTRIBUTING.md, TESTING.md e duas ferramentas de conferência |
+| Regras escritas de código | Thrive: guia de estilo, revisão e testes | [CONTRIBUTING](../../CONTRIBUTING.md), [TESTING](TESTING.md) e duas ferramentas de conferência |
 | Testes automáticos | Thrive: sim | 36 partes em paralelo, com viagens inteiras jogadas |
 | Formatação conferida antes do commit | Thrive: sozinha | Manual |
 
-A separação das configurações já foi feita, e as regras estão em ARCHITECTURE.md. Falta rodar `format_code.py` e `check_docs.py` sozinhos antes de cada commit.
+A separação das configurações já foi feita, e as regras estão em [ARCHITECTURE](ARCHITECTURE.md). Falta rodar `format_code.py` e `check_docs.py` sozinhos antes de cada commit.
+
+## Documentação
+
+| Projeto | Como organiza | O que adotamos em 23/12/2026 |
+|---|---|---|
+| Thrive | README aponta para `doc/`, com um assunto por arquivo: testes, gravação, exportação. Cada um vai de requisitos a problemas comuns. Regras de código em [CONTRIBUTING](../../CONTRIBUTING.md) | [TESTING](TESTING.md) por assunto, com tabela de problemas; [EXPORTING](EXPORTING.md) à parte |
+| Skelerealms | Separa conceitos de guia de uso e abre com um índice | Pastas `projeto`, `arte`, `tecnico` e `historia`, com índice em `docs/README.md` |
+| tps-demo | README curto: como rodar, controles, links | README com tabela de controles e sem dicas de missão |
+| Cogito | README com recursos e princípios; manual numa wiki pública | Nada: o nosso projeto é privado |
+
+Nenhum guarda diário de trabalho entre os manuais. O nosso fica só em [PROGRESS](../projeto/PROGRESS.md).
 
 ## O que não copiar
 
