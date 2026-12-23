@@ -20,6 +20,8 @@ var hinges: Array[Node3D] = []
 var flames: Array[MeshInstance3D] = []
 var hearth := OmniLight3D.new()
 var stars := MultiMeshInstance3D.new()
+## Mindinho's table and what happens around it.
+var board := preload("res://scripts/missions/eyrie/cyvasse.gd").new()
 var elapsed := 0.0
 var departed := false
 
@@ -171,6 +173,7 @@ func _daylight() -> void:
 	sky.sun_angle_max = 7
 	air.fog_enabled = true
 	air.fog_density = 0.004
+	air.fog_sky_affect = 1.0
 	air.fog_light_color = Color("#d7e5ef")
 	sun.rotation_degrees = Vector3(-42, -66, 0)
 	sun.light_color = Color("#ffeacd")
@@ -178,6 +181,23 @@ func _daylight() -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 55
+
+
+## The last sun on the mountains, behind the title.
+func dusk() -> void:
+	sky.sky_top_color = Color("#2b3a6b")
+	sky.sky_horizon_color = Color("#f3a87c")
+	sky.ground_horizon_color = sky.sky_horizon_color
+	sky.ground_bottom_color = Color("#6d6f96")
+	sky.sky_curve = 0.32
+	air.ambient_light_color = Color("#8f9bd0")
+	air.ambient_light_energy = 0.62
+	air.fog_light_color = Color("#c9a3ae")
+	air.fog_density = 0.006
+	air.fog_sky_affect = 0.15
+	sun.rotation_degrees = Vector3(-17, -52, 0)
+	sun.light_color = Color("#ffb27a")
+	sun.light_energy = 0.82
 
 
 ## Moonlight and stars, for the escape.
@@ -237,23 +257,16 @@ func _chambers() -> void:
 	# Readable things (data/items/eyrie_items.json): the blue notebook on the
 	# bed, a shelf of Vale poems, loose pages on the benches.
 	_box(Vector3(-4.85, 0.98, 11.0), Vector3(0.2, 0.04, 0.27), Color("#2e4a78"))
-	_box(Vector3(-11.75, 1.0, -4.0), Vector3(0.45, 2.0, 1.7), OAK, true)
+	_box(Vector3(-11.53, 1.0, -6.0), Vector3(0.45, 2.0, 1.7), OAK, true)
 	for shelf in 4:
 		for book in 7:
-			_box(Vector3(-11.5, 0.32 + shelf * 0.48, -4.62 + book * 0.2), Vector3(0.05, 0.3, 0.15), [BLUE, GOLD, WHITE, OAK][(book + shelf) % 4])
+			_box(Vector3(-11.31, 0.32 + shelf * 0.48, -6.62 + book * 0.2), Vector3(0.05, 0.3, 0.15), [BLUE, GOLD, WHITE, OAK][(book + shelf) % 4])
 	for x in [8.9, -8.8]:
 		_box(Vector3(x, 0.69, 3.0), Vector3(0.24, 0.01, 0.3), WHITE)
 	# Her childhood chest beside the bed (scene 1.9b).
 	_box(Vector3(-3.7, 0.27, 12.6), Vector3(0.6, 0.54, 0.95), OAK, true)
 	_box(Vector3(-3.7, 0.56, 12.6), Vector3(0.64, 0.05, 0.99), GOLD)
-	_box(Vector3(3.0, 0.45, -12.5), Vector3(2.6, 0.9, 1.6), OAK, true)
-	for x in 8:
-		for z in 8:
-			var p := Vector3(2.1 + x * 0.15, 0.92, -13 + z * 0.15)
-			_box(p, Vector3(0.15, 0.04, 0.15), IVORY if (x + z) % 2 else IRON)
-			if z in [0, 7]:
-				_part(cylinder, p + Vector3.UP * 0.1, Vector3(0.08, 0.08, 0.08), GOLD if z else BLUE)
-	_part(cylinder, Vector3(3.9, 1.04, -12), Vector3(0.19, 0.14, 0.19), GOLD)
+	add_child(board)
 	_box(Vector3(0, 1.2, -15.55), Vector3(3, 2.4, 0.65), IRON, true)
 	_box(Vector3(0, 2.41, -15.45), Vector3(3.4, 0.22, 1), WHITE, true)
 	for side in [-1, 1]:

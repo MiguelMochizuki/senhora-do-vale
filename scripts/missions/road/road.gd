@@ -83,6 +83,7 @@ func _exit_tree() -> void:
 
 ## Opens a stop: its land, host, party and any danger left waiting there.
 func arrive(id: String, restoring: bool = false) -> void:
+	game.ui.veil.scene(Story.TITLES[id])
 	clear_place()
 	game.director.reset()
 	r.stop = id
@@ -335,7 +336,8 @@ func advance() -> void:
 	var id := story.next()
 	if id:
 		var line: Dictionary = game.duel.line(id)
-		var who: String = line.who
+		var cue: Array = game.director.cue_of(line)
+		var who: String = cue[0] if cue else line.who
 		var speaker: Node3D = null
 		if who == "ELEONORA":
 			speaker = game.hero
@@ -344,12 +346,12 @@ func advance() -> void:
 		elif who != "":
 			speaker = host
 		if speaker:
-			game.director.portrait(speaker, game.duel.feeling(line))
+			game.director.portrait(speaker, game.duel.feeling(line), line.who != "", line)
 		else:
 			game.director.reset()
 			game.follow()
 		var text := spoken_text(line)
-		game.ui.page(line.name if line.name else Story.TITLES[story.scene], text, {"Continuar": advance})
+		game.ui.speech(line.name if line.name else Story.TITLES[story.scene], text, {"Continuar": advance})
 		return
 	if story.choices:
 		offer(story.choices.keys(), choose)

@@ -144,7 +144,7 @@ func offer(labels: Array, reply: Callable) -> void:
 	var actions := {}
 	for label: String in labels:
 		actions[label] = reply.bind(label)
-	game.ui.page("Eleonora", "Escolha uma resposta.", actions)
+	game.ui.speech("Eleonora", "Escolha uma resposta.", actions)
 
 
 ## A line of the book with its stage direction.

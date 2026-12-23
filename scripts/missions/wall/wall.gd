@@ -84,6 +84,7 @@ func arrive(id: String, restoring: bool = false, silent: bool = false) -> void:
 	game.director.reset()
 	if not silent:
 		r.stop = id
+		game.ui.veil.scene(title())
 	land = Land.new()
 	add_child(land)
 	land.build(id)
@@ -463,15 +464,13 @@ func sit() -> void:
 ## Narration looks at the place, not at the back of her head.
 func wide() -> void:
 	var at: Vector3 = {"toupeira": Land.TABLE, "sal": Land.CROSS}.get(r.stop, Land.FIRE)
-	# The page covers the left half, so both of them are framed to the right.
-	var aim := Vector3(-1.5, 0.7, 0)
+	# A little low: the words cover the bottom of the picture.
+	var aim := Vector3(0, 0.45, 0)
 	match r.stop:
 		"fogueira":
-			game.view.position = at + Vector3(-3.0, 2.0, 7.4)
-			aim.x = -4.0
+			game.view.position = at + Vector3(-1.6, 1.7, 5.4)
 		"segredo":
 			game.view.position = at + Vector3(-0.2, 1.9, 7.0)
-			aim.x = -2.0
 		"toupeira": game.view.position = at + Vector3(0.2, 1.75, 3.9)
 		"sal": game.view.position = at + Vector3(1.4, 1.9, 5.2)
 		_:
@@ -495,15 +494,16 @@ func advance() -> void:
 	var id := story.next()
 	if id:
 		var line: Dictionary = game.duel.line(id)
-		var who: String = line.who.split(" (")[0]
+		var cue: Array = game.director.cue_of(line)
+		var who: String = cue[0] if cue else line.who.split(" (")[0]
 		var speaker: Node3D = {"ELEONORA": game.hero, "THEON": theon, "TAVERNEIRO": keeper}.get(who)
 		if speaker:
-			game.director.portrait(speaker, game.duel.feeling(line))
+			game.director.portrait(speaker, game.duel.feeling(line), line.who != "", line)
 		else:
 			game.director.reset()
 			wide()
 		var text := spoken_text(line)
-		game.ui.page(line.name if line.name else title(), text, {"Continuar": advance})
+		game.ui.speech(line.name if line.name else title(), text, {"Continuar": advance})
 		return
 	if story.choices:
 		offer(story.choices.keys(), choose)

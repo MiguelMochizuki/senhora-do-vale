@@ -208,7 +208,12 @@ func _cliff() -> void:
 	for k in 12:
 		box(Vector3(10 + (2.5 if k % 2 else -2.5), 2.6 + k * 4.6, WALL_Z + 1.7), Vector3(6.2, 0.16, 0.9), "4a3a2e", false, Vector3(0, 0, (1 if k % 2 else -1) * 0.66))
 	for k in 14:
-		cone(Vector3(-40 + k * 6 + rng.randf() * 3, 0, WALL_Z + 2.4), rng.randf_range(1.2, 2.4), rng.randf_range(1.2, 2.8), "b3c8de")
+		var x := -40 + k * 6 + rng.randf() * 3
+		var wide := rng.randf_range(1.2, 2.4)
+		var tall := rng.randf_range(1.2, 2.8)
+		# The foot of the stair is kept clear.
+		if absf(x - 10) > 5.4 + wide:
+			cone(Vector3(x, 0, WALL_Z + 2.4), wide, tall, "b3c8de")
 
 
 func _roof() -> void:

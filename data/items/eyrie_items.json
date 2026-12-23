@@ -5,7 +5,7 @@
   "Baú": {"at": [-3.7, 0, 12.6], "texts": ["B9", "B11"]},
   "Papel solto": {"at": [8.0, 0, 2.2], "texts": ["D10"]},
   "Lareira": {"at": [-2.2, 0, -14.4], "texts": ["D12"]},
-  "Estante": {"at": [-10.9, 0, -4.0], "texts": ["B5", "B6", "B7"]},
+  "Estante": {"at": [-10.6, 0, -6.0], "texts": ["B5", "B6", "B7"]},
   "Folhas no banco": {"at": [-8.0, 0, 2.2], "texts": ["B4"]}
  }
 }

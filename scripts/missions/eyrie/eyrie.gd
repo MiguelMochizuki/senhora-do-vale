@@ -96,7 +96,10 @@ func resumed() -> void:
 
 ## The household lives, and someone may say a line as she passes.
 func step(dt: float) -> void:
-	household.step(dt, game.body)
+	# Nobody crosses the picture during his scenes.
+	household.visible = vale.board.him == null
+	if household.visible:
+		household.step(dt, game.body)
 	subtitle_left -= dt
 	if not game.ui.card.visible and subtitle_left <= 0:
 		var said := household.bark(game.body)
@@ -257,6 +260,9 @@ func converse(node: String, title: String, done: Callable = game.resume) -> void
 	after_talk = done
 	var hosts := {"royce": actors[1], "mord": actors[2], "mord_antes": actors[2], "sonho": null}
 	host = hosts[node] if node in hosts else (actors[0] if node in ["duelo", "segunda_subida", "sem_alavanca", "contraproposta"] else game.hero)
+	if host == actors[0]:
+		game.ui.veil.cross(0.6)
+		vale.board.open(game.director, host, game.hero, node != "duelo" and node != "sem_alavanca")
 	play(game.duel.open(game.state, node))
 
 
@@ -280,6 +286,7 @@ func advance() -> void:
 	var entry: Dictionary = beat_lines.pop_front()
 	if entry.has("event"):
 		if entry.event == "acordar":
+			game.ui.veil.scene()
 			dreaming = false
 			game.director.reset()
 			talk_title = "Ninho da Águia   /   Antes do amanhecer"
@@ -287,7 +294,8 @@ func advance() -> void:
 		return
 	if entry.has("pause"):
 		game.director.portrait(actors[0], "desconfiada", false)
-		game.ui.page("Mindinho", "Ele suspende a mão sobre o tabuleiro.", {})
+		game.ui.speech("Mindinho", "Ele suspende a mão sobre o tabuleiro.", {})
+		game.ui.finish()
 		await get_tree().create_timer(0.85).timeout
 		advance()
 		return
@@ -299,9 +307,9 @@ func advance() -> void:
 		for i in beat_options.size():
 			choices[beat_options[i].text] = pick.bind(i)
 		asked_at = Time.get_ticks_msec()
-		game.ui.page(caption, text, choices)
+		game.ui.speech(caption, text, choices)
 	else:
-		game.ui.page(caption, text, {"Continuar": advance})
+		game.ui.speech(caption, text, {"Continuar": advance})
 
 
 ## Ends the conversation and runs what was waiting for it.
@@ -309,6 +317,7 @@ func finish_talk() -> void:
 	if not beat_options.is_empty():
 		return
 	game.director.reset()
+	vale.board.close()
 	var done := after_talk
 	after_talk = game.resume
 	done.call()
@@ -316,26 +325,30 @@ func finish_talk() -> void:
 
 ## Plano e contraplano: the camera finds whoever speaks.
 func perform(entry: Dictionary) -> void:
-	if dreaming:
+	if dreaming or vale.board.play(entry.get("id", "")):
 		return
-	var meters: Dictionary = game.state.get("duel", {})
-	match entry.who:
-		"MINDINHO":
-			var mood := "desconfiada"
-			if meters and meters.desconfianca > 55:
-				mood = "raiva"
-			elif meters and meters.desconfianca < 20:
-				mood = "feliz"
-			game.director.portrait(actors[0], mood)
-		"ELEONORA": game.director.portrait(game.hero, game.duel.feeling(entry))
-		"ROYCE": game.director.portrait(actors[1], "desconfiada")
-		"MORD": game.director.portrait(actors[2], "desconfiada")
+	var cue: Array = game.director.cue_of(entry)
+	var who: String = cue[0] if cue else entry.who
+	var talking: bool = entry.who != ""
+	match who:
+		"MINDINHO": game.director.portrait(actors[0], game.duel.feeling(entry, _temper()), talking, entry)
+		"ELEONORA": game.director.portrait(game.hero, game.duel.feeling(entry), talking, entry)
+		"ROYCE": game.director.portrait(actors[1], "desconfiada", talking, entry)
+		"MORD": game.director.portrait(actors[2], "desconfiada", talking, entry)
 		"":
 			# Narration: whoever spoke falls quiet and the camera rests on the host.
 			if host:
-				game.director.portrait(host, "neutral", false)
+				game.director.portrait(host, "neutral", false, entry)
 			else:
 				game.director.reset()
+
+
+## Mindinho's face follows his suspicion.
+func _temper() -> String:
+	var meters: Dictionary = game.state.get("duel", {})
+	if meters and meters.desconfianca > 55:
+		return "raiva"
+	return "feliz" if meters and meters.desconfianca < 20 else "desconfiada"
 
 
 ## Answers with an option, after she has made its gesture.
@@ -352,7 +365,8 @@ func pick(index: int) -> void:
 		var said: Dictionary = beat.lines.pop_front()
 		game.director.portrait(game.hero, Actor.Delivery.MOOD[tone])
 		game.hero.tone = tone
-		game.ui.page("Eleonora", said.text, {})
+		game.ui.speech("Eleonora", said.text, {})
+		game.ui.finish()
 		await get_tree().create_timer(Actor.Delivery.LENGTH[tone]).timeout
 	play(beat)
 
@@ -399,6 +413,7 @@ func leave(group: Array, banner: bool) -> void:
 
 ## The scene at the Gates of the Moon.
 func ending(saved: bool = true) -> void:
+	game.ui.veil.scene()
 	clear_departure()
 	game.director.reset()
 	if game.state.result == "fuga":

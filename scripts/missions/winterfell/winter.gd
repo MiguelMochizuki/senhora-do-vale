@@ -474,6 +474,7 @@ func can_recall(id: String) -> bool:
 func recall(id: String) -> void:
 	if id in w.memories or not can_recall(id):
 		return
+	game.ui.veil.scene()
 	game.ui.page("Lembrança", Memory.TITLES[id], {})
 	mini = Memory.new()
 	add_child(mini)
@@ -482,6 +483,7 @@ func recall(id: String) -> void:
 
 ## A completed memory raises his Nome through its conversation.
 func remembered(success: bool, id: String) -> void:
+	game.ui.veil.scene()
 	if success and id not in w.memories:
 		w.memories.append(id)
 		converse(id)
@@ -521,19 +523,21 @@ func advance() -> void:
 	var id := story.next()
 	if id:
 		var line: Dictionary = game.duel.line(id)
-		var role: String = line.who.split(" (")[0].capitalize()
+		var cue: Array = game.director.cue_of(line)
+		var code: String = cue[0] if cue else line.who
+		var role: String = code.split(" (")[0].capitalize()
 		var speaker: Node3D = cast.get(role)
 		if role == "Eleonora":
 			speaker = game.hero
-		if line.who == "GUARDA MAGRO":
+		if code == "GUARDA MAGRO":
 			speaker = patrol
 		if speaker and speaker.is_visible_in_tree():
-			game.director.portrait(speaker, game.duel.feeling(line, "desconfiada" if role == "Roose" else "neutral"))
+			game.director.portrait(speaker, game.duel.feeling(line, "desconfiada" if role == "Roose" else "neutral"), line.who != "", line)
 		else:
 			game.director.reset()
 			game.follow()
 		var text := spoken_text(line)
-		game.ui.page(line.name if line.name else "Winterfell", text, {"Continuar": advance})
+		game.ui.speech(line.name if line.name else "Winterfell", text, {"Continuar": advance})
 		return
 	if story.choices:
 		offer(story.choices.keys(), choose)
@@ -587,6 +591,7 @@ func outcome() -> void:
 ## Rooms stand apart from the courtyard, which is hidden meanwhile. The
 ## household keeps its rounds outside.
 func enter_room(kind: String, restoring: bool = false) -> void:
+	game.ui.veil.scene()
 	if room:
 		room.free()
 	w["indoors"] = kind
@@ -607,6 +612,7 @@ func enter_room(kind: String, restoring: bool = false) -> void:
 
 
 func leave_room() -> void:
+	game.ui.veil.scene()
 	var door: String = HALL if room.kind == Room.SOLAR else room.kind
 	close_room()
 	game.body.position = SPOTS[door]
@@ -639,6 +645,7 @@ func seat_roose(at: Vector3, hers: Vector3) -> void:
 
 ## Into the hidden passage of this kind.
 func enter_passage(kind: String, restoring: bool = false) -> void:
+	game.ui.veil.scene()
 	close_room()
 	w["passage"] = kind
 	passage = Passage.new()

@@ -19,7 +19,7 @@ const FIRES := {"junto": "A mesma fogueira. Três pessoas em volta dela. Uma qua
 	"so": "A mesma fogueira. Eleonora e Miguel."}
 
 ## Where heads may be, across the screen, beside the text panel.
-const FREE := Vector2(0.62, 0.92)
+const FREE := Vector2(0.3, 0.7)
 
 var story := Story.new()
 var r: Dictionary
@@ -58,6 +58,7 @@ func arrive(id: String, restoring: bool = false) -> void:
 	if not restoring:
 		r.place = ""
 	r.stop = id
+	game.ui.veil.scene(title())
 	var where: String = {"alto": "alto", "corvo": "torre"}.get(id, id)
 	if id == "castelo" and r.place:
 		where = r.place
@@ -88,7 +89,7 @@ func arrive(id: String, restoring: bool = false) -> void:
 
 func opening(scene: String, id: String) -> void:
 	wide()
-	game.ui.page("Castelo Negro   /   " + title(), line(id).text, {"Continuar": converse.bind(scene)})
+	game.ui.speech("Castelo Negro   /   " + title(), line(id).text, {"Continuar": converse.bind(scene)})
 
 
 func line(id: String) -> Dictionary:
@@ -301,14 +302,12 @@ func stage(id: String) -> void:
 	match id:
 		"5.1-009", "5.1-013", "5.1-018":
 			miguel.resting = false
-			put(miguel, Vector3(-5.5, 0, -10), PI / 2)
-			face(miguel, game.body.position)
+			go(miguel, Vector3(-5.5, 0, -10), PI / 2, game.body.position)
 		"5.3-001", "5.6-001":
 			face(jon, game.body.position)
 		"5.3-012":
-			put(hero, Vector3(-0.9, 0, 1.3), PI)
-			put(theon, Vector3(0.6, 0, 1.6), PI)
-			face(hero, jon.position)
+			go(hero, Vector3(-0.9, 0, 1.3), PI, jon.position)
+			go(theon, Vector3(0.6, 0, 1.6), PI)
 		"5.4a-013":
 			ghost(Vector3(0.6, 0, 0.1), 0.4, "senta")
 		"5.4a-017":
@@ -316,20 +315,20 @@ func stage(id: String) -> void:
 			jon.resting = true
 			jon.position.y = -0.1
 		"5.4c-007":
-			put(jon, Vector3(0.6, 0, 0.35), 0.0)
-			put(theon, Vector3(0.6, 0, 1.5), PI)
-			put(hero, Vector3(-1.0, 0, 1.2), 1.9)
+			go(jon, Vector3(0.6, 0, 0.35), 0.0)
+			go(theon, Vector3(0.6, 0, 1.5), PI)
+			go(hero, Vector3(-1.0, 0, 1.2), 1.9)
 		"5.4c-021":
-			put(jon, Vector3(0.5, 0, -0.9), 0.0)
+			go(jon, Vector3(0.5, 0, -0.9), 0.0)
 		"5.5-001":
-			put(jon, Vector3(0.5, 0, -1.2), 0.0)
+			go(jon, Vector3(0.5, 0, -1.2), 0.0)
 			sword()
 		"5.6-002":
 			embrace(hero, jon, Vector3(0.4, 0, 0.4), true)
 			view = [Vector3(-1.3, 1.7, 3.3), Vector3(-0.5, 1.25, 0.2)]
 		"5.6-005":
-			put(hero, Vector3(0.4, 0, 0.9), PI)
-			put(jon, Vector3(1.6, 0, -3.7), PI)
+			go(hero, Vector3(0.4, 0, 0.9), PI)
+			go(jon, Vector3(1.6, 0, -3.7), PI)
 		"5.6-016":
 			put(jon, Vector3(0.5, 0, -1.75), 0.0)
 			jon.resting = true
@@ -337,10 +336,10 @@ func stage(id: String) -> void:
 		"5.7-014":
 			var blanket: MeshInstance3D = land.box(Land.FIRE + Vector3(2.6, 0.06, -3.4), Vector3(0.7, 0.1, 0.5), "46536f")
 			blanket.name = "Manta"
-			put(jon, Land.FIRE + Vector3(2.0, 0, -2.9), 2.4)
+			go(jon, Land.FIRE + Vector3(2.0, 0, -2.9), 2.4)
 		"5.7-015":
 			put(jon, Land.FIRE + Vector3(0.7, 0, -1.9), 0.0, true)
-			put(theon, Land.FIRE + Vector3(2.8, 0, -3.9), -0.6)
+			go(theon, Land.FIRE + Vector3(2.8, 0, -3.9), -0.6)
 			if land.has_node("Manta"):
 				land.get_node("Manta").free()
 		"5.9-000":
@@ -374,6 +373,17 @@ func stage(id: String) -> void:
 		"R.6-011":
 			cast.Harry.resting = true
 			cast.Harry.position.y = -Actor.SEAT
+
+
+## Like put(), but they are seen walking there. They end up looking at
+## [param at_whom] if it is given.
+func go(actor: Node3D, at: Vector3, turn: float, at_whom: Variant = null) -> void:
+	var before := actor.global_transform
+	put(actor, at, turn)
+	if at_whom is Vector3:
+		face(actor, at_whom)
+	if not game.ui.veil.still:
+		game.director.blocking.arrive_from(actor, before)
 
 
 ## Two people at arm's reach: foreheads close, or arms around each other.
@@ -569,7 +579,7 @@ func greet(who: String) -> void:
 	face(game.hero, cast[who].position)
 	face(cast[who], game.body.position)
 	game.director.portrait(cast[who], "neutral")
-	game.ui.page(who, GREETINGS[who], {"Voltar": game.resume})
+	game.ui.speech(who, GREETINGS[who], {"Voltar": game.resume})
 
 
 ## Seats her for a scene, wherever it takes place.
@@ -589,7 +599,7 @@ func sam() -> void:
 	face(game.hero, cast.Sam.position)
 	face(cast.Sam, game.body.position)
 	game.director.portrait(cast.Sam, "neutral")
-	game.ui.page("Sam", line("F.5-003").text, {"Continuar": game.resume})
+	game.ui.speech("Sam", line("F.5-003").text, {"Continuar": game.resume})
 
 
 ## Enters a room off the yard.
@@ -627,8 +637,7 @@ func wide() -> void:
 	camera.position = view[0]
 	camera.look_at(view[1])
 	camera.fov = 70.0
-	# The panel covers the left of the screen. Turn, and widen if needed,
-	# until everyone near her sits in the free part.
+	# Turn, and widen if needed, until everyone near her is in the picture.
 	var heads := [game.hero.head.global_position]
 	for actor: Node3D in cast.values():
 		if actor.global_position.distance_to(game.hero.global_position) < 3.4:
@@ -676,16 +685,17 @@ func advance() -> void:
 	if id:
 		stage(id)
 		var said := line(id)
-		var who: String = said.who.split(" (")[0].capitalize()
+		var cue: Array = game.director.cue_of(said)
+		var who: String = (cue[0] if cue else said.who).split(" (")[0].capitalize()
 		var speaker: Node3D = game.hero if who == "Eleonora" else cast.get(who)
 		if speaker and not speaker.stance.is_valid() and place != "escada":
-			game.director.portrait(speaker, game.duel.feeling(said, mood(who)))
+			game.director.portrait(speaker, game.duel.feeling(said, mood(who)), said.who != "", said)
 		else:
 			wide()
 			if speaker:
-				speaker.speak(true)
+				speaker.speak(said.who != "")
 		var text := spoken_text(said)
-		game.ui.page(said.name if said.name else title(), text, {"Continuar": advance})
+		game.ui.speech(said.name if said.name else title(), text, {"Continuar": advance})
 		return
 	if story.choices:
 		wide()
@@ -755,6 +765,7 @@ func finish() -> void:
 
 ## The last page.
 func ending() -> void:
+	game.ui.veil.scene()
 	clear()
 	place = "fim"
 	land = Land.new()
