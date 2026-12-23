@@ -4,7 +4,7 @@ Run: blender --background --factory-startup --python-exit-code 1 --python tools/
 
 Same scale and axes as portrait.py."""
 from pathlib import Path
-from math import cos, sin, tau, exp, pi
+from math import cos, sin, tau, exp, pi, radians
 from random import Random
 from mathutils import Vector
 import bpy
@@ -104,6 +104,38 @@ def stubble(length, spread, radius):
             strand(lambda t:(s*(.003+.05*t), -.056-.018*t-.007*a, .146-.035*t*t), .0055, 1)
 
 
+def unkempt():
+    """Uncut hair that falls from the parting all round the head, down to the
+    nape, so that no scalp shows from any side."""
+    for layer, (count, lift, fall) in enumerate([(30, 1.03, .175), (26, 1.09, .135), (17, 1.13, .08)]):
+        for s in [-1, 1]:
+            for i in range(count):
+                a = min(1, max(0, (i+rng.uniform(-.3, .3))/(count-1)))
+                around = radians(48+132*a)
+                tilt = radians(50-78*a+rng.uniform(-4, 4))
+                root = Vector((s*.03, cos(tilt), sin(tilt)))
+                rim = Vector((s*sin(around), -.12, cos(around)))
+                drop = fall*rng.uniform(.8, 1.2)
+                turn = rng.random()*tau
+                front = max(0, 1-a*3.2)
+
+                def path(t):
+                    over = root.lerp(rim, min(1, t/.62)).normalized()
+                    hang = max(0, t-.5)/.5
+                    wave = .005*sin(9*t+turn)
+                    return (over.x*(.146*lift+.004*front)+s*wave,
+                            .046+over.y*(.142*lift+.012*front)-drop*hang**1.3,
+                            -.057+over.z*(.154*lift+.020*front)+wave-.012*hang*(1-a))
+                strand(path, .021-.002*layer, rng.choice([1, 1, 2]))
+    # Loose locks beside the face, not over it.
+    for s in [-1, 1]:
+        for i in range(5):
+            a = i/4
+            strand(lambda t:(s*(.03+.075*sin(min(1, 1.5*t)*pi/2)+.018*a+.006*sin(8*t+i)),
+                             .172-.012*a-.02*t-(.17+.05*a)*t*t,
+                             .082+.05*sin(pi*min(1, 1.2*t))-.03*a-.035*t), .015, rng.choice([1, 2]))
+
+
 def southron(role):
     """The faces of Castle Black. All invented for this game."""
     surface([[(.146*cos(phi)*sin(t), .046+.142*sin(phi), -.057+.154*cos(phi)*cos(t))
@@ -141,8 +173,10 @@ def style(role):
         surface([[(r*sin(t), h, r*1.16*cos(t)-.018)
                  for t in (j*tau/36 for j in range(36))]
                  for h, r in [(.06, .146), (.13, .136), (.18, .091), (.214, .01)]], 3)
+    if role == "Theon":
+        unkempt()
     for s in [-1, 1]:
-        if not guard:
+        if role in ("Roose", "Ramsay"):
             for i in range(24):
                 a = i/23
                 curl = .014 if role == "Ramsay" else .004
@@ -150,16 +184,11 @@ def style(role):
                 strand(lambda t:(s*(a*.13+.017*sin(pi*t)+curl*cos(t*13+a*7)),
                                  start-.063*a*a+.093*sin(pi*t)-.145*t*t+curl*sin(t*19+a*8),
                                  .101-.052*a*a-.273*t), .024, rng.choice([1, 1, 2]))
-        for i in range(13):
+        for i in range(0 if role == "Theon" else 13):
             a = i/12
-            reach = (.24 if role == "Theon" else .12)+rng.random()*.053
+            reach = .12+rng.random()*.053
             strand(lambda t:(s*(.125+.011*sin(6*t+a)), .081-t*reach,
                              .061-.207*a-.04*t), .023, rng.choice([1, 1, 2]))
-        if role == "Theon":
-            for i in range(6):
-                a = i/5
-                strand(lambda t:(s*(.019+.071*a+.032*t+.01*sin(10*t)), .14-t*(.092+.11*a),
-                                 .092+.048*sin(2*t)-.035*a), .014, 1)
         if role in ("Sentinela", "Theon"):
             for i in range(21):
                 a = i/20
