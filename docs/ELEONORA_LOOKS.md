@@ -401,3 +401,43 @@ Rosto e joias: rosto natural, sem maquiagem.
 Composição: folha horizontal de penteado com quatro elementos bem separados: (1) cabeça e ombros de frente; (2) perfil esquerdo; (3) costas da cabeça; (4) detalhe ampliado da ponta da trança com a fita cinza. Mesma escala nas três cabeças, cabelo inteiro visível, luz igual em todas.
 
 Fundo claro neutro e liso. Sem texto, letras, logotipos, molduras ou outros personagens.
+
+## Trajes acrescentados em 22/12/2026
+
+Esta parte foi escrita à mão, depois da folha: ao regerar o arquivo com tools/pdf2md.py, copie-a de volta. As frases são de Eleonora e aparecem no guarda-roupa.
+
+### O brocado real
+
+*“Dizem que governar pesa. O brocado pesa mais, e ninguém me viu curvar.”*
+
+Brocado azul-real com flores no próprio tom, asas douradas no peito, gola alta e capa com o falcão. Penteado: a coroa do Vale.
+
+### O vinho das rosas
+
+*“Nesta cor, o vinho derramado não aparece. Num banquete, nem tudo o que se derrama é vinho.”*
+
+Veludo vinho, rosas douradas no decote e na barra, mangas em círculo com forro rosa. Penteado: meio preso em ondas.
+
+### O marfim da lua
+
+*“Contei as pérolas uma vez, para não responder a um lorde. Ele desistiu antes de mim.”*
+
+Seda clara, rede de pérolas na frente, fases da lua na barra, mangas e cauda de tule. Penteado: a rede de prata.
+
+### O verde da hera
+
+*“A hera não pede licença à pedra. Sobe devagar, e um dia é ela que segura a torre.”*
+
+Seda esmeralda sobre brocado dourado, hera bordada e mangas bufantes. Penteado: meio preso em ondas.
+
+### O rosa da aurora
+
+*“Acham que é vestido de menina. Deixo que achem, até a hora da conversa.”*
+
+Seda rosa, três camadas de tule e flores que caem da cintura. Penteado: coroa de flores.
+
+### A camisola de linho
+
+*“Linho liso, nenhum bordado. À noite, ninguém me pede que eu seja a casa inteira.”*
+
+Linho branco até o chão, gola franzida e fita azul. Penteado: ondas soltas.

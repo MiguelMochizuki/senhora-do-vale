@@ -46,9 +46,9 @@ Direção de beleza: Bebel. Sem VRoid. A folha dela está em ELEONORA_LOOKS.md e
 - tools/hairstyles.py faz os treze penteados: `portrait.py -- --style sela`. O nome da malha decide o movimento: Waves e Tail soltam aos poucos a partir da raiz, Tie vai inteira com a trança. Uma fita chamada Tail fica presa à cabeça.
 - curtain(), em hairstyles.py, traz as mechas da frente para junto da testa e das têmporas.
 - A pele de Eleonora usa a opção soft de illustration.gdshader: a luz passa aos poucos, sem faixa dura.
-- tools/wardrobe.py costura as oito roupas da folha e a camisola. O id `costume` é o azul da casa.
+- tools/wardrobe.py costura as oito roupas da folha, a camisola e cinco vestidos novos: `realeza`, `vinho`, `lua`, `esmeralda` e `aurora`. O id `costume` é o azul da casa.
 - O aspecto de pano vem de duas partes. `weave()`, em tools/cloth.py, grava em cada vértice os metros de tecido e quanta luz entra na dobra. shaders/illustration.gdshader usa isso para a trama, o amassado, a sombra das pregas e os pontos do bordado.
-- O nome do material escolhe o tecido: Veludo clareia na beirada, Seda brilha, Tule deixa passar a luz, Ouro e Prata viram fio de metal.
+- O nome do material escolhe o tecido: Veludo clareia na beirada, Seda brilha, Brocado ganha um desenho de flores no próprio tom, Tule deixa passar a luz, Ouro e Prata viram fio de metal.
 - tools/hands.py modela a mão. Palma e dedos têm materiais separados, para a luva sem dedos.
 - Em tools/hairstyles.py, `combed()` mede a superfície do cabelo já penteado e `hugged()` deita uma trança sobre ela. Use os dois para qualquer enfeite novo: com altura fixa, a trança flutua no alto da cabeça.
 - shaders/hair.gdshader dá o brilho e depende das tangentes exportadas. shaders/sheer.gdshader faz o tule e o blush.

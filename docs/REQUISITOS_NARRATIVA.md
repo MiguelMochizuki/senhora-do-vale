@@ -97,4 +97,4 @@ Todos os estados abaixo foram alcançados pelo teste de caminhos.
 
 - **Afeto na Missão 5:** Miguel começa com 10, a confissão pede 50 e a carta de Harry pede 15. Escolhi esses números para teste.
 - **Textos de interface das missões 4 e 5:** títulos, objetivos, botões e avisos não vêm do livro e ainda não foram revisados.
-- **Nomes das roupas no guarda-roupa:** são meus. As frases embaixo deles vêm da folha de beleza.
+- **Nomes das roupas no guarda-roupa:** são meus. As frases embaixo deles vêm da folha de beleza, menos as dos cinco vestidos novos e da camisola: essas eu escrevi a pedido de Miguel, e estão em ELEONORA_LOOKS.md.

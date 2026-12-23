@@ -97,7 +97,7 @@ Referência: `ELEONORA_LOOKS.md`. Direção de beleza: Bebel.
 | RF7.1 | Rosto de princesa, mais desenhado, feito no Blender e sem VRoid | Aprovado em 22/12/2026 |
 | RF7.2 | Cabelo com fios, ondas e brilho | Conferido em imagem; medida em LIKENESS.md |
 | RF7.3 | Blush leve e boca natural | Sem teste: aguarda a opinião da Bebel |
-| RF7.4 | Oito roupas da folha e uma camisola | Testado |
+| RF7.4 | Dez vestidos de gala, três roupas de uso (estrada, disfarce e manto antigo) e uma camisola | Três vestidos aprovados pela Bebel; os outros sete conferidos em imagem |
 | RF7.5 | Oito penteados da folha e mais cinco | Testado |
 | RF7.6 | Maquiagem, brincos e luvas próprios de cada roupa | Sem teste |
 | RF7.7 | Guarda-roupa na pausa de todas as missões, com combinação livre | Testado |

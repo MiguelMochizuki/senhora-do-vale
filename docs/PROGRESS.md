@@ -236,3 +236,12 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - **Corrigido.** Peças costuradas pelo avesso ficavam sem luz, porque o shader virava a normal duas vezes.
 - **Implementado e testado.** Os três vestidos com o penteado novo: nenhum fio entra na capa, que antes entrava 6 mm correndo.
 - **Aprovado pela Bebel em 22/12/2026.** Os três vestidos. A suíte inteira passou.
+
+## Dez vestidos (22/12/2026, noite)
+
+- **Implementado, conferido em imagem.** Cinco vestidos novos: brocado real, vinho das rosas, marfim da lua, verde da hera e rosa da aurora. O cinza de Winterfell e o celeste foram refeitos no mesmo nível.
+- **Implementado e testado.** Os sete medidos em movimento: nenhum fio entra na capa. O maior contato é da capa do brocado real com o braço, 6,5 mm na corrida, abaixo do limite de 12 mm.
+- **Implementado, conferido em imagem.** Brocado com desenho de flores, decotes de corte limpo e tule que não faz sombra dura.
+- **Implementado, conferido em imagem.** Um pescoço só para os 14 trajes: antes, as golas fechadas mostravam um cilindro antigo, mais escuro. Ele agora entra na cabeça sem canto e tem contorno fino.
+- **Implementado, conferido em imagem.** As frases dos cinco vestidos novos e da camisola, registradas em ELEONORA_LOOKS.md.
+- Falta o sim da Bebel para os sete.
