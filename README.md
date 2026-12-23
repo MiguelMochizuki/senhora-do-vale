@@ -6,7 +6,9 @@ Jogo privado em português brasileiro. No Windows deste computador, abra Jogar.c
 
 Escolha Novo jogo e avance pelo sonho. Siga o tapete para o norte. Aproxime-se de uma pessoa ou lugar e pressione E. A Porta da Lua fica a leste e Royce a oeste. Os portões ficam atrás do ponto inicial, ao sul.
 
-WASD move, Shift corre, Espaço pula, mouse gira, roda aproxima. M abre o mapa textual, J e Tab mostram o diário. Esc durante a exploração permite salvar, carregar e mudar opções. Use o mouse nos menus.
+WASD move, Shift corre, Espaço pula, mouse gira, roda aproxima. M abre o mapa textual, J e Tab mostram o diário. Esc durante a exploração permite salvar, carregar e mudar opções. Os menus aceitam mouse, setas e Enter; Esc volta.
+
+As teclas deste texto são as originais. Em Configurações, Controles, cada ação pode receber outra. O jogo também aceita controle de videogame: a alavanca esquerda anda, a direita gira a câmera, X interage, A pula e escolhe, B esquiva e volta. As dicas na tela acompanham o que estiver em uso.
 
 ## Partidas
 
@@ -20,7 +22,7 @@ Em algumas paradas há luta. Clique ou E golpeia, botão direito ou Q levanta a 
 
 ## Guarda-roupa
 
-Em qualquer missão, abra a pausa com Esc e escolha Guarda-roupa. São nove roupas e doze penteados, que combinam livremente. Arraste a imagem para girar Eleonora e use a roda ou Ver de perto para aproximar. Vestir guarda a escolha na partida.
+Em qualquer missão, abra a pausa com Esc e escolha Guarda-roupa. São catorze roupas e treze penteados, que combinam livremente. Arraste a imagem para girar Eleonora e use a roda ou Ver de perto para aproximar. Vestir guarda a escolha na partida.
 
 ## Winterfell
 

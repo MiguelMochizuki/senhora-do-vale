@@ -45,7 +45,6 @@ O jogo segue os princípios SOLID onde eles resolvem um problema real. Não há 
 ### O que ficou como está
 
 - As missões recebem o jogo inteiro (`game`) e usam dele a página, o corpo, a personagem e a câmera. É o acoplamento que resta. Separar isso agora daria mais código sem facilitar nada que esteja planejado.
-- As teclas continuam escritas no código. Trocá-las por ações é o próximo passo, porque muda o que a jogadora pode fazer.
 
 ## Fluxo
 
@@ -90,3 +89,15 @@ scripts/missions/castle_black/castle.gd conduz a Missão 5, castle_story.gd lê 
 scripts/characters/wardrobe.gd guarda as roupas (DRESSES) e os penteados (HAIRS). scripts/ui/dressing.gd é a página com o espelho. actor.gd aplica a escolha em wear(). O save v1 ganha as chaves opcionais vestido e penteado.
 
 Em scripts/characters/physics/hair.gd, hangs() separa trança, rabo e véu do cabelo largo. Os primeiros ficam além da profundidade da capa na mesma altura, o que vale para qualquer dobra. O cabelo largo usa o ponto mais próximo da capa.
+
+## Teclas e botões
+
+`scripts/core/controls.gd` é o único lugar que conhece teclas. O resto do jogo pergunta por uma ação e escreve as dicas com o nome dela entre chaves.
+
+```gdscript
+if Controls.held("run"):
+	speed = RUN
+label.text = Controls.text("{interact}   •   Sair")
+```
+
+Uma ação nova é uma linha em `ACTIONS`: nome na página, tecla, botão e onde vale. Duas ações só podem dividir uma tecla se nunca valem ao mesmo tempo, como interagir e golpear. As escolhas ficam em `prefs.cfg`, separadas das partidas.

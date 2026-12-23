@@ -39,7 +39,9 @@ Nenhuma missão foi jogada do começo ao fim por uma pessoa. Dificuldade e ritmo
 | RF2.4 | J e Tab abrem o diário, M o mapa, Esc a pausa | Testado |
 | RF2.5 | Câmera em terceira pessoa com colisão, suavização e zoom | Testado |
 | RF2.6 | Câmera de conversa com plano e contraplano, sem o painel cobrir quem fala | Sem teste |
-| RF2.7 | Teclas remapeáveis | Planejado |
+| RF2.7 | Teclas e botões remapeáveis, com aviso quando duas ações trocam de lugar | Testado |
+| RF2.7a | Controle de videogame em todo o jogo, com as dicas na tela conforme o aparelho em uso | Testado com controle simulado; falta um controle de verdade |
+| RF2.7b | Câmera vertical normal ou invertida | Implementado, sem teste próprio |
 | RF2.8 | Inventário separado do diário | Planejado |
 
 ### RF3. Conversas

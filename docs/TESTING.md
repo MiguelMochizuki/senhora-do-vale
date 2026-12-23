@@ -215,3 +215,7 @@ python -X utf8 tools/check_docs.py
 ```
 
 O primeiro confere espaços e linhas em branco; sem `--check`, corrige. O segundo confere cabeçalhos, descrições e títulos.
+
+## Controles
+
+controls_test confere a tabela de teclas, a troca, a gravação e a página de controles. Um controle simulado anda, escolhe, abre o guarda-roupa e o ateliê e resolve as quatro lembranças. Com `--shots` e janela, as imagens vão para build/controles_*.png. Não substitui um teste com um controle de verdade.

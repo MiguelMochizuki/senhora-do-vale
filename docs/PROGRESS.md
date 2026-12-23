@@ -259,3 +259,11 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - **Implementado e testado.** Cores, tamanho, roupa e rosto de cada personagem saíram do código para `data/characters/people.json`. As peças, posições e cores de 26 personagens, antes e depois, são idênticas.
 - Nada muda para quem joga, e os saves antigos continuam valendo.
 - Regras em CONTRIBUTING.md; o desenho e o que ficou de fora, em ARCHITECTURE.md.
+
+## Controles (22/12/2026, noite)
+
+- **Implementado e testado.** Todas as teclas viraram ações em `controls.gd`. A página Controles troca teclas e botões e grava em prefs.cfg.
+- **Implementado e testado com controle simulado.** Exploração, páginas, guarda-roupa, ateliê e lembranças funcionam sem mouse. Falta provar com um controle de verdade.
+- As dicas na tela mudam conforme a jogadora usa teclado ou controle.
+- Esc ou B voltam das páginas, e uma tecla ainda apertada ao fechar uma página não faz mais Eleonora pular ou golpear.
+- Câmera vertical invertida nas Configurações.

@@ -7,7 +7,8 @@ O que falta, o que tem defeito e o que ninguém conferiu ainda.
 - O Ninho é um nível compacto. Os NPCs do conselho ficam em posições fixas. Dois guardas e uma criada seguem rotinas por navegação, mas ainda não falam nem reagem ao que viram além de vigiar o portão.
 - A abertura mostra a lembrança do portão nevado. O despertar é narrado. Os retratos e as saídas combinam câmera animada e texto. O movimento labial não possui dublagem. A animação é modular e pode apresentar interseções de tecido, cabelo e ombros.
 - Mya e Lothor usam os trajes do conselho tingidos, com tecido de pesos. Um representante indica o grupo de Royce. O fim da missão usa uma travessia encenada. 
-- Mapa textual e diário compartilhado com Tab. Faltam inventário independente, remapeamento, opções completas de áudio e legendas. Esc atua na exploração.
+- Mapa textual e diário compartilhado com Tab. Faltam inventário independente, opções completas de áudio e legendas.
+- Controle de videogame provado só com botões simulados. Com ele, não há zoom da câmera, e a escolha livre de cor do ateliê é incômoda; as cores prontas funcionam.
 - A lixeira é local. Não há sincronização externa. Duplicar cria uma cópia independente. Salvamentos automáticos substituem o último progresso da partida ativa.
 - O executável de Linux abriu até o menu no Ubuntu 24.04 deste computador, sem placa de vídeo. Falta jogá-lo num Linux de verdade. O de Windows foi aberto fora da pasta do projeto, com abertura, conversa, caminhada e gravação feitas à mão; falta uma partida inteira.
 - Os executáveis não têm ícone próprio nem assinatura digital. O Windows pode avisar que o programa é desconhecido. A medição no Windows cobre câmeras fixas e não representa todos os percursos.
