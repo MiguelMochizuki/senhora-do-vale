@@ -1,13 +1,24 @@
-# A Senhora do Vale
+# Senhora do Vale
 
 Jogo privado de ação e intriga em português brasileiro, feito em Godot. São cinco missões, que formam o Ato I.
 
 ## Como abrir
 
-- **Windows, neste computador:** abra `Jogar.cmd`.
-- **Pelo editor:** importe `project.godot` no Godot 4.8 e pressione F5.
-- **Linux, com Godot instalado:** `godot --headless --import` na primeira vez e depois `godot --path .`.
-- **Executáveis:** `bash tools/export.sh`. Veja [EXPORTING](docs/tecnico/EXPORTING.md).
+**Só jogar.** Baixe o pacote do seu sistema na página de releases, extraia e abra o instalador que vem dentro. Ele instala só para você e nunca mexe nas partidas.
+
+| Sistema | Instalador |
+|---|---|
+| Windows | `Instalar.cmd` |
+| Linux e macOS | `bash install.sh` |
+
+**Mexer no projeto.** O preparo baixa o Godot oficial para `.godot-engine/`, confere a soma e importa os recursos.
+
+| Sistema | Preparo |
+|---|---|
+| Windows | `powershell -ExecutionPolicy Bypass -File tools\setup\setup.ps1`, depois `Jogar.cmd` |
+| Linux e macOS | `bash tools/setup/setup.sh`, que mostra no fim como abrir |
+
+Para gerar os executáveis e lançar uma versão, veja [EXPORTING](docs/tecnico/EXPORTING.md).
 
 ## Controles
 
@@ -43,7 +54,7 @@ Em qualquer missão, abra a pausa com Esc e escolha Guarda-roupa. São catorze r
 ## Organização do projeto
 
 ```
-SenhoraDoVale/
+senhora-do-vale/
 ├── assets/
 │   ├── characters/      modelos gerados no Blender (.glb)
 │   ├── concept/         folha original de Eleonora

@@ -1,4 +1,4 @@
-# Contribuir com A Senhora do Vale
+# Contribuir com Senhora do Vale
 
 Projeto privado. O que o jogo precisa fazer está em
 [docs/projeto/REQUISITOS.md](docs/projeto/REQUISITOS.md); os testes, em
@@ -44,6 +44,20 @@ Todo arquivo de texto usa LF, no Windows e no Linux. O `.gitattributes` garante 
 [Conventional Commits](https://www.conventionalcommits.org/pt-br/), um assunto
 por commit. O escopo é a pasta de `scripts/` ou a missão: `feat(characters): ...`,
 `fix(road): ...`, `docs: ...`. Rode `bash tests/run_all.sh` antes.
+
+## Número da versão
+
+[SemVer](https://semver.org/lang/pt-BR/), decidido pelos commits e não por opinião. `python -X utf8 tools/version.py` responde qual é a próxima.
+
+| Desde a última versão houve | Antes da 1.0.0 | A partir da 1.0.0 |
+|---|---|---|
+| Só `docs`, `test`, `refactor`, `chore`... | nenhum release | nenhum release |
+| `fix` ou `perf` | 0.1.0 → 0.1.1 | 1.0.0 → 1.0.1 |
+| `feat` | 0.1.0 → 0.1.1 | 1.0.0 → 1.1.0 |
+| `feat(ato)`: um ato novo entra no jogo | 0.1.1 → 0.2.0 | 1.0.0 → 1.1.0 |
+| `!` ou `BREAKING CHANGE:`: partidas antigas deixam de abrir | 0.1.1 → 0.2.0 | 1.1.0 → 2.0.0 |
+
+A 0.1.0 é o Ato I. A 1.0.0 é a história completa, e só ela se decide à mão.
 
 ## Documentation Conventions
 
