@@ -140,17 +140,18 @@ python -X utf8 tools/check_docs.py
 
 O primeiro confere espaços e linhas em branco; sem `--check`, corrige. O segundo confere cabeçalhos, descrições, links entre documentos e se todo documento está no [índice](../README.md).
 
-Todo PDF recebido vira Markdown:
+Todo PDF recebido vira Markdown, e daí em diante só o Markdown vale:
 
 ```powershell
 python -X utf8 tools/pdf2md.py ENTRADA.pdf docs/PASTA/SAIDA.md "aviso opcional no topo"
 ```
 
-Os dois livros continuam em PDF porque as falas do jogo são lidas deles:
+As falas e os textos do jogo saem dos dois livros em `docs/historia/`. Depois de mudar um deles, regenere e confira:
 
 ```powershell
-python -I tools/book.py docs/historia/a_senhora_do_vale_dialogos.pdf data/dialogues/livro.json
-python -I tools/texts.py docs/historia/a_senhora_do_vale_textos.pdf data/items/textos.json
+python -X utf8 tools/book.py
+python -X utf8 tools/texts.py
+python -X utf8 -m unittest tests/book_test.py tests/version_test.py
 ```
 
 `tools/likeness.py` mede a semelhança do rosto com a folha: veja [LIKENESS](../arte/LIKENESS.md).

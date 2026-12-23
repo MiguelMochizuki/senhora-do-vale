@@ -157,7 +157,7 @@ Referência: [ELEONORA_LOOKS](../arte/ELEONORA_LOOKS.md). Direção de beleza: B
 | RNF15 | Testes não tocam nas partidas de verdade | Atendido |
 | RNF16 | Toda mudança visual é conferida em imagem, não só em teste | Atendido |
 | RNF17 | Licença de cada material registrada em [ASSET_LICENSES](../arte/ASSET_LICENSES.md) | Atendido |
-| RNF18 | Toda documentação em Markdown, com índice em [docs/README.md](../README.md); PDF recebido vira Markdown | Testado, para links e índice, por `check_docs.py` |
+| RNF18 | Toda documentação em Markdown, com índice em [docs/README.md](../README.md); PDF recebido vira Markdown, que passa a ser a fonte | Testado: links e índice por `check_docs.py`, livros por `book_test.py` |
 | RNF19 | Documentos com a história avisam a Bebel no topo | Atendido |
 | RNF20 | Código modular: missão e personagem novos entram sem mexer no que já existe | Testado, para as missões, por `mission_test.gd` |
 

@@ -53,4 +53,4 @@ O que há em cada pasta e por onde começar.
 | [REQUISITOS_NARRATIVA](historia/REQUISITOS_NARRATIVA.md) | o que a história pede e o estado de cada item |
 | [GAME_DESIGN](historia/GAME_DESIGN.md) | regras e números de cada sistema |
 | [GUIA](historia/GUIA.md) | dicas de cada missão |
-| [DIALOGOS](historia/DIALOGOS.md) e [TEXTOS](historia/TEXTOS.md) | os dois livros. Os PDFs ao lado são os originais |
+| [DIALOGOS](historia/DIALOGOS.md) e [TEXTOS](historia/TEXTOS.md) | os dois livros, fonte das falas e dos textos do jogo |

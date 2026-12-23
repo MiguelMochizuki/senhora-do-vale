@@ -88,7 +88,7 @@ senhora-do-vale/
 
 - **Godot 4.8**, com GDScript tipado, no modo de vídeo Compatibility.
 - **Blender 5.3**, só para refazer os modelos de `assets/`, pelos scripts de `tools/`.
-- **Python 3 com pypdf**, só para transformar os livros em PDF em `data/` e em Markdown.
+- **Python 3**, para levar os livros de `docs/historia/` até `data/` e para as conferências. Só `tools/pdf2md.py`, que converte PDF recebido, precisa de pypdf.
 
 ## Documentos
 

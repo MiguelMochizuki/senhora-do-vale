@@ -113,7 +113,8 @@ def on_face(x, y, lift):
 ### Documentos
 
 - Markdown, em português, com um só título `#`, que diz o que o documento é, e
-  uma frase de abertura. Os gerados por `tools/pdf2md.py` seguem o PDF.
+  uma frase de abertura. PDF recebido passa por `tools/pdf2md.py` uma vez;
+  daí em diante vale o Markdown, e o PDF não entra no Git.
 - Cada um na sua pasta de `docs/`: `projeto` (o que se quer e o que existe),
   `arte`, `tecnico` ou `historia` (tudo o que conta a história). Documento novo
   ganha uma linha em [docs/README.md](docs/README.md).

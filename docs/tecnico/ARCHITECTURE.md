@@ -98,7 +98,7 @@ O sentimento de uma fala vem de `data/dialogues/feicoes.json`. Se não houver, v
 
 ## Conversas e textos
 
-As falas vêm dos livros, pelos identificadores deles (cena-NNN, como 1.2-004; a abertura de cada cena é cena-000). `data/dialogues/livro.json` tem os textos; o grafo de cada missão, em `data/dialogues/`, diz a ordem, as escolhas e os efeitos. `tools/book.py` e `tools/texts.py` regeneram os textos a partir dos PDFs, usando as fontes para separar falas, narração, opções e notas.
+As falas vêm dos livros, pelos identificadores deles (cena-NNN, como 1.2-004; a abertura de cada cena é cena-000). `data/dialogues/livro.json` tem os textos; o grafo de cada missão, em `data/dialogues/`, diz a ordem, as escolhas e os efeitos. `tools/book.py` e `tools/texts.py` levam os textos dos livros em Markdown ([DIALOGOS](../historia/DIALOGOS.md) e [TEXTOS](../historia/TEXTOS.md)) até `data/`; o começo de cada um explica como o livro é lido.
 
 - **Missão 1:** `duel.gd` percorre `tordo.json`. `open(state, nó)` e `choose(state, índice, segundos)` devolvem falas, opções e se a conversa terminou. Os medidores ficam em `state.duel`; "set" e "add" mudam o estado do mundo. `eyrie.gd` mostra uma fala por página e a entrega com o gesto do tom.
 - **Missões 2 a 5:** a história de cada uma lê o seu JSON. O primeiro campo de cada sequência é o prefixo do livro. Números selecionam falas, objetos abrem escolhas e textos aplicam efeitos.

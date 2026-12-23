@@ -4,7 +4,7 @@ name: Testes
 on:
   push:
     branches: [main]
-    paths-ignore: ["docs/**", "*.md"]
+    paths-ignore: ["docs/projeto/**", "docs/arte/**", "docs/tecnico/**", "*.md"]
   pull_request:
   workflow_call:
   workflow_dispatch:
@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: python3 -X utf8 tools/format_code.py --check
       - run: python3 -X utf8 tools/check_docs.py
-      - run: python3 -X utf8 -m unittest tests/version_test.py
+      - run: python3 -X utf8 -m unittest tests/version_test.py tests/book_test.py
       - run: shellcheck tools/setup/setup.sh tools/install/install.sh tools/export.sh tools/release.sh
 
   suite:
