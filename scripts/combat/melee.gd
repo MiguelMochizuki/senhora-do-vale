@@ -1,13 +1,16 @@
 extends Node3D
-## A sword fight on foot. Eleonora faces her foes one blow at a time; each
-## companion holds one of them. Nobody bleeds: the beaten fall and stay down.
+## A sword fight on foot. Eleonora faces her foes one blow at a time; her
+## companions fight beside her. tactics.gd says who goes for whom. Nobody bleeds: the beaten fall and stay down.
 ## Raising the guard just before the blow parries; dodging steps out of the way.
 
 const Controls = preload("res://scripts/core/controls.gd")
 const Actor = preload("res://scripts/characters/actor.gd")
 const Fighter = preload("res://scripts/combat/fighter.gd")
+const Tactics = preload("res://scripts/combat/tactics.gd")
 const REACH := 2.05
 const PARRY := 0.24
+## How close a body comes to a wall, in metres.
+const BODY := 0.45
 ## The camera stands off the line between the two, on the side of her sword.
 ## Armor by role; hers grows with each defeat.
 const ARMOR := {"Corvo": 15.0, "Salteador": 10.0, "Desertor": 22.0, "Caçador": 28.0}
@@ -22,8 +25,7 @@ var game: Node
 var hero: Fighter
 var foes: Array = []
 var allies: Array = []
-## Ally index by foe index: who holds whom.
-var held := {}
+var minds: Tactics
 var result := ""
 var ending := 0.0
 var target: Fighter
@@ -55,6 +57,7 @@ func begin(owner_game: Node, count: int, friends: Array, ease: int, role: String
 		add_child(person)
 		person.position = Vector3([0.0, -2.6, 2.6, -1.2][i % 4], 0, -6.0 - 0.5 * (i % 3))
 		var foe := Fighter.new(person, true)
+		foe.role = role
 		foe.armor = ARMOR.get(role, 15.0)
 		foe.windup = 0.72 + 0.14 * mini(ease, 3)
 		foe.strike = 0.16
@@ -67,9 +70,7 @@ func begin(owner_game: Node, count: int, friends: Array, ease: int, role: String
 		friend.recover = 0.7
 		friend.wait = 0.8
 		allies.append(friend)
-		# The first foe is always hers.
-		if i + 1 < foes.size():
-			held[i + 1] = i
+	minds = Tactics.new(hero, foes, allies, CENTRE)
 	for key in ["cut", "ward", "step"]:
 		pressed[key] = true
 
@@ -87,6 +88,7 @@ func step(dt: float) -> void:
 		stop -= dt
 		return
 	command(dt)
+	minds.update(dt)
 	for i in foes.size():
 		think(i, dt)
 	for i in allies.size():
@@ -158,16 +160,22 @@ func command(dt: float) -> void:
 	game.follow(dt)
 
 
-## The foe she faces, preferring one that no companion is holding.
+## The foe she faces: the nearest, but first whoever has her in mind, and above
+## all whoever is about to strike her.
 func nearest(from: Vector3) -> Fighter:
 	var best: Fighter = null
 	var distance := INF
-	for i in foes.size():
-		var foe: Fighter = foes[i]
+	for foe: Fighter in foes:
 		if not foe.up():
 			continue
-		# Prefer whoever is not already busy with a companion.
-		var d := gap(from, foe) + (2.5 if held.has(i) else 0.0)
+		var d := gap(from, foe)
+		if foe.aim != hero:
+			d += 2.5
+		elif foe.state in ["windup", "strike"]:
+			d -= 1.5
+		# Whoever she already faces, unless another is clearly closer.
+		if foe == target:
+			d -= 0.4
 		if d < distance:
 			distance = d
 			best = foe
@@ -199,23 +207,16 @@ func think(i: int, dt: float) -> void:
 	foe.tick(dt)
 	if foe.push.length() > 0.1:
 		shift(foe, foe.push, dt)
-	var opponent: Fighter = allies[held[i]] if held.has(i) else hero
+	var opponent: Fighter = foe.aim if foe.aim else hero
 	foe.pace = 0
 	if foe.up():
-		var goal := opponent.actor.global_position
-		var distance := gap(foe.actor.global_position, opponent)
 		if foe.state != "strike":
-			face(foe.actor, goal, dt * (3.0 if foe.state == "windup" else 7.0))
+			face(foe.actor, opponent.actor.global_position, dt * (3.0 if foe.state == "windup" else 7.0))
 		if foe.idle():
-			foe.wait -= dt
-			# One blow at a time: the rest circle until their turn.
-			var mine: bool = held.has(i) or busy() == null
-			var near := 1.6 if mine and foe.wait < 0.5 else 3.3
-			var way := (goal - foe.actor.global_position) * Vector3(1, 0, 1)
-			var want := signf(distance - near) if absf(distance - near) > 0.15 else 0.0
-			var drift := way.normalized().cross(Vector3.UP) * (0.5 if i % 2 else -0.5)
-			shift(foe, way.normalized() * want * 2.4 + (drift if near > 2 else Vector3.ZERO), dt)
-			if mine and foe.wait <= 0 and distance < REACH - 0.15 and opponent.up() and result == "" and ending == 0:
+			foe.wait -= dt * float(minds.manners(foe).bold)
+			shift(foe, minds.motion(foe), dt)
+			var near := gap(foe.actor.global_position, opponent) < REACH - 0.15
+			if foe.wait <= 0 and near and minds.turn_of(foe) and minds.in_sight(foe) and opponent.up() and result == "" and ending == 0:
 				foe.enter("windup", foe.windup)
 				foe.cut = [0, 2, 1][rng.randi() % 3]
 				foe.wait = rng.randf_range(1.0, 2.0)
@@ -231,49 +232,80 @@ func think(i: int, dt: float) -> void:
 	foe.actor.animate(foe.pace, dt)
 
 
-## The foe now striking at her, so that only one does at a time.
-func busy() -> Fighter:
-	for i in foes.size():
-		if not held.has(i) and foes[i].state in ["windup", "strike"]:
-			return foes[i]
-	return null
-
-
-## Moves someone without letting bodies overlap or leave the ground.
+## Moves someone without letting bodies overlap, cross a wall or leave the
+## ground.
 func shift(who: Fighter, motion: Vector3, dt: float) -> void:
 	for other: Fighter in foes + allies + [hero]:
 		if other != who and other.up():
 			var apart := (who.actor.global_position - other.actor.global_position) * Vector3(1, 0, 1)
 			if apart.length() < 1.15:
 				motion += apart.normalized() * 2.0
+	motion += out_of_view(who.actor.global_position)
+	var wanted := motion.length()
+	motion = beside_walls(who.actor.global_position, motion, dt)
+	if motion.length() < wanted * 0.4:
+		# A wall on this side: go around by the other.
+		who.side = -who.side
 	who.actor.position += motion * dt
 	who.actor.position.x = clampf(who.actor.position.x, -HALF.x, HALF.x)
 	who.actor.position.z = clampf(who.actor.position.z, CENTRE.z - HALF.z, CENTRE.z + HALF.z)
 	who.pace = motion.length()
 
 
-## A companion holds one foe: keeps him busy, seldom fells him.
+## Steps aside whoever would stand between the camera and her.
+func out_of_view(at: Vector3) -> Vector3:
+	var flat := Vector3(1, 0, 1)
+	var her: Vector3 = game.body.global_position * flat
+	# From behind the camera to just short of her.
+	var line := Vector3(sin(game.view.yaw), 0, cos(game.view.yaw))
+	var along := (at * flat - her).dot(line)
+	if along < 0.7 or along > game.view.zoom + 1.0:
+		return Vector3.ZERO
+	var aside := at * flat - her - line * along
+	if aside.length() > 1.5:
+		return Vector3.ZERO
+	var way := aside.normalized() if aside.length() > 0.05 else line.cross(Vector3.UP)
+	return way * 3.4
+
+
+## What is left of [param motion] when a wall stands in the way: they slide
+## along it, and stop in a corner.
+func beside_walls(from: Vector3, motion: Vector3, dt: float) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	var chest := from + Vector3.UP * 0.9
+	for attempt in 2:
+		if motion.length() < 0.01:
+			return Vector3.ZERO
+		var query := PhysicsRayQueryParameters3D.create(chest, chest + motion.normalized() * (BODY + motion.length() * dt))
+		query.exclude = [game.body.get_rid()]
+		var wall := space.intersect_ray(query)
+		if wall.is_empty():
+			return motion
+		var out: Vector3 = (wall.normal * Vector3(1, 0, 1)).normalized()
+		motion -= out * minf(0.0, motion.dot(out))
+		if attempt == 1:
+			return Vector3.ZERO
+	return motion
+
+
+## A companion wears a foe down: half of the blows are turned aside.
 func assist(i: int, dt: float) -> void:
 	var friend: Fighter = allies[i]
 	friend.tick(dt)
 	friend.pace = 0
-	var foe: Fighter = null
-	for k: int in held:
-		if held[k] == i:
-			foe = foes[k]
+	var foe: Fighter = friend.aim
 	if foe == null or not foe.up():
 		if friend.state == "ward": friend.enter("guard")
 		friend.actor.animate(0, dt)
 		return
 	face(friend.actor, foe.actor.global_position, dt * 7)
-	var distance := gap(friend.actor.global_position, foe)
+	var near := gap(friend.actor.global_position, foe) < REACH - 0.2
 	if friend.state == "ward" and friend.t > 0.5:
 		friend.enter("guard")
 	if friend.idle():
 		friend.wait -= dt
-		if distance > 1.7:
-			shift(friend, (foe.actor.global_position - friend.actor.global_position).normalized() * 2.6, dt)
-		elif friend.wait <= 0:
+		shift(friend, minds.motion(friend), dt)
+		if near and friend.wait <= 0:
 			friend.swing()
 			friend.wait = rng.randf_range(1.8, 3.0)
 	if friend.biting():
@@ -317,6 +349,8 @@ func strike_hero(foe: Fighter) -> void:
 func strike_foe(who: Fighter, foe: Fighter) -> void:
 	if foe.safe > 0:
 		return
+	foe.grudge = who
+	foe.grudge_ago = 0
 	# Two hits in a row and he covers up, so a fight is never one long flurry.
 	var open: bool = foe.state == "reel" and foe.length > 1.0
 	if foe.hurt_ago > 1.6:
@@ -351,22 +385,11 @@ func clash(who: Fighter) -> void:
 	spark(who, Color("ffd27a"))
 
 
-## After the blows: who is down, who is free, and whether it is over.
-func settle(dt: float) -> void:
+## After the blows: she falls when she is beaten.
+func settle(_dt: float) -> void:
 	turn += 1
 	if hero.state == "down":
 		game.hero.rotation.x = -PI / 2 * smoothstep(0, 0.7, hero.t)
-	for i in held.keys():
-		if not foes[i].up():
-			held.erase(i)
-	# A free companion takes another foe, but always leaves her one.
-	var hers := []
-	for i in foes.size():
-		if foes[i].up() and not held.has(i):
-			hers.append(i)
-	for i in allies.size():
-		if hers.size() > 1 and i not in held.values():
-			held[hers.pop_back()] = i
 
 
 ## A short burst of particles where blades meet.
@@ -384,12 +407,18 @@ func spark(who: Fighter, dye: Color) -> void:
 	burst.one_shot = true
 	burst.explosiveness = 1
 	burst.amount = 14
-	burst.lifetime = 0.35
-	burst.spread = 80
-	burst.initial_velocity_min = 1.5
-	burst.initial_velocity_max = 4.0
+	burst.lifetime = 0.25
+	# Upwards and all around: the default direction throws them all east.
+	burst.direction = Vector3.UP
+	burst.spread = 100
+	burst.initial_velocity_min = 0.8
+	burst.initial_velocity_max = 2.4
+	# Placed before entering the scene: particles are born where the node was
+	# when it came in, which would be the middle of the field.
+	burst.emitting = false
+	burst.position = who.actor.global_position + Vector3.UP * 1.25 + who.forward() * 0.45
 	add_child(burst)
-	burst.global_position = who.actor.global_position + Vector3.UP * 1.25 + who.forward() * 0.45
+	burst.reset_physics_interpolation()
 	burst.emitting = true
 	burst.finished.connect(burst.queue_free)
 

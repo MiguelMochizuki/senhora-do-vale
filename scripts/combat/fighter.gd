@@ -46,6 +46,14 @@ var slide := Vector3.ZERO
 var push := Vector3.ZERO
 var flash := 0.0
 var pace := 0.0
+## What goes through this one's mind; tactics.gd fills it in.
+var role := ""
+var aim: RefCounted
+## Who struck last, and how many seconds ago.
+var grudge: RefCounted
+var grudge_ago := 9.0
+var mood := 0.0
+var side := 1.0
 
 
 func _init(person: Node3D, axe: bool) -> void:
