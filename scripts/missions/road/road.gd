@@ -8,6 +8,7 @@ const Actor = preload("res://scripts/characters/actor.gd")
 const Horse = preload("res://scripts/characters/horse.gd")
 const Land = preload("res://scripts/missions/road/road_land.gd")
 const Story = preload("res://scripts/missions/road/road_story.gd")
+const Aside = preload("res://scripts/missions/road/aside.gd")
 const Melee = preload("res://scripts/combat/melee.gd")
 ## Who holds each stop, as an actor role and a display name.
 const HOSTS := {"montanhas": ["Shella", "Shella"], "estalagem": ["Criada", "Estalajadeira"], "gemeas": ["Walder", "Walder Frey"],
@@ -31,6 +32,8 @@ const RIDE := 7.5
 const GALLOP := 11.5
 
 var story := Story.new()
+## What the road offers beside the story.
+var aside := Aside.new()
 var r: Dictionary
 var land: Node3D
 var host: Node3D
@@ -52,6 +55,7 @@ func begin(owner_game: Node) -> void:
 	game = owner_game
 	story.bind(game.state)
 	r = story.r
+	aside.bind(game.state)
 	if r.stop not in story.stops():
 		r.stop = story.stops()[0]
 	arrive(r.stop, game.state.has("road_pos"))
@@ -90,11 +94,12 @@ func arrive(id: String, restoring: bool = false) -> void:
 	game.director.reset()
 	r.stop = id
 	# The Vale riders are outrun; the Stone Crows are fought where they stand.
-	var fight_now: bool = r.talked and r.chase in FIGHTS
+	var fight_now: bool = r.talked and not bout(r.chase).is_empty()
 	var chase_now: bool = r.talked and r.chase == "cavaleiros"
 	land = Land.new()
 	add_child(land)
-	land.build("passagem" if chase_now else (FIGHTS[r.chase].land if fight_now else id))
+	land.build("passagem" if chase_now else (bout(r.chase).land if fight_now else id))
+	aside.dress(self, land, ambush(), fight_now)
 	# Her horse, then the escort on theirs.
 	steed = Horse.new("5b3b2c", "234972")
 	add_child(steed)
@@ -140,7 +145,7 @@ func arrive(id: String, restoring: bool = false) -> void:
 	if id in ["portoes", "estrada"] and not r.talked:
 		converse(id)
 	elif fight_now:
-		game.ui.page(FIGHTS[r.chase].title, FIGHTS[r.chase].intro + Controls.text("\n\n{strike}   •   Golpe, três em sequência\n{guard}   •   Guarda\n{dodge}   •   Esquiva\n\nErga a guarda quando a lâmina brilhar para aparar e abrir a defesa dele."), {"Lutar": game.resume})
+		game.ui.page(bout(r.chase).title, bout(r.chase).intro + Controls.text("\n\n{strike}   •   Golpe, três em sequência\n{guard}   •   Guarda\n{dodge}   •   Esquiva\n\nErga a guarda quando a lâmina brilhar para aparar e abrir a defesa dele."), {"Lutar": game.resume})
 	elif chase_now:
 		game.ui.page(Story.TITLES[id], Controls.text("Atrás, as tochas. À frente, a passagem.\n\n{run}   Galope     {steer}   Desviar das pedras"), {"Cavalgar": game.resume})
 	else:
@@ -310,7 +315,11 @@ func marks() -> Array:
 	if host and not r.talked:
 		return [mark("Falar com " + waiting(r.stop)[1], host.position, 3.2, OVERHEAD)]
 	if r.talked:
-		return [mark("Entrar em Winterfell" if r.stop == "estrada" else "Seguir viagem", Land.EXIT, 4.5)]
+		var rows := [mark("Entrar em Winterfell" if r.stop == "estrada" else "Seguir viagem", Land.EXIT, 4.5)]
+		var beside := aside.places(ambush())
+		for label: String in beside:
+			rows.append(mark(label, beside[label], 2.4))
+		return rows
 	return []
 
 
@@ -318,6 +327,7 @@ func ground(at: Vector3) -> String:
 	return land.ground(at)
 
 
+## Talks, reads a sign, defends the cart or rides on.
 func act() -> void:
 	var place := nearby()
 	if place.begins_with("Falar"):
@@ -327,8 +337,28 @@ func act() -> void:
 		steed.position = game.body.position + Vector3(2.4, 0, 4.5)
 		steed.rotation.y = PI
 		converse(r.stop)
+	elif place in aside.places(ambush()):
+		wander(aside.use(place))
 	elif place:
 		travel()
+
+
+## What an aside answered: a fight to begin, or a page, with its question.
+func wander(reply: Dictionary) -> void:
+	if reply.has("fight"):
+		r.chase = reply.fight
+		arrive(r.stop)
+		return
+	checkpoint()
+	var answers := {}
+	for label: String in reply.get("answers", []):
+		answers[label] = func() -> void: wander(aside.answer(label))
+	game.ui.page(reply.title, reply.text, answers if answers else {"Continuar": game.resume})
+
+
+## The fight waiting at this stop, of the story or beside it.
+func bout(id: String) -> Dictionary:
+	return FIGHTS.get(id, Aside.FIGHTS.get(id, {}))
 
 
 ## The common keys, and F for the horse.
@@ -480,11 +510,11 @@ func start_fight() -> void:
 	steed.rotation.y = PI
 	if r.chase == "corvos":
 		host.position = Vector3(3.2, 0, -13.5)
-	else:
+	elif host:
 		host.hide()
 	fight = Melee.new()
 	add_child(fight)
-	fight.begin(game, mini(2 + friends.size(), 4), friends, int(r.get("falls", 0)), FIGHTS[r.chase].role, FIGHTS[r.chase].foe)
+	fight.begin(game, aside.fewer(mini(2 + friends.size(), 4), r.chase), friends, int(r.get("falls", 0)), bout(r.chase).role, bout(r.chase).foe)
 
 
 ## A lost fight can be tried again, each time a little easier.
@@ -492,7 +522,18 @@ func beaten() -> void:
 	r["falls"] = int(r.get("falls", 0)) + 1
 	var again := arrive.bind(r.stop)
 	fight.result = "over"
-	game.ui.page(FIGHTS[r.chase].title, FIGHTS[r.chase].lost, {"Lutar de novo": again})
+	var choices := {"Lutar de novo": again}
+	if bout(r.chase).has("leave"):
+		choices[bout(r.chase).leave] = give_up
+	game.ui.page(bout(r.chase).title, bout(r.chase).lost, choices)
+
+
+## Rides on without fighting. Only a fight beside the story can be left.
+func give_up() -> void:
+	aside.left(r.chase)
+	r.chase = ""
+	r["falls"] = 0
+	arrive(r.stop)
 
 
 ## The riders gain speed; being reached ends the chase.
@@ -529,10 +570,15 @@ func escaped() -> void:
 	r["falls"] = 0
 	if r.chase == "corvos" and game.state.get("desafio_frio", false):
 		game.state["clas_respeito"] = true
+	aside.won(r.chase)
 	r.chase = ""
 	checkpoint()
-	var text: String = "Os cavaleiros param na boca da passagem. Ninguém vai contar que a viu." if r.won.back() == "cavaleiros" else FIGHTS[r.won.back()].won
-	game.ui.page("A passagem" if r.won.back() == "cavaleiros" else FIGHTS[r.won.back()].title, text, {"Seguir viagem": travel})
+	var last: String = r.won.back()
+	if last == "cavaleiros":
+		game.ui.page("A passagem", "Os cavaleiros param na boca da passagem. Ninguém vai contar que a viu.", {"Seguir viagem": travel})
+		return
+	var over := bout(last)
+	game.ui.page(over.title, over.won, {over.back: arrive.bind(r.stop)} if over.has("back") else {"Seguir viagem": travel})
 
 
 # --- pages ----------------------------------------------------------------
@@ -540,7 +586,7 @@ func escaped() -> void:
 
 func objective() -> String:
 	if fight:
-		return "Vença a luta   •   " + FIGHTS[r.chase].title
+		return "Vença a luta   •   " + bout(r.chase).title
 	if chasing:
 		return "Fuja pela passagem   •   %d m" % maxi(0, int(game.body.position.z - (Land.START.z - Land.GORGE)))
 	var title: String = Story.TITLES.get(r.stop, "A Estrada")
@@ -599,6 +645,7 @@ func journal() -> void:
 		notes.append("Os cranogmanos viram rastros de dois lobos e um menino.")
 	if state.get("rumor_theon", false):
 		notes.append("Um criado em Winterfell olha para trás quando lhe dão bom-dia.")
+	notes += aside.notes()
 	game.ui.page("Diário   /   A Estrada", objective() + ("\n\n" + "\n".join(notes) if notes else ""), {"Mapa": map_page, "Voltar": game.resume})
 
 

@@ -3,10 +3,12 @@ extends RefCounted
 ## Lines come from the dialogue book by ID; this only decides which ones
 ## play, which choices are offered and what they change in the world.
 
+const Aside = preload("res://scripts/missions/road/aside.gd")
 const GRAPH := "res://data/dialogues/road.json"
 const ORDER := ["portoes", "montanhas", "estalagem", "corvo", "gemeas", "gargalo", "fosso", "estrada"]
 const TITLES := {"portoes": "Portões da Lua", "montanhas": "Montanhas da Lua", "estalagem": "Estalagem da Encruzilhada",
 	"corvo": "O corvo de Brune", "gemeas": "As Gêmeas", "gargalo": "O Gargalo", "fosso": "Fosso Cailin", "estrada": "Estrada do Rei"}
+## Chases and fights of the story; aside.gd has its own.
 const CHASES := ["", "corvos", "cavaleiros", "salteadores", "desertores"]
 
 var graph: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GRAPH))
@@ -135,7 +137,7 @@ static func valid(data: Dictionary) -> bool:
 	for id: Variant in r.passed:
 		if id not in stops:
 			return false
-	return r.stop in stops and r.chase in CHASES
+	return r.stop in stops and (r.chase in CHASES or r.chase in Aside.FIGHTS)
 
 
 static func summary(data: Dictionary) -> String:
