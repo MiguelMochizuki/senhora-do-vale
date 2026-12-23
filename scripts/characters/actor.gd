@@ -190,14 +190,14 @@ func _init(role: String) -> void:
 			_band(elbow, -stripe, 0.008, 0.051, 0.05, GOLD)
 		var hand := joint(elbow, Vector3.DOWN * 0.238)
 		wrists.append(hand)
-		_ball(hand, Vector3(0, -0.042, 0), Vector3(0.056, 0.105, 0.086), skin)
-		_ball(hand, Vector3(-side * 0.019, -0.055, 0.042), Vector3(0.026, 0.067, 0.031), skin).rotation.x = 0.34
-		for finger in 4:
-			var length := [0.062, 0.073, 0.078, 0.071][finger] as float
-			var digit := _ball(hand, Vector3(-side * 0.009, -0.073 - length * 0.39, (finger - 1.5) * 0.018), Vector3(0.023, length, 0.021), skin)
-			digit.rotation.z = -side * 0.26
-		if side == 1 and role == "Eleonora":
-			_ball(hand, Vector3(0.002, -0.089, -0.009), Vector3(0.033, 0.014, 0.028), "d4dbe2")
+		var flesh := module("hand")
+		if flesh:
+			flesh.scale.x = side
+			hand.add_child(flesh)
+			var ring: Node = flesh.find_child("Ring", true, false)
+			if side == -1 or role != "Eleonora":
+				ring.free()
+			_glove(hand, skin, skin)
 		var thigh := joint(self, Vector3(0.088 * side, 0.813, 0))
 		legs.append(thigh)
 		_band(thigh, -0.19, 0.38, 0.098, 0.068, lining)
@@ -314,18 +314,25 @@ func _finish(fashion: Dictionary) -> void:
 		if fashion.has("brinco"):
 			_jewels.append(_ball(head, Vector3(side * 0.122, -0.047, 0.004), Vector3.ONE * 0.008, "d5dbe6"))
 			_jewels.append(_ball(head, Vector3(side * 0.123, -0.061, 0.004), Vector3(0.012, 0.018, 0.012), fashion.brinco))
-		var part := 0
-		for mesh in wrists[i].get_children():
-			if mesh is MeshInstance3D and mesh.mesh is SphereMesh:
+		var palm: String = fashion.get("luva", skin)
+		_glove(wrists[i], palm, palm if fashion.get("dedos", false) else skin)
+		var ring: Node3D = wrists[i].find_child("Ring", true, false)
+		if ring:
+			ring.visible = not fashion.has("luva")
+
+
+## Colours a hand: its palm and its fingers, bare or gloved.
+func _glove(wrist: Node3D, palm: String, fingers: String) -> void:
+	for mesh: MeshInstance3D in wrist.find_children("*", "MeshInstance3D", true, false):
+		if mesh.name == "Nails":
+			mesh.visible = fingers == skin
+			mesh.visibility_range_end = 8.0
+		for index in mesh.mesh.get_surface_count():
+			var part := mesh.mesh.surface_get_material(index).resource_name
+			if part in ["Palma", "Dedos"]:
 				var glove := StandardMaterial3D.new()
-				var covered: bool = fashion.has("luva") and (part == 0 or fashion.get("dedos", false))
-				# The seventh is her ring.
-				if part == 6:
-					mesh.visible = not covered and not fashion.has("luva")
-				else:
-					glove.albedo_color = Color.html(fashion.luva if covered else skin)
-					mesh.material_override = glove
-				part += 1
+				glove.albedo_color = Color.html(palm if part == "Palma" else fingers)
+				mesh.set_surface_override_material(index, glove)
 
 
 ## Escort garments reuse the council and knight patterns, dyed by material name.
