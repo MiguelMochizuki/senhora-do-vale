@@ -17,16 +17,17 @@ func place(stop: String, room: String = "") -> void:
 	game.resume()
 
 
-## The seated framing, with a page over it as in the game.
+## The seated framing, with the words under it as in the game.
 func framed(id: String) -> void:
 	game.mission.wide()
-	game.ui.page(id, "...", {"Continuar": game.resume})
+	game.ui.speech(id, "...", {"Continuar": game.resume})
 	await shot(id, 30)
 
 
 func run() -> void:
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	game.ui.veil.still = true
 	game.set_process_input(false)
 	lines = game.duel.book.lines
 	await physics_frame

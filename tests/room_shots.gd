@@ -19,6 +19,7 @@ func shot(id: String) -> void:
 func run() -> void:
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	game.ui.veil.still = true
 	game.save_path = "user://room-shots.json"
 	game.playing = true
 	game.state.result = "plena"

@@ -20,6 +20,7 @@ func at(stop: String, talked: bool = false) -> void:
 func run() -> void:
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	game.ui.veil.still = true
 	game.set_process_input(false)
 	lines = game.duel.book.lines
 	set_out(seeded("fragil", 80, "barganha", 1), ["Ir pelo riacho"])
@@ -61,7 +62,7 @@ func run() -> void:
 		road.converse(stop)
 		await shot("b2_" + stop, 12)
 		road.wide()
-		game.ui.page("...", "...", {"Continuar": game.resume})
+		game.ui.speech("...", "...", {"Continuar": game.resume})
 		await shot("b3_" + stop, 30)
 		road.story.choices = {}
 	for stop in ["trilha", "norte"]:
@@ -86,7 +87,7 @@ func run() -> void:
 	await shot("e1_toupeira")
 	road.sit()
 	road.wide()
-	game.ui.page("Vila Toupeira", "...", {"Continuar": game.resume})
+	game.ui.speech("Vila Toupeira", "...", {"Continuar": game.resume})
 	await shot("e2_mesa", 30)
 	road.converse("toupeira")
 	await shot("e3_theon", 30)

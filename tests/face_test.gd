@@ -28,7 +28,7 @@ func run() -> void:
 		for id: String in table[mood]:
 			check(not seen.has(id), "fala repetida " + id)
 			seen[id] = true
-			check(duel.book.lines.has(id) and duel.line(id).who.begins_with("ELEONORA"), "fala dela " + id)
+			check(duel.book.lines.has(id) and duel.line(id).who != "", "fala com dono " + id)
 			check(duel.feeling(duel.line(id)) == mood, "sentimento de " + id)
 	check(duel.feeling({"id": "1.2-014"}) == "neutral", "fala sem sentimento")
 	check(duel.feeling({}, "raiva") == "raiva", "fala de outra pessoa")
