@@ -360,3 +360,8 @@ A pedido de Miguel, os pares fixos deram lugar a uma tática (`combat/tactics.gd
 - As falas e os textos do jogo saem de [DIALOGOS](../historia/DIALOGOS.md) e [TEXTOS](../historia/TEXTOS.md). `book_test.py` confere que o livro e o jogo dizem o mesmo. Os PDFs saíram do histórico do Git.
 - Suíte inteira no Windows: passou em 551 s. No GitHub, 59 de 60: duas páginas de leitura passavam da tela com a letra do Linux.
 - As páginas de leitura agora são medidas com a letra em uso. `reader_test.gd` abre todas com três letras e dois tamanhos.
+
+## Versão 0.1.0 (23/12/2026)
+
+- Suíte inteira verde no GitHub, já com a correção das páginas (589 s). O workflow Release rodou de primeira e criou os três pacotes no repositório privado.
+- Pacotes baixados e conferidos pela soma. Windows: instalado numa pasta de teste, abre até o menu. Ubuntu 24.04: instalado, abre sem tela e sem erros. macOS: só examinado por dentro, nunca aberto num Mac.
