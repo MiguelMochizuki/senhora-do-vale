@@ -12,6 +12,8 @@ const Melee = preload("res://scripts/combat/melee.gd")
 ## Who holds each stop, as an actor role and a display name.
 const HOSTS := {"montanhas": ["Shella", "Shella"], "estalagem": ["Criada", "Estalajadeira"], "gemeas": ["Walder", "Walder Frey"],
 	"gargalo": ["Cranogmano", "Cranogmano"], "fosso": ["Sentinela", "Capitão Bolton"]}
+## Who catches up with a lady who fled; see waiting().
+const CAPTAIN := ["Guarda", "Capitão do Vale"]
 ## Who bars the road, and at which stop. The clans follow the talk with Shella;
 ## the others wait beyond the inn and beyond Moat Cailin. "land" is the ground
 ## fought on when it is not the stop itself.
@@ -104,12 +106,16 @@ func arrive(id: String, restoring: bool = false) -> void:
 		var mount := Horse.new(["2f2925", "7a6a5a", "4b3a2e", "8b7a66"][i % 4], "3b4a5e" if who != "Royce" else "6b4a36")
 		add_child(mount)
 		horses[who] = mount
-	if id == "corvo" and "Lothor" in party:
-		host = party.Lothor
-	elif id in HOSTS and not chase_now:
-		host = Actor.new(HOSTS[id][0])
-		host.name = HOSTS[id][0]
+	var due := waiting(id)
+	if due and party.has(due[0]):
+		host = party[due[0]]
+	elif due and not chase_now:
+		host = Actor.new(due[0])
+		host.name = due[0]
 		add_child(host)
+	elif not due and id == "montanhas":
+		# The clans let a hundred swords go by, and nobody is there to say so.
+		r.talked = true
 	var start: Vector3 = Land.START
 	game.body.position = start
 	game.body.velocity = Vector3.ZERO
@@ -138,7 +144,7 @@ func arrive(id: String, restoring: bool = false) -> void:
 	elif chase_now:
 		game.ui.page(Story.TITLES[id], Controls.text("Atrás, as tochas. À frente, a passagem.\n\n{run}   Galope     {steer}   Desviar das pedras"), {"Cavalgar": game.resume})
 	else:
-		game.ui.page("A Estrada   /   " + Story.TITLES[id], game.duel.line(story.graph[id][0] + "-000").text if not r.talked else objective(), {"Continuar": game.resume})
+		game.ui.page("A Estrada   /   " + Story.TITLES[id], objective() if r.talked or id == "montanhas" and host.name != "Shella" else game.duel.line(story.graph[id][0] + "-000").text, {"Continuar": game.resume})
 
 
 ## Where the i-th rider keeps to: beside and a little behind her.
@@ -209,7 +215,7 @@ func step(dt: float) -> void:
 	if not loaded:
 		return
 	var exploring: bool = not game.ui.card.visible
-	if host and host != party.get("Lothor"):
+	if host and host not in party.values():
 		host.ambient_motion(0, dt)
 		if not exploring or host.position.distance_to(game.body.position) < 6:
 			host.look_at_from_position(host.position, Vector3(game.body.position.x, host.position.y, game.body.position.z), Vector3.UP, true)
@@ -284,12 +290,25 @@ func drive(dt: float) -> void:
 # --- talk -----------------------------------------------------------------
 
 
+## Who talks to her at a stop, as [role, name], or [] for nobody. Shella only
+## stops a small party; the captain only follows a lady who fled.
+func waiting(id: String) -> Array:
+	if id == "corvo":
+		return ["Lothor", "Ser Lothor"]
+	if id == "montanhas":
+		if story.test("fuga"):
+			return CAPTAIN
+		if not story.test("pequena"):
+			return ["Mya", "Mya Stone"] if story.test("mya") else []
+	return HOSTS.get(id, [])
+
+
 ## Whoever waits at this stop, and then the way on.
 func marks() -> Array:
 	if chasing or fight:
 		return []
 	if host and not r.talked:
-		return [mark("Falar com " + (HOSTS[r.stop][1] if r.stop in HOSTS else "Ser Lothor"), host.position, 3.2, OVERHEAD)]
+		return [mark("Falar com " + waiting(r.stop)[1], host.position, 3.2, OVERHEAD)]
 	if r.talked:
 		return [mark("Entrar em Winterfell" if r.stop == "estrada" else "Seguir viagem", Land.EXIT, 4.5)]
 	return []
@@ -526,10 +545,10 @@ func objective() -> String:
 		return "Fuja pela passagem   •   %d m" % maxi(0, int(game.body.position.z - (Land.START.z - Land.GORGE)))
 	var title: String = Story.TITLES.get(r.stop, "A Estrada")
 	if not r.talked:
-		if r.stop in HOSTS:
-			return title + "   •   Fale com " + HOSTS[r.stop][1]
 		if r.stop == "corvo":
 			return title + "   •   Siga Ser Lothor até a beira do acampamento"
+		if waiting(r.stop):
+			return title + "   •   Fale com " + waiting(r.stop)[1]
 	return title + "   •   " + ("Siga até os portões de Winterfell" if r.stop == "estrada" else "Siga viagem pela estrada")
 
 

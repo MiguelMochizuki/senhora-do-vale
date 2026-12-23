@@ -567,6 +567,13 @@ func act() -> void:
 ## Turns two people to each other and starts their scene.
 func meet(scene: String, who: String) -> void:
 	var other: Node3D = cast[who]
+	if scene == "ciume_harry":
+		# Miguel comes over; the two men talk across her.
+		var apart: Vector3 = game.body.position - other.position
+		var at: Vector3 = other.position + apart / 2 + apart.cross(Vector3.UP).normalized() * 1.3
+		if not cast.has("Miguel"):
+			person("Miguel", at)
+		go(cast.Miguel, at, 0.0, other.position)
 	face(game.hero, other.position)
 	if not other.resting:
 		face(other, game.body.position)
@@ -731,6 +738,13 @@ func after(scene: String) -> void:
 			for role: String in cast:
 				cast[role].stance = Callable()
 			put(game.hero, at, PI)
+			if scene == "ciume_harry":
+				if miguel_at() == "castelo":
+					put(cast.Miguel, Vector3(-4.6, 0, -7.8), 0.5)
+				else:
+					game.ui.veil.cross(0.6)
+					cast.Miguel.queue_free()
+					cast.erase("Miguel")
 			if cast.has("Harry") and place == "castelo":
 				put(cast.Harry, Vector3(6.6, 0, 6.2), -PI / 2)
 			view = []

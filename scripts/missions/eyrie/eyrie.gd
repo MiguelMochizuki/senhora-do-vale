@@ -9,6 +9,11 @@ const Story = preload("res://scripts/missions/eyrie/eyrie_story.gd")
 const POINTS := {"Mindinho": Vector3(0, 0, -13), "Yohn Royce": Vector3(-9, 0, 0), "Porta da Lua": Vector3(9, 0, 0), "Portões da Lua": Vector3(0, 0, 15),
 	"Baú": Vector3(-3.7, 0, 12.6), "Celas do céu": Vector3(9, 0, -5.5)}
 const FAREWELLS := {"robin": "Falar com Robin", "harry": "Falar com Harrold Hardyng", "mya": "Falar com Mya Stone", "lothor": "Falar com Ser Lothor"}
+## Who waits at the Gates of the Moon to say goodbye, and where each stands.
+const GUESTS := {"robin": ["Robin", Vector3(-1.3, 0, 12.4)], "mya": ["Mya", Vector3(-2.0, 0, 14.6)],
+	"harry": ["Harry", Vector3(4.2, 0, 12.2)], "lothor": ["Lothor", Vector3(3.3, 0, 13.4)]}
+## The speaker of a line to the guest who says it.
+const GUEST_LINES := {"ROBIN": "robin", "MYA": "mya", "HARRY": "harry", "BRUNE": "lothor"}
 const ITEMS := "res://data/items/eyrie_items.json"
 
 ## Interaction points: the fixed ones above and the readable places.
@@ -17,6 +22,8 @@ var places: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ITEMS))
 var vale := Vale.new()
 var household := preload("res://scripts/ai/household.gd").new()
 var actors: Array[Node3D] = []
+## Those of GUESTS on stage.
+var guests := {}
 var departure: Tween
 var companions: Array[Node3D] = []
 ## The open conversation: lines still to show, the options at its end.
@@ -89,6 +96,34 @@ func reopen() -> void:
 
 func resumed() -> void:
 	dreaming = false
+	_welcome()
+
+
+## Brings to the Gates whoever may say goodbye now, and sends the rest away.
+func _welcome() -> void:
+	var due := []
+	if game.state.result in ["plena", "vigiada"] and not game.state.departed:
+		due = ["robin", "mya", "harry"] + (["lothor"] if game.state.result == "vigiada" else [])
+	for who: String in guests.keys():
+		if who not in due:
+			game.ui.veil.cross(0.6)
+			guests[who].queue_free()
+			guests.erase(who)
+	for who: String in due:
+		_bring(who, GUESTS[who][1])
+
+
+## Puts a guest on stage at [param at], looking at her.
+func _bring(who: String, at: Vector3) -> Node3D:
+	if not guests.has(who):
+		var person := Actor.new(GUESTS[who][0])
+		add_child(person)
+		guests[who] = person
+	var guest: Node3D = guests[who]
+	guest.position = at
+	var toward: Vector3 = game.body.position - at
+	guest.rotation.y = atan2(toward.x, toward.z)
+	return guest
 
 
 # --- each frame -----------------------------------------------------------
@@ -109,6 +144,8 @@ func step(dt: float) -> void:
 			subtitle_left = 6.0
 	for npc in actors:
 		npc.ambient_motion(0, dt)
+	for guest: Node3D in guests.values():
+		guest.ambient_motion(0, dt)
 
 
 ## Still while she talks, walking in the farewell scene.
@@ -259,6 +296,10 @@ func converse(node: String, title: String, done: Callable = game.resume) -> void
 	talk_title = title
 	after_talk = done
 	var hosts := {"royce": actors[1], "mord": actors[2], "mord_antes": actors[2], "sonho": null}
+	if node in GUESTS:
+		hosts[node] = _bring(node, GUESTS[node][1])
+	elif node == "fuga":
+		hosts[node] = _bring("mya", GUESTS.mya[1])
 	host = hosts[node] if node in hosts else (actors[0] if node in ["duelo", "segunda_subida", "sem_alavanca", "contraproposta"] else game.hero)
 	if host == actors[0]:
 		game.ui.veil.cross(0.6)
@@ -290,6 +331,9 @@ func advance() -> void:
 			dreaming = false
 			game.director.reset()
 			talk_title = "Ninho da Águia   /   Antes do amanhecer"
+			# He came in while she slept.
+			var ahead := Vector3.BACK.rotated(Vector3.UP, game.hero.global_rotation.y)
+			host = _bring("robin", game.body.position + ahead * 1.5)
 		advance()
 		return
 	if entry.has("pause"):
@@ -335,6 +379,7 @@ func perform(entry: Dictionary) -> void:
 		"ELEONORA": game.director.portrait(game.hero, game.duel.feeling(entry), talking, entry)
 		"ROYCE": game.director.portrait(actors[1], "desconfiada", talking, entry)
 		"MORD": game.director.portrait(actors[2], "desconfiada", talking, entry)
+		"ROBIN", "MYA", "HARRY", "BRUNE": game.director.portrait(guests[GUEST_LINES[who]], game.duel.feeling(entry), talking, entry)
 		"":
 			# Narration: whoever spoke falls quiet and the camera rests on the host.
 			if host:
@@ -416,6 +461,7 @@ func ending(saved: bool = true) -> void:
 	game.ui.veil.scene()
 	clear_departure()
 	game.director.reset()
+	_welcome()
 	if game.state.result == "fuga":
 		vale.night()
 	vale.open_gate()

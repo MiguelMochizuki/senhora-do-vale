@@ -69,6 +69,9 @@ func portrait(actor: Node3D, mood: String, talking: bool = true, said: Dictionar
 	var up := 1.37 if actor.name == "Royce" else 1.39
 	if actor.name in ["Roose", "Ramsay", "Theon", "Sentinela", "Jon", "Miguel", "Harry", "Sam", "Irmao"]:
 		up += 0.14
+	elif actor.scale.y < 0.85:
+		# A child is framed at his own height.
+		up *= actor.scale.y
 	var target: Vector3 = goal[0] + Vector3.UP * up
 	var arm := forward.rotated(Vector3.UP, side * 0.37) * 1.62 + Vector3.UP * 0.13
 	if not (_framed and performer == actor and _face.is_equal_approx(target) and _arm.is_equal_approx(arm)):

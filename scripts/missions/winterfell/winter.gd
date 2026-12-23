@@ -20,6 +20,10 @@ const TARGET := {"chegada": HALL, "solar": HALL, "galeria": GALLERY, "canil": KE
 const MEMORIES := {"arco": KENNELS, "torta": KITCHEN, "robb": WOOD, "portao": WOOD}
 ## Stages in which what she does in the yard can give her away.
 const WATCHED := ["canil", "cozinha", "bosque", "escolha", "guarda"]
+## Who works behind each door, by role, from the middle of the room.
+const WORKERS := {KITCHEN: {"Lavadeira": Vector3(-1.5, 0, -1.5), "Ajudante": Vector3(-1.5, 0, 0.1)}, KENNELS: {"Menino": Vector3(1.7, 0, 0.6)}}
+## Speakers whose name in the book is not their role.
+const VOICES := {"VELHA NAN DA LAVANDERIA": "Lavadeira", "AJUDANTE": "Ajudante", "MENINO DO CANIL": "Menino", "GUARDA MAGRO": "Sentinela"}
 const GOLD := Color("ffd98a")
 const RED := Color("ff6a52")
 const READINGS := {GALLERY: "L1", KITCHEN: "L2", ROOM: "L3", HALL: "L4", WALL: "L5"}
@@ -28,6 +32,8 @@ var story := Story.new()
 var w: Dictionary
 var cast := {}
 var patrol: Node3D
+## Those of WORKERS in the room she is in.
+var workers := {}
 var household := preload("res://scripts/ai/winter_house.gd").new()
 var observer := ""
 var watch := false
@@ -96,7 +102,14 @@ func place_cast() -> void:
 	household.calm()
 	for role: String in household.POSTS:
 		household.restore(role)
-	var place: String = {"chegada": HALL, "cozinha": KITCHEN, "bosque": WOOD, "escolha": WOOD, "guarda": WALL}.get(w.stage, KENNELS)
+	if not room and not passage:
+		cast.Roose.show()
+		cast.Ramsay.show()
+	if w.stage == "galeria":
+		# On the parapet, waiting for her.
+		cast.Ramsay.position = SPOTS[GALLERY] + Vector3(1.0, 0, -0.7)
+		cast.Ramsay.rotation.y = -0.6
+	var place := theon_at()
 	cast.Theon.position = SPOTS[place] + Vector3(0.8, 0, -0.8)
 	# Behind a door he is only there for whoever opens it.
 	cast.Theon.visible = place not in Room.ALL or w.get("indoors", "") == place
@@ -109,6 +122,16 @@ func place_cast() -> void:
 		cast.Theon.position = game.body.position + Vector3(0.85, 0, -0.35)
 		cast.Theon.position.y = 0
 		trail.append(game.body.position)
+
+
+## Where Theon is. He eats in the kitchen and sleeps in the kennels, so she
+## also finds him there while that room still has something to remind him of.
+func theon_at() -> String:
+	if room:
+		for id: String in MEMORIES:
+			if MEMORIES[id] == room.kind and id not in w.memories and can_recall(id):
+				return room.kind
+	return {"chegada": HALL, "cozinha": KITCHEN, "bosque": WOOD, "escolha": WOOD, "guarda": WALL}.get(w.stage, KENNELS)
 
 
 ## The mark that fills over a guard's head as he grows suspicious.
@@ -298,6 +321,8 @@ func step(dt: float) -> void:
 			follow_path(dt)
 		return
 	var exploring: bool = not game.ui.card.visible
+	for person: Node3D in workers.values():
+		person.ambient_motion(0, dt)
 	for role: String in cast:
 		var person: Node3D = cast[role]
 		if role == "Theon" and exploring and w.stage == "guarda":
@@ -429,7 +454,8 @@ func interact(place: String) -> void:
 		var page: String = READINGS[place]
 		actions["Ler   •   " + game.reader.texts[page].title] = read_page.bind(page)
 	if w.stage in ["canil", "cozinha", "bosque", "escolha"]:
-		if place == KITCHEN and not w.get("bread", 0):
+		# She would not say it in front of him.
+		if place == KITCHEN and not w.get("bread", 0) and theon_at() != KITCHEN:
 			actions["Ouvir a lavadeira"] = converse.bind("pao")
 		if place == HALL and not w.get("grain", 0):
 			actions["Escutar atrás da porta"] = converse.bind("trigo")
@@ -498,6 +524,16 @@ func converse(id: String) -> void:
 		patrol.rotation.y = PI
 		cast.Theon.position = Vector3(0.75, 0, 17.1)
 		cast.Theon.rotation.y = PI
+	if id in ["criptas", "muralha", "hesita"]:
+		# He goes with her to the door, or to the foot of the stair.
+		cast.Theon.position = SPOTS[TOMB if id == "criptas" else WALL] + Vector3(0.8, 0, -0.8)
+		look_at_her(cast.Theon)
+	if id == "trigo":
+		# Behind the door: only their voices.
+		cast.Roose.hide()
+		cast.Ramsay.hide()
+	for person: Node3D in workers.values():
+		look_at_her(person)
 	if id in ["solar", "barganha"]:
 		enter_room(Room.SOLAR)
 		seat_roose(Room.HEART, Room.HEART + Vector3(0, 0, 1.9))
@@ -511,6 +547,11 @@ func converse(id: String) -> void:
 	if id == "guarda" and w.route == "barganha":
 		story.queue.erase(1)
 	advance()
+
+
+func look_at_her(person: Node3D) -> void:
+	var toward: Vector3 = game.body.position - person.global_position
+	person.rotation.y = atan2(toward.x, toward.z)
 
 
 func choose(label: String) -> void:
@@ -529,8 +570,8 @@ func advance() -> void:
 		var speaker: Node3D = cast.get(role)
 		if role == "Eleonora":
 			speaker = game.hero
-		if code == "GUARDA MAGRO":
-			speaker = patrol
+		if code in VOICES:
+			speaker = workers.get(VOICES[code], cast.get(VOICES[code]))
 		if speaker and speaker.is_visible_in_tree():
 			game.director.portrait(speaker, game.duel.feeling(line, "desconfiada" if role == "Roose" else "neutral"), line.who != "", line)
 		else:
@@ -598,6 +639,13 @@ func enter_room(kind: String, restoring: bool = false) -> void:
 	room = Room.new()
 	add_child(room)
 	room.build(kind)
+	workers.clear()
+	for role: String in WORKERS.get(kind, {}):
+		var person := Actor.new(role)
+		room.add_child(person)
+		person.position = WORKERS[kind][role]
+		person.rotation.y = -PI / 2
+		workers[role] = person
 	watch = false
 	household.calm()
 	get_child(0).hide()
@@ -625,6 +673,7 @@ func close_room() -> void:
 	if not room:
 		return
 	room.free()
+	workers.clear()
 	room = null
 	w["indoors"] = ""
 	get_child(0).show()
