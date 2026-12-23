@@ -9,7 +9,7 @@ const FLOW := "user://winter_flow.json"
 func go(key: Key, to: float) -> void:
 	if game.mission.room:
 		await stride(KEY_S, game.mission.Room.DOOR - 0.5)
-		game.mission.key(KEY_E)
+		game.mission.command("interact")
 		check(not game.mission.room, "Sair pela porta")
 		await physics_frame
 	await stride(key, to)
@@ -36,12 +36,12 @@ func act(label: String, answers: Array = []) -> void:
 		if not game.mission.watch or game.mission.nearby() == "Grande Salão":
 			break
 	if not game.mission.room:
-		game.mission.key(KEY_E)
+		game.mission.command("interact")
 	if game.mission.room:
 		await physics_frame
 		if game.body.position.z > 0.5:
 			await stride(KEY_W, -0.4)
-		game.mission.key(KEY_E)
+		game.mission.command("interact")
 	if not pick(label):
 		printerr(game.body.position, " ", game.mission.w.stage)
 		quit(1)

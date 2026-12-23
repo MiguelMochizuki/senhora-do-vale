@@ -1,6 +1,10 @@
 extends CanvasLayer
 ## The game's one page of text and buttons, and the HUD line.
 
+const Controls = preload("res://scripts/core/controls.gd")
+## Answers that only leave a page: Esc, or B on a controller, picks them.
+const WAYS_OUT := ["Voltar", "Retomar"]
+
 var box := VBoxContainer.new()
 var card := PanelContainer.new()
 var hud := Label.new()
@@ -56,6 +60,29 @@ func style(color: String, pad: int) -> StyleBoxFlat:
 	return s
 
 
+## The gold ring around whatever the keyboard or the controller is on.
+func ring(pad: int) -> StyleBoxFlat:
+	var s := style("ffffff14", pad)
+	s.border_color = Color("ffe2a8")
+	s.set_border_width_all(2)
+	return s
+
+
+## Keeps the page out of reach while a room is open over it.
+func sleep(on: bool) -> void:
+	card.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED if on else Control.FOCUS_BEHAVIOR_INHERITED
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not card.visible or not event.is_action_pressed("ui_cancel"):
+		return
+	for child in box.get_children():
+		if child is Button and child.text in WAYS_OUT:
+			get_viewport().set_input_as_handled()
+			child.pressed.emit()
+			return
+
+
 func label(value: String, size_px: int, color: String) -> void:
 	var l := Label.new()
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -71,6 +98,7 @@ func page(title: String, body: String, choices: Dictionary) -> void:
 	gallery.visible = title == "A Senhora do Vale"
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.hide()
+	sleep(false)
 	for child in box.get_children():
 		box.remove_child(child)
 		child.queue_free()
@@ -97,7 +125,7 @@ func page(title: String, body: String, choices: Dictionary) -> void:
 		b.add_theme_font_size_override("font_size", font_size)
 		b.add_theme_stylebox_override("normal", style("20374b", 8))
 		b.add_theme_stylebox_override("hover", style("415e71", 8))
-		b.add_theme_stylebox_override("focus", style("ffffff10", 8))
+		b.add_theme_stylebox_override("focus", ring(8))
 		b.pressed.connect(choices[key])
 		box.add_child(b)
 	card.show()
@@ -113,3 +141,4 @@ func close() -> void:
 	card.hide()
 	hud.show()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Controls.settle()

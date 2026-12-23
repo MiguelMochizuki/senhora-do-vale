@@ -14,9 +14,9 @@ const RIDES := ["trilha", "norte"]
 ## Metres of lead, hunters' speed, seconds they stop, Theon's breath lost per
 ## second of running.
 const ROUTES := {"velocidade": [44.0, 4.3, 0.0, 15.0], "cautela": [27.0, 4.9, 0.0, 10.0], "pao": [32.0, 4.3, 15.0, 10.0]}
-const HINTS := {"velocidade": "Corra com Shift, mas deixe Theon respirar. Se ele cair, volte e aperte E.",
-	"cautela": "Siga pela água: dentro do riacho, eles perdem o rastro.\nSe Theon cair, volte e aperte E.",
-	"pao": "Os cães pararam na clareira. Aproveite a distância.\nSe Theon cair, volte e aperte E."}
+const HINTS := {"velocidade": "Corra com {run}, mas deixe Theon respirar. Se ele cair, volte e aperte {interact}.",
+	"cautela": "Siga pela água: dentro do riacho, eles perdem o rastro.\nSe Theon cair, volte e aperte {interact}.",
+	"pao": "Os cães pararam na clareira. Aproveite a distância.\nSe Theon cair, volte e aperte {interact}."}
 
 var story := Story.new()
 var r: Dictionary
@@ -297,7 +297,7 @@ func start_hunt() -> void:
 		dogs.stream = barking()
 		dogs.volume_db = -60
 		dogs.play()
-	game.ui.page(title(), HINTS[r.route], {"Fugir": game.resume})
+	game.ui.page(title(), Controls.text(HINTS[r.route]), {"Fugir": game.resume})
 
 
 func lead() -> float:
@@ -348,7 +348,7 @@ func start_fight() -> void:
 	fight = Melee.new()
 	add_child(fight)
 	fight.begin(game, 2, [], int(r.falls), "Caçador", "Caçador de Ramsay")
-	game.ui.page("Os caçadores", "As guias seguram os cães. Os homens deram a volta.\n\nClique ou E   •   Golpe, três em sequência\nBotão direito ou Q   •   Guarda\nEspaço   •   Esquiva", {"Lutar": game.resume})
+	game.ui.page("Os caçadores", Controls.text("As guias seguram os cães. Os homens deram a volta.\n\n{strike}   •   Golpe, três em sequência\n{guard}   •   Guarda\n{dodge}   •   Esquiva"), {"Lutar": game.resume})
 
 
 func beaten() -> void:
@@ -622,11 +622,11 @@ func hud() -> void:
 		text += "\nTochas   %d m     Theon   %s" % [int(lead()), "Caiu. Volte por ele" if fallen else meter(breath)]
 		if r.route == "cautela":
 			text += "\n" + ("No riacho, sem rastro" if in_creek() else "Fora da água, eles seguem o rastro")
-		text += "\n" + ("E   •   " + place if place else "Shift   Correr     Esc   Pausa")
+		text += "\n" + Controls.text("{interact}   •   " + place if place else "{run}   Correr     {pause}   Pausa")
 	else:
 		if theon:
 			text += "\nNome   " + str(int(game.state.theon_nome))
-		text += "\n" + ("E   •   " + place if place else "M   Mapa     J   Diário     Esc   Pausa")
+		text += "\n" + Controls.text("{interact}   •   " + place if place else "{map}   Mapa     {journal}   Diário     {pause}   Pausa")
 	text += warning()
 	game.ui.hud.text = text
 

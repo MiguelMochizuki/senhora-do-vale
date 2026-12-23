@@ -206,7 +206,7 @@ func hud() -> void:
 	var place := nearby()
 	if room and place != "Sair":
 		place = "Olhar em volta" if place else ""
-	var hint := "E   •   " + place if place else "Ctrl   Passo leve     M   Mapa     J   Diário     Esc   Pausa"
+	var hint := Controls.text("{interact}   •   " + place if place else "{sneak}   Passo leve     {map}   Mapa     {journal}   Diário     {pause}   Pausa")
 	game.ui.hud.text = objective() + "\nOlhos dos Bolton   " + "◆".repeat(int(w.eyes)) + "◇".repeat(5 - int(w.eyes)) + "     Nome   %d" % w.name
 	game.ui.hud.text += "\n" + ("Sob vigilância   •   " + observer + "   •   Afaste-se ou caminhe devagar" if watch else hint)
 	if not watch:
@@ -240,11 +240,11 @@ func step(dt: float) -> void:
 	if not exploring:
 		return
 	w.clock += dt * (1 + 0.065 * w.eyes)
-	observer = "" if room else household.witness(game.body.position, w.eyes, Input.is_key_pressed(KEY_CTRL), [game.body.get_rid()])
+	observer = "" if room else household.witness(game.body.position, w.eyes, Controls.held("sneak"), [game.body.get_rid()])
 	var seen := not observer.is_empty()
 	var distance: float = cast[observer].position.distance_to(game.body.position) if seen else INF
 	watch = seen and w.stage in ["canil", "cozinha", "bosque", "escolha", "guarda"]
-	if watch and (Input.is_key_pressed(KEY_SHIFT) or distance < 2.3 or (w.stage == "guarda" and not Input.is_key_pressed(KEY_CTRL))):
+	if watch and (Controls.held("run") or distance < 2.3 or (w.stage == "guarda" and not Controls.held("sneak"))):
 		exposure += dt
 		quiet = 0
 		if exposure > 1.25:

@@ -9,6 +9,7 @@ signal closed
 signal face_wanted
 
 const Wardrobe = preload("res://scripts/characters/wardrobe.gd")
+const Controls = preload("res://scripts/core/controls.gd")
 const Actor = preload("res://scripts/characters/actor.gd")
 const FULL := {"height": 0.93, "away": 4.3, "fov": 31.0}
 const FACE := {"height": 1.50, "away": 1.75, "fov": 24.0}
@@ -24,7 +25,7 @@ var phrase := Label.new()
 var dresses := {}
 var hairs := {}
 var _panel: CanvasLayer
-var _spin := 0.0
+var _list := VBoxContainer.new()
 
 
 ## Shows the wardrobe with what she wears now.
@@ -39,7 +40,8 @@ func open(panel: CanvasLayer, worn: String, combed: String) -> void:
 	paper.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(paper)
 	_mirror()
-	var list := VBoxContainer.new()
+	panel.sleep(true)
+	var list := _list
 	list.position = Vector2(36, 20)
 	list.size = Vector2(590, 680)
 	list.add_theme_constant_override("separation", 8)
@@ -92,7 +94,7 @@ func _button(parent: Control, text: String, action: Callable, size_px: int, pad:
 	button.add_theme_stylebox_override("normal", _panel.style("20374b", pad))
 	button.add_theme_stylebox_override("hover", _panel.style("415e71", pad))
 	button.add_theme_stylebox_override("pressed", _panel.style("415e71", pad))
-	button.add_theme_stylebox_override("focus", _panel.style("ffffff18", pad))
+	button.add_theme_stylebox_override("focus", _panel.ring(pad))
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button
@@ -156,6 +158,13 @@ func closer() -> void:
 	near = not near
 
 
+## Keeps the lists out of reach while the face room is open over them.
+func sleep(on: bool) -> void:
+	_list.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED if on else Control.FOCUS_BEHAVIOR_INHERITED
+	if not on:
+		(dresses[dress] as Button).grab_focus()
+
+
 func accept() -> void:
 	chosen.emit(dress, hair)
 	queue_free()
@@ -167,7 +176,8 @@ func leave() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	turn += _spin * delta
+	# On a controller the left stick walks the lists; the right one turns her.
+	turn += (Controls.gaze().x if Controls.with_pad else Controls.direction().x) * 1.8 * delta
 	look.rotation.y = turn
 	look.animate(0, delta)
 	var frame: Dictionary = FACE if near else FULL
@@ -181,11 +191,6 @@ func _input(event: InputEvent) -> void:
 		turn += event.relative.x * 0.01
 	elif event is InputEventMouseButton and event.pressed and event.position.x > 650 and event.button_index in [4, 5]:
 		near = event.button_index == 4
-	elif event is InputEventKey and not event.echo:
-		match event.keycode:
-			KEY_ESCAPE:
-				if event.pressed:
-					get_viewport().set_input_as_handled()
-					leave()
-			KEY_A: _spin = -1.8 if event.pressed else 0.0
-			KEY_D: _spin = 1.8 if event.pressed else 0.0
+	elif event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		leave()

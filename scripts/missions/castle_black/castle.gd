@@ -763,7 +763,7 @@ func objective() -> String:
 
 func hud() -> void:
 	var action := nearby()
-	var text := objective() + "\n" + ("E   •   " + action if action else "M   Quem está onde     J   Diário     Esc   Pausa")
+	var text := objective() + "\n" + Controls.text("{interact}   •   " + action if action else "{map}   Quem está onde     {journal}   Diário     {pause}   Pausa")
 	if subtitle_left > 0:
 		text += "\n\n" + subtitle
 	text += warning()

@@ -7,6 +7,7 @@ signal changed(face: Dictionary)
 signal closed
 signal cancelled
 
+const Controls = preload("res://scripts/core/controls.gd")
 const Actor = preload("res://scripts/characters/actor.gd")
 const Face = preload("res://scripts/characters/face.gd")
 const Features = preload("res://scripts/characters/features.gd")
@@ -66,6 +67,8 @@ func open(panel: CanvasLayer, face: Dictionary, first: Dictionary) -> void:
 	_controls()
 	_show(face)
 	_portraits()
+	panel.sleep(true)
+	_tabs.get_tab_bar().grab_focus()
 
 
 ## The face as it is now, ready to be kept.
@@ -114,6 +117,11 @@ func _frame() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var gaze := Controls.gaze()
+	turn = wrapf(turn + gaze.x * 1.8 * delta, -PI, PI)
+	if gaze.y:
+		away = clampf(away + gaze.y * 1.5 * delta, 1.1, 4.0)
+		_frame()
 	she.rotation.y = turn
 	she.animate(0, delta)
 	if _unsaved > 0:
@@ -203,9 +211,11 @@ func _ink(item: Control, size_px: int, colour: Color) -> void:
 	item.add_theme_color_override("font_color", colour)
 
 
+## A tab with a list that scrolls to whatever has the focus.
 func _page(tabs: TabContainer, title: String) -> VBoxContainer:
 	var scroll := ScrollContainer.new()
 	scroll.name = title
+	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	tabs.add_child(scroll)
 	var edge := MarginContainer.new()
@@ -225,7 +235,7 @@ func _button(parent: Node, text: String, action: Callable) -> Button:
 	button.add_theme_stylebox_override("normal", _panel.style("20374b", 5))
 	button.add_theme_stylebox_override("hover", _panel.style("415e71", 5))
 	button.add_theme_stylebox_override("pressed", _panel.style("415e71", 5))
-	button.add_theme_stylebox_override("focus", _panel.style("ffffff18", 5))
+	button.add_theme_stylebox_override("focus", _panel.ring(5))
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button
@@ -303,9 +313,15 @@ func _features(page: VBoxContainer, title: String) -> void:
 			swatch.color = Color.html(colour) if colour else GOLD
 			swatch.tooltip_text = "" if colour else "A cor que combina com o vestido"
 			swatch.custom_minimum_size = Vector2(20, 28)
+			swatch.focus_mode = Control.FOCUS_ALL
+			swatch.draw.connect(
+				func() -> void:
+					if swatch.has_focus():
+						swatch.draw_rect(Rect2(Vector2.ZERO, swatch.size), INK, false, 4)
+			)
 			swatch.gui_input.connect(
 				func(event: InputEvent) -> void:
-					if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+					if event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 						_shape(key, colour)
 						picker.color = she.visage.colour(key)
 			)
@@ -579,6 +595,20 @@ func hold_at(at: Vector2) -> Array:
 			closest = far
 			best = id
 	return best
+
+
+## B leaves and the shoulder buttons turn the pages.
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		if back_text:
+			cancel()
+		else:
+			leave()
+	elif event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
+		var step := 1 if event.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1
+		_tabs.current_tab = posmod(_tabs.current_tab + step, _tabs.get_tab_count())
+		_tabs.get_tab_bar().grab_focus()
 
 
 ## On her face the mouse shapes what it holds; outside, it turns her.

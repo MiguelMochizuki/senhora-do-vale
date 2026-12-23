@@ -2,6 +2,8 @@ extends RefCounted
 ## The player's preferences: read at the start, changed on their own page and
 ## written to a file apart from the saved games.
 
+const Controls = preload("res://scripts/core/controls.gd")
+const ControlsPage = preload("res://scripts/ui/controls_page.gd")
 const FILE := "user://prefs.cfg"
 const LOUD := -8.0
 const MUTE := -80.0
@@ -20,10 +22,13 @@ func setup(camera: Camera3D, panel: CanvasLayer, sound: AudioStreamPlayer, back:
 	music = sound
 	leave = back
 	music.volume_db = LOUD
+	Controls.reset()
 	var prefs := ConfigFile.new()
 	if prefs.load(FILE) != OK:
 		return
 	view.sensitivity = prefs.get_value("game", "mouse", view.sensitivity)
+	view.inverted = prefs.get_value("game", "inverted", false)
+	Controls.read(prefs)
 	ui.font_size = prefs.get_value("game", "size", 20)
 	music.volume_db = prefs.get_value("game", "volume", LOUD)
 	view.get_viewport().msaa_3d = prefs.get_value("game", "msaa", Viewport.MSAA_2X)
@@ -32,6 +37,8 @@ func setup(camera: Camera3D, panel: CanvasLayer, sound: AudioStreamPlayer, back:
 func save() -> void:
 	var prefs := ConfigFile.new()
 	prefs.set_value("game", "mouse", view.sensitivity)
+	prefs.set_value("game", "inverted", view.inverted)
+	Controls.write(prefs)
 	prefs.set_value("game", "size", ui.font_size)
 	prefs.set_value("game", "volume", music.volume_db)
 	prefs.set_value("game", "msaa", view.get_viewport().msaa_3d)
@@ -40,10 +47,25 @@ func save() -> void:
 
 func page() -> void:
 	ui.page("Configurações", "Sensibilidade  %.1f    •    Texto  %d px" % [view.sensitivity * 1000, ui.font_size], {
-		"Alternar sensibilidade": _change.bind(_next_sensitivity), "Alternar tamanho do texto": _change.bind(_next_size),
+		"Controles": open_controls, "Alternar sensibilidade": _change.bind(_next_sensitivity),
+		"Câmera na vertical   •   " + ("invertida" if view.inverted else "normal"): _change.bind(_invert), "Alternar tamanho do texto": _change.bind(_next_size),
 		"Som   •   " + ("desligado" if _silent() else "ligado"): _change.bind(_toggle_sound),
 		"Suavização de bordas   •   " + ("desligada" if view.get_viewport().msaa_3d == 0 else "ligada"): _change.bind(_toggle_smoothing),
 		"Alternar tela cheia": _toggle_fullscreen, "Voltar": leave})
+
+
+## Opens the page of keys and buttons over this one.
+func open_controls() -> void:
+	var keys := ControlsPage.new()
+	ui.add_sibling(keys)
+	keys.changed.connect(save)
+	keys.closed.connect(page)
+	ui.sleep(true)
+	keys.open(ui)
+
+
+func _invert() -> void:
+	view.inverted = not view.inverted
 
 
 func _change(action: Callable) -> void:

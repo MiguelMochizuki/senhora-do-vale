@@ -248,7 +248,7 @@ func at_stop(stop: String) -> void:
 		await physics_frame
 		await physics_frame
 		check(road.nearby().begins_with("Falar"), "perto de " + stop)
-		road.key(KEY_E)
+		road.command("interact")
 		await talk()
 	check(road.r.talked, "conversou em " + stop)
 	if road.chasing:
@@ -276,7 +276,7 @@ func at_stop(stop: String) -> void:
 	await physics_frame
 	await physics_frame
 	check(road.nearby() == "Seguir viagem", "saída de " + stop)
-	road.key(KEY_E)
+	road.command("interact")
 	if road.fight:
 		await battle(stop)
 		return

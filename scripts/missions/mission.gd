@@ -4,7 +4,11 @@ extends Node3D
 ## The game knows only this contract, never which mission is open. A new one
 ## extends this file, overrides what differs and enters catalog.gd.
 
+const Controls = preload("res://scripts/core/controls.gd")
 const State = preload("res://scripts/persistence/world_state.gd")
+
+## What the player may ask of a mission outside a page.
+const COMMANDS := ["pause", "interact", "map", "journal", "mount"]
 
 var game: Node
 ## False when the last save failed.
@@ -44,7 +48,7 @@ func hud() -> void:
 	pass
 
 
-## Whether Ctrl makes her walk softly here.
+## Whether she can walk softly here.
 func may_sneak() -> bool:
 	return false
 
@@ -66,7 +70,7 @@ func objective() -> String:
 	return ""
 
 
-## What E does here.
+## What interacting does here.
 func act() -> void:
 	pass
 
@@ -76,13 +80,14 @@ func busy() -> bool:
 	return false
 
 
-func key(code: Key) -> void:
-	match code:
-		KEY_ESCAPE: pause()
-		KEY_E: act()
-		KEY_M:
+## Answers one of COMMANDS.
+func command(action: String) -> void:
+	match action:
+		"pause": pause()
+		"interact": act()
+		"map":
 			if not busy(): map_page()
-		KEY_J, KEY_TAB:
+		"journal":
 			if not busy(): journal()
 
 

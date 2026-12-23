@@ -42,7 +42,7 @@ func run() -> void:
 		if game.mission.host:
 			game.body.position = game.mission.host.position + Vector3(0, 0, 1.7)
 			await physics_frame
-			game.mission.key(KEY_E)
+			game.mission.command("interact")
 			for i in 6:
 				if game.duel.line(game.mission.story.graph[id][0] + "-001").who and game.director.performer == game.mission.host:
 					break

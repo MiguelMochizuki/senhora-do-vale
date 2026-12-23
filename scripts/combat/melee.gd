@@ -1,9 +1,9 @@
 extends Node3D
 ## A sword fight on foot. Eleonora faces her foes one blow at a time; each
 ## companion holds one of them. Nobody bleeds: the beaten fall and stay down.
-## Cuts: mouse left or E. Guard: mouse right or Q, and raising it just before
-## the blow parries. Space steps out of the way.
+## Raising the guard just before the blow parries; dodging steps out of the way.
 
+const Controls = preload("res://scripts/core/controls.gd")
 const Actor = preload("res://scripts/characters/actor.gd")
 const Fighter = preload("res://scripts/combat/fighter.gd")
 const REACH := 2.05
@@ -107,11 +107,12 @@ func step(dt: float) -> void:
 func command(dt: float) -> void:
 	hero.tick(dt)
 	var body: CharacterBody3D = game.body
-	var cut := fresh("cut", Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_key_pressed(KEY_E))
-	var ward := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_key_pressed(KEY_Q)
-	var side := fresh("step", Input.is_key_pressed(KEY_SPACE))
+	var cut := fresh("cut", Controls.held("strike"))
+	var ward := Controls.held("guard")
+	var side := fresh("step", Controls.held("dodge"))
 	target = nearest(body.position)
-	var dir := Vector3(float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)), 0, float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))).normalized().rotated(Vector3.UP, game.view.yaw - LEAN)
+	var push := Controls.direction()
+	var dir := Vector3(push.x, 0, push.y).rotated(Vector3.UP, game.view.yaw - LEAN)
 	if side and hero.state in ["guard", "ward", "recover"] and hero.breath >= 20:
 		hero.breath -= 20
 		hero.enter("dodge", 0.36)
@@ -436,7 +437,7 @@ func hud() -> String:
 	text += "     Fôlego   " + "▮".repeat(ceili(hero.breath / 20)) + "▯".repeat(5 - ceili(hero.breath / 20))
 	if target:
 		text += "\n" + title + "   " + target.marks()
-	return text + "\nClique ou E   Golpe     Botão direito ou Q   Guarda     Espaço   Esquiva"
+	return text + Controls.text("\n{strike}   Golpe     {guard}   Guarda     {dodge}   Esquiva")
 
 
 ## Gives the bodies back as they were.

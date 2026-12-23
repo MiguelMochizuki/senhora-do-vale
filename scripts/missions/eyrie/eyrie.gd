@@ -119,7 +119,7 @@ func rest(dt: float) -> void:
 func hud() -> void:
 	var place := nearest()
 	var compass := ["N", "L", "S", "O"][posmod(roundi(-game.view.yaw / (PI / 2)), 4)] as String
-	game.ui.hud.text = compass + "   ◆   " + objective() + "\n" + ("E   •   " + place if place else "WASD   Andar     M   Mapa     J   Diário     Esc   Pausa") + ("\n\n" + subtitle if subtitle_left > 0 else "")
+	game.ui.hud.text = compass + "   ◆   " + objective() + "\n" + Controls.text("{interact}   •   " + place if place else "{walk}   Andar     {map}   Mapa     {journal}   Diário     {pause}   Pausa") + ("\n\n" + subtitle if subtitle_left > 0 else "")
 
 
 # --- the place ------------------------------------------------------------
@@ -133,9 +133,9 @@ func objective() -> String:
 	return Story.objective(game.state)
 
 
-func key(code: Key) -> void:
+func command(action: String) -> void:
 	if not game.state.departed:
-		super(code)
+		super(action)
 
 
 func act() -> void:

@@ -2,13 +2,23 @@ extends CanvasLayer
 ## A playable memory: four small games drawn over a stage of figures
 ## (memory_stage.gd). Reports success or giving up to whoever opened it.
 
+const Controls = preload("res://scripts/core/controls.gd")
 const TITLES := {"arco": "O arco", "torta": "A torta na torre", "robb": "O lugar de Robb", "portao": "O portão do bosque"}
 const HINTS := {
-	"arco": "Com a mão esquerda, solte a corda quando o ponteiro cruzar a faixa dourada.\nClique ou pressione Espaço.",
+	"arco": "Com a mão esquerda, solte a corda quando o ponteiro cruzar a faixa dourada.\nClique ou pressione {jump}.",
 	"torta": "Clique na torta para dividir. Deixe entre 55% e 65% para Eleonora, à esquerda.\nMova a faca sobre a torta com o mouse.",
 	"robb": "Abra espaço no centro para Robb. Clique nas cadeiras vizinhas ao vão\npara deslizá-las. Junte as três nos lugares indicados em dourado.",
 	"portao": "Passe pelo portão antes que se feche. Use as setas ou clique em uma casa\nvizinha. Desvie dos obstáculos e alcance a saída dourada em 8 passos."
 }
+## The same, for who plays with a controller.
+const PAD_HINTS := {
+	"arco": "Com a mão esquerda, solte a corda quando o ponteiro cruzar a faixa dourada.\nAperte {jump}.",
+	"torta": "Leve a faca com a alavanca esquerda e corte com {jump}.\nDeixe entre 55% e 65% para Eleonora, à esquerda.",
+	"robb": "Abra espaço no centro para Robb. Escolha uma cadeira vizinha ao vão com a\nalavanca e deslize com {jump}. Junte as três nos lugares em dourado.",
+	"portao": "Passe pelo portão antes que se feche. Ande com a alavanca ou o direcional.\nDesvie dos obstáculos e alcance a saída dourada em 8 passos."
+}
+const WAYS := {"ui_left": Vector2i.LEFT, "ui_right": Vector2i.RIGHT, "ui_up": Vector2i.UP, "ui_down": Vector2i.DOWN,
+	"move_left": Vector2i.LEFT, "move_right": Vector2i.RIGHT, "move_forward": Vector2i.UP, "move_back": Vector2i.DOWN}
 const INK := Color("0a1728")
 const GOLD := Color("efc586")
 const PAPER := Color("fff1d4")
@@ -23,6 +33,8 @@ var callback: Callable
 var phase := 0.0
 var cut := 640.0
 var seats: Array[int] = []
+## The chair under the keys or the stick; -1 until they are used.
+var chosen := -1
 var rider := Vector2i.ZERO
 var steps := 0
 var failed := false
@@ -73,6 +85,7 @@ func restart() -> void:
 	phase = 0
 	cut = 640
 	seats = [1, 0, 0, 2, 3]
+	chosen = -1
 	rider = Vector2i(0, 1)
 	steps = 0
 	stage.sync(self, 0)
@@ -98,6 +111,8 @@ func _process(delta: float) -> void:
 		if resolving == 0:
 			finish(true)
 		return
+	if memory == "torta" and not failed:
+		cut = clampf(cut + Input.get_axis("ui_left", "ui_right") * 160 * delta, 495, 785)
 	if memory == "arco" and not failed:
 		phase = fmod(phase + delta * 2.0, TAU)
 		canvas.queue_redraw()
@@ -153,24 +168,42 @@ func move(direction: Vector2i) -> void:
 		failed = true
 
 
+## A push of the keys or of the stick.
+func go(way: Vector2i) -> void:
+	if memory == "portao":
+		move(way)
+	elif memory == "robb" and way.x:
+		chosen = clampi(chosen + way.x, 0, 4)
+
+
+## Does by key what a click does at the arrow, the knife or the chosen chair.
+func confirm() -> void:
+	match memory:
+		"arco": release()
+		"torta": slice_at(cut)
+		"robb":
+			if chosen >= 0:
+				slide(chosen)
+
+
 func _input(event: InputEvent) -> void:
 	if finished or memory.is_empty():
 		return
 	get_viewport().set_input_as_handled()
+	Controls.notice(event)
 	if resolving > 0:
 		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_ESCAPE:
-			finish(false)
-		elif event.keycode == KEY_R:
-			restart()
-		elif not failed:
-			if memory == "arco" and event.keycode == KEY_SPACE:
-				release()
-			elif memory == "portao":
-				var directions := {KEY_LEFT: Vector2i.LEFT, KEY_RIGHT: Vector2i.RIGHT, KEY_UP: Vector2i.UP, KEY_DOWN: Vector2i.DOWN}
-				move(directions.get(event.keycode, Vector2i.ZERO))
-	elif event is InputEventMouseMotion and memory == "torta" and not failed:
+	var action := Controls.pressed(event, ["ui_cancel", "pause", "retry", "jump", "interact"] + WAYS.keys())
+	if action in ["ui_cancel", "pause"]:
+		finish(false)
+	elif action == "retry":
+		restart()
+	elif action and not failed:
+		if WAYS.has(action):
+			go(WAYS[action])
+		else:
+			confirm()
+	elif event is InputEventMouseMotion and memory == "torta" and not failed and not Controls.with_pad:
 		cut = clampf(event.position.x, 495, 785)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var p: Vector2 = event.position
@@ -223,6 +256,8 @@ func paint() -> void:
 			for i in 5:
 				var x := 320 + i * 160
 				box(x - 68, 438, 136, 5, GOLD if i in [1, 2, 3] else BLUE)
+				if i == chosen:
+					canvas.draw_rect(Rect2(x - 72, 284, 144, 164), PAPER, false, 3)
 				if seats[i] == 0:
 					continue
 				caption(["", "Eleonora", "Robb", "Theon"][seats[i]], 309, 18, PAPER, x)
@@ -232,9 +267,9 @@ func paint() -> void:
 	if failed:
 		caption("A lembrança se desfez. Tente outra vez.", 560, 25, GOLD)
 	else:
-		var hints: PackedStringArray = HINTS[memory].split("\n")
+		var hints: PackedStringArray = Controls.text((PAD_HINTS if Controls.with_pad else HINTS)[memory]).split("\n")
 		caption(hints[0], 545)
 		caption(hints[1], 582)
 	for x in [490, 790]:
 		box(x - 130, 626, 260, 53, Color("20374b"))
-		caption("Recomeçar  [R]" if x == 490 else "Voltar  [Esc]", 661, 21, PAPER, x)
+		caption(Controls.text("Recomeçar  [{retry}]" if x == 490 else "Voltar  [{pause}]"), 661, 21, PAPER, x)

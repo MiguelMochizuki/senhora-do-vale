@@ -176,7 +176,7 @@ func flee(style: String = "atenta") -> String:
 		if road.fallen and style == "atenta":
 			steer(road.theon.position)
 			if road.nearby():
-				road.key(KEY_E)
+				road.command("interact")
 			continue
 		if road.breath < 22: rest = true
 		if road.breath > 70: rest = false
@@ -241,7 +241,7 @@ func trip(world: Dictionary, answers: Array, caught: bool = false) -> Dictionary
 				pick("Lutar de novo")
 	else:
 		if await walk_to(road.Land.EXIT, "Seguir viagem"):
-			road.key(KEY_E)
+			road.command("interact")
 		await pages()
 	await cross("Seguir viagem" if offers("Seguir viagem") else "Seguir", "latidos")
 	for guard in 8:
@@ -255,24 +255,24 @@ func trip(world: Dictionary, answers: Array, caught: bool = false) -> Dictionary
 		match stop:
 			"fogueira", "segredo":
 				if await walk_to(road.Land.FIRE, "Sentar-se"):
-					road.key(KEY_E)
+					road.command("interact")
 				await pages()
 				await cross("Seguir viagem", stop)
 			"sal":
 				if await walk_to(road.Land.CROSS, "Falar"):
-					road.key(KEY_E)
+					road.command("interact")
 				await pages()
 				if await walk_to(road.Land.EXIT, "Seguir viagem"):
-					road.key(KEY_E)
+					road.command("interact")
 				await cross("Seguir", stop)
 			"trilha", "norte":
 				if await walk_to(road.Land.EXIT, "Seguir viagem"):
 					check(int(road.r.bits) == road.story.stretches(stop).size(), "conversas de " + stop)
-					road.key(KEY_E)
+					road.command("interact")
 				await cross("Seguir", stop)
 			"toupeira":
 				if await walk_to(road.Land.TABLE + Vector3(0, 0, 2.4), "Sentar-se"):
-					road.key(KEY_E)
+					road.command("interact")
 				await pages()
 	check(offers("Menu principal") and game.mission.r.stop == "fim", "desfecho")
 	var saved := State.read(TRIP)

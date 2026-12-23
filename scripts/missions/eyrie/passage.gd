@@ -2,6 +2,7 @@ extends Node3D
 ## A hidden passage: the secret stone, the crypts or the wall. The room is
 ## batched by colour, since it is made of many small boxes.
 
+const Controls = preload("res://scripts/core/controls.gd")
 ## Separate wing, in the same physics world. Local north is always the exit.
 const ORIGIN := Vector3(96, 0, 0)
 const START := Vector3(0, 0, 7)
@@ -162,11 +163,11 @@ func unseal(animate: bool) -> void:
 ## What to tell the player standing at [param p].
 func prompt(p: Vector3) -> String:
 	if kind == "muralha" and p.y > -4:
-		return "Avance até a borda e salte na neve com Theon   •   W + Espaço"
+		return Controls.text("Avance até a borda e salte na neve com Theon   •   {move_forward} + {jump}")
 	if kind != "muralha" and not open:
 		var side := "direita" if kind == "criptas" else "esquerda"
-		return "E   •   Soltar a grade" if reachable(p) else "Procure o losango dourado à " + side + " da passagem."
-	return "E   •   Sair da passagem" if p.z < -7 else "Siga até o arco dourado ao norte."
+		return Controls.text("{interact}   •   Soltar a grade") if reachable(p) else "Procure o losango dourado à " + side + " da passagem."
+	return Controls.text("{interact}   •   Sair da passagem") if p.z < -7 else "Siga até o arco dourado ao norte."
 
 
 func reachable(p: Vector3) -> bool:

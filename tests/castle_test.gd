@@ -204,7 +204,7 @@ func go(label: String, by: Array) -> bool:
 					break
 				steer(by[i], true)
 		elif await walk_to(by[i], label, 25):
-			game.mission.key(KEY_E)
+			game.mission.command("interact")
 			await pages()
 			return true
 	return false

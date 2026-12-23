@@ -133,9 +133,9 @@ func arrive(id: String, restoring: bool = false) -> void:
 	if id in ["portoes", "estrada"] and not r.talked:
 		converse(id)
 	elif fight_now:
-		game.ui.page(FIGHTS[r.chase].title, FIGHTS[r.chase].intro + "\n\nClique ou E   •   Golpe, três em sequência\nBotão direito ou Q   •   Guarda\nEspaço   •   Esquiva\n\nErga a guarda quando a lâmina brilhar para aparar e abrir a defesa dele.", {"Lutar": game.resume})
+		game.ui.page(FIGHTS[r.chase].title, FIGHTS[r.chase].intro + Controls.text("\n\n{strike}   •   Golpe, três em sequência\n{guard}   •   Guarda\n{dodge}   •   Esquiva\n\nErga a guarda quando a lâmina brilhar para aparar e abrir a defesa dele."), {"Lutar": game.resume})
 	elif chase_now:
-		game.ui.page(Story.TITLES[id], "Atrás, as tochas. À frente, a passagem.\n\nShift   Galope     A / D   Desviar das pedras", {"Cavalgar": game.resume})
+		game.ui.page(Story.TITLES[id], Controls.text("Atrás, as tochas. À frente, a passagem.\n\n{run}   Galope     {steer}   Desviar das pedras"), {"Cavalgar": game.resume})
 	else:
 		game.ui.page("A Estrada   /   " + Story.TITLES[id], game.duel.line(story.graph[id][0] + "-000").text if not r.talked else objective(), {"Continuar": game.resume})
 
@@ -259,11 +259,10 @@ func drive(dt: float) -> void:
 		game.move_player(dt)
 		return
 	var body: CharacterBody3D = game.body
-	var turn_input := float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
-	var push := float(Input.is_key_pressed(KEY_W)) - float(Input.is_key_pressed(KEY_S))
-	var dir := Vector3(turn_input, 0, -push).normalized().rotated(Vector3.UP, game.view.yaw)
-	var speed := GALLOP if Input.is_key_pressed(KEY_SHIFT) else RIDE
-	if push < 0:
+	var push := Controls.direction()
+	var dir := Vector3(push.x, 0, push.y).rotated(Vector3.UP, game.view.yaw)
+	var speed := GALLOP if Controls.held("run") else RIDE
+	if push.y > 0:
 		speed = 2.2
 	body.velocity.x = dir.x * speed
 	body.velocity.z = dir.z * speed
@@ -310,10 +309,10 @@ func act() -> void:
 
 
 ## The common keys, and F for the horse.
-func key(code: Key) -> void:
-	if code == KEY_F and not chasing and not fight and r.stop != "gemeas":
+func command(action: String) -> void:
+	if action == "mount" and not chasing and not fight and r.stop != "gemeas":
 		mount(not mounted)
-	super(code)
+	super(action)
 
 
 func converse(id: String) -> void:
@@ -540,9 +539,9 @@ func hud() -> void:
 		var eyes := int(game.state.get("olhos_bolton", 0))
 		text += "\nOlhos dos Bolton   " + "◆".repeat(eyes) + "◇".repeat(5 - eyes)
 	if chasing:
-		text += "\nShift   Galope     A / D   Desviar"
+		text += Controls.text("\n{run}   Galope     {steer}   Desviar")
 	else:
-		text += "\n" + ("E   •   " + place if place else ("" if r.stop == "gemeas" else ("F   Desmontar     " if mounted else "F   Montar     ")) + "M   Mapa     J   Diário     Esc   Pausa")
+		text += "\n" + Controls.text("{interact}   •   " + place if place else ("" if r.stop == "gemeas" else ("{mount}   Desmontar     " if mounted else "{mount}   Montar     ")) + "{map}   Mapa     {journal}   Diário     {pause}   Pausa")
 	text += warning()
 	game.ui.hud.text = text
 

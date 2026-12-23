@@ -4,6 +4,7 @@ extends Node3D
 ## (mission.gd); this file never asks which one it is.
 
 const State = preload("res://scripts/persistence/world_state.gd")
+const Controls = preload("res://scripts/core/controls.gd")
 const Catalog = preload("res://scripts/missions/catalog.gd")
 const Mission = preload("res://scripts/missions/mission.gd")
 const Eyrie = preload("res://scripts/missions/eyrie/eyrie.gd")
@@ -214,11 +215,15 @@ func resume() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	Controls.notice(event)
 	if not playing or ui.card.visible:
 		return
 	view.look(event)
-	if event is InputEventKey and event.pressed and not event.echo:
-		mission.key(event.keycode)
+	var action := Controls.pressed(event, mission.COMMANDS)
+	if action:
+		# The key that opens a page must not also answer it.
+		get_viewport().set_input_as_handled()
+		mission.command(action)
 
 
 func _physics_process(delta: float) -> void:
@@ -228,6 +233,7 @@ func _physics_process(delta: float) -> void:
 	if ui.card.visible:
 		mission.rest(delta)
 		return
+	view.gaze(delta)
 	mission.drive(delta)
 	mission.hud()
 
@@ -255,6 +261,9 @@ func open_face_room() -> void:
 	add_child(face_room)
 	face_room.changed.connect(keep_face)
 	face_room.open(ui, body.face(state), Features.official())
+	if is_instance_valid(dressing):
+		dressing.sleep(true)
+		face_room.closed.connect(dressing.sleep.bind(false))
 
 
 ## A new journey begins in the face room, with her as she was drawn. The story

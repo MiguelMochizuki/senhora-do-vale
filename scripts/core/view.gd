@@ -2,12 +2,18 @@ extends Camera3D
 ## The camera behind the player: where she looks, how far it stands and how
 ## it gives way to walls.
 
+const Controls = preload("res://scripts/core/controls.gd")
+## How fast the stick turns her, in rad/s at the usual sensitivity.
+const STICK_SPEED := 2.6
+
 var yaw := 0.0
 var pitch := -0.23
 var zoom := 4.0
 ## Sideways shift, used in fights to clear her back.
 var shoulder := 0.0
 var sensitivity := 0.003
+## Whether pushing up looks down.
+var inverted := false
 var boom_length := 4.0
 var height := 1.5
 
@@ -15,11 +21,20 @@ var height := 1.5
 ## Turns with the mouse and zooms with the wheel.
 func look(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		yaw -= event.relative.x * sensitivity
-		pitch = clampf(pitch - event.relative.y * sensitivity, -1.1, 0.28)
+		turn(event.relative * sensitivity)
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index in [4, 5]:
 			zoom = clampf(zoom + (-0.4 if event.button_index == 4 else 0.4), 1.5, 6)
+
+
+## Turns with the right stick.
+func gaze(delta: float) -> void:
+	turn(Controls.gaze() * STICK_SPEED * sensitivity / 0.003 * delta)
+
+
+func turn(by: Vector2) -> void:
+	yaw -= by.x
+	pitch = clampf(pitch + (by.y if inverted else -by.y), -1.1, 0.28)
 
 
 ## Places the camera behind [param body], pulled in when a wall is in the way.

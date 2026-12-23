@@ -2,6 +2,7 @@ extends CharacterBody3D
 ## Eleonora under the player's control: her collision, her walk and what the
 ## save says she looks like.
 
+const Controls = preload("res://scripts/core/controls.gd")
 const Actor = preload("res://scripts/characters/actor.gd")
 const Wardrobe = preload("res://scripts/characters/wardrobe.gd")
 const Features = preload("res://scripts/characters/features.gd")
@@ -41,14 +42,15 @@ static func face(state: Dictionary) -> Dictionary:
 ## Walks from the keys, towards where the camera looks ([param yaw]), and
 ## animates her to the speed she reached.
 func walk(delta: float, yaw: float, may_sneak: bool, may_jump: bool) -> void:
-	var dir := Vector3(float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)), 0, float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))).normalized().rotated(Vector3.UP, yaw)
-	var speed := RUN if Input.is_key_pressed(KEY_SHIFT) else WALK
-	if may_sneak and Input.is_key_pressed(KEY_CTRL):
+	var push := Controls.direction()
+	var dir := Vector3(push.x, 0, push.y).rotated(Vector3.UP, yaw)
+	var speed := RUN if Controls.held("run") else WALK
+	if may_sneak and Controls.held("sneak"):
 		speed = SNEAK
 	velocity.x = dir.x * speed
 	velocity.z = dir.z * speed
 	velocity.y -= 18 * delta
-	if is_on_floor() and Input.is_key_pressed(KEY_SPACE) and may_jump:
+	if is_on_floor() and Controls.held("jump") and may_jump:
 		velocity.y = 5
 	move_and_slide()
 	var turn := 0.0

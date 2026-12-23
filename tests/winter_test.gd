@@ -71,15 +71,15 @@ func at(label: String, action: String) -> void:
 	level.watch = false
 	if level.room and level.room.kind != label:
 		game.body.position = level.Room.SITE + Vector3(0, 0, level.Room.DOOR)
-		level.key(KEY_E)
+		level.command("interact")
 		check(not level.room, "Porta de saída")
 	if not level.room:
 		game.body.position = level.SPOTS[label] + Vector3(0, 0, 1.35)
-		level.key(KEY_E)
+		level.command("interact")
 	if label in level.Room.ALL:
 		check(level.room != null and level.room.kind == label, "Entrar em " + label)
 		game.body.position = level.Room.SITE + level.Room.HEART + Vector3(0, 0, 1.35)
-		level.key(KEY_E)
+		level.command("interact")
 	pick(action)
 
 
@@ -213,7 +213,7 @@ func cross_passage(kind: String) -> void:
 	if kind != "muralha":
 		var right := kind == "criptas"
 		await travel(KEY_D if right else KEY_A, "x", 97.35 if right else 94.65)
-		level.key(KEY_E)
+		level.command("interact")
 		check(level.passage.open, "Alavanca " + kind)
 		await travel(KEY_A if right else KEY_D, "x", 96)
 		for i in 45:
@@ -225,5 +225,5 @@ func cross_passage(kind: String) -> void:
 	press(KEY_SPACE, false)
 	for i in 45:
 		await physics_frame
-	level.key(KEY_E)
+	level.command("interact")
 	check(not level.passage, "Saída " + kind + " " + str(level.cast.Theon.position))

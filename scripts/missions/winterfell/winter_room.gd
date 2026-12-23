@@ -246,4 +246,4 @@ func _process(delta: float) -> void:
 
 
 func prompt(p: Vector3) -> String:
-	return "E   •   Sair" if p.z > DOOR - 0.9 else ""
+	return Controls.text("{interact}   •   Sair") if p.z > DOOR - 0.9 else ""
