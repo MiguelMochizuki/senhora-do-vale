@@ -71,15 +71,16 @@ O que falta, o que tem defeito e o que ninguém conferiu ainda.
 
 - Bochecha de Eleonora ainda faz um canto duro de três quartos.
 - Esquerda e direita só se movem em separado em alguns movimentos do rosto.
-- Os cachos finos do penteado "Meio preso em ondas" ficam um pouco regulares, e a risca faz um V no alto da cabeça.
-- Correndo com o vestido azul, esse penteado entra 6 mm na capa.
+- No penteado "Meio preso em ondas", a risca ainda faz um pequeno corte no contorno do alto da cabeça.
+- Num gesto frio, a mão esquerda encosta 6 mm no broche do vestido azul.
+- O chiffon das mangas e da cauda faz sombra como se fosse pano grosso.
 - Nos penteados soltos, uma mecha faz uma pequena alça no alto da risca.
 - A cauda do vestido de banquete tem cerca de 0,9 m, não 1,5 m, e é rígida.
 - Com o vestido de viagem, a capa toca o braço esquerdo por 12 mm na corrida.
 - Com o véu, a física de Eleonora custa cerca de 9 ms por quadro no processador; com o cabelo solto, 7 ms.
 - Os vestidos novos a cavalo não foram conferidos em imagem.
 - Em preto, quatro roupas têm quase o mesmo contorno: Azul do Vale, Discreta, Luto e Manto.
-- As mãos dela ainda são simples e as pregas das saias, um pouco duras.
+- As mãos não fecham: os dedos têm uma pose só, curvada e solta.
 - A trança de ninguém está penteada para trás, sem a risca torta de lado da folha.
 
 ## Desempenho (22/12/2026)

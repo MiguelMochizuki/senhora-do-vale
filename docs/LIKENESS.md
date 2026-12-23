@@ -12,23 +12,23 @@ Só é preciso para mudar um modelo. Os GLB em assets/characters são substituí
 
 ```powershell
 $b = "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
-& $b --background --factory-startup --python-exit-code 1 --python tools/costume.py
+& $b --background --factory-startup --python-exit-code 1 --python tools/hands.py
 ```
 
 | Script | O que gera |
 |---|---|
 | `portrait.py` | Mindinho e Royce; com `--style`, a cabeça e um penteado de Eleonora |
 | `north_faces.py` | rostos do elenco do Norte |
-| `costume.py`, `lords.py` | o vestido azul e os trajes do conselho |
-| `cloth.py` | os ossos desses trajes; rode depois dos dois acima |
-| `limbs.py` | braços e pernas de todos |
+| `lords.py` | os trajes do conselho |
+| `cloth.py` | os ossos desses trajes; rode depois do anterior |
+| `limbs.py`, `hands.py` | braços, pernas e mãos de todos |
 | `eyrie.py`, `winter.py` | o salão do Ninho e o pátio de Winterfell |
 
 Os penteados e vestidos de Eleonora têm um atalho, no Git Bash:
 
 ```bash
 bash tools/blender.sh hair vale rede
-bash tools/blender.sh dress corte luto
+bash tools/blender.sh dress costume corte luto
 ```
 
 Testado no Blender 5.3.1. A API use_nodes emite aviso de descontinuação para o Blender 6. A cabeça usa como origem a cabeça do ator, o vestido usa o tronco e Cape tem pivô próprio.
@@ -46,9 +46,24 @@ Direção de beleza: Bebel. Sem VRoid. A folha dela está em ELEONORA_LOOKS.md e
 - tools/hairstyles.py faz os treze penteados: `portrait.py -- --style sela`. O nome da malha decide o movimento: Waves e Tail soltam aos poucos a partir da raiz, Tie vai inteira com a trança. Uma fita chamada Tail fica presa à cabeça.
 - curtain(), em hairstyles.py, traz as mechas da frente para junto da testa e das têmporas.
 - A pele de Eleonora usa a opção soft de illustration.gdshader: a luz passa aos poucos, sem faixa dura.
-- tools/wardrobe.py costura as oito roupas da folha e a camisola.
+- tools/wardrobe.py costura as oito roupas da folha e a camisola. O id `costume` é o azul da casa.
+- O aspecto de pano vem de duas partes. `weave()`, em tools/cloth.py, grava em cada vértice os metros de tecido e quanta luz entra na dobra. shaders/illustration.gdshader usa isso para a trama, o amassado, a sombra das pregas e os pontos do bordado.
+- O nome do material escolhe o tecido: Veludo clareia na beirada, Seda brilha, Tule deixa passar a luz, Ouro e Prata viram fio de metal.
+- tools/hands.py modela a mão. Palma e dedos têm materiais separados, para a luva sem dedos.
 - Em tools/hairstyles.py, `combed()` mede a superfície do cabelo já penteado e `hugged()` deita uma trança sobre ela. Use os dois para qualquer enfeite novo: com altura fixa, a trança flutua no alto da cabeça.
 - shaders/hair.gdshader dá o brilho e depende das tangentes exportadas. shaders/sheer.gdshader faz o tule e o blush.
+
+## Semelhança do cabelo com a folha
+
+tools/hair_likeness.py faz com o cabelo o que a seção seguinte faz com o rosto. Rosto, roupa e fundo são apagados, e três redes de imagens gerais comparam só o cabelo.
+
+| Rede | Parâmetros | Origem e licença |
+|---|---|---|
+| DINOv2 base | 86,6 milhões | `Xenova/dinov2-base`, Apache 2.0 |
+| CLIP ViT-B/32, parte visual | 87,8 milhões | `Xenova/clip-vit-base-patch32`, MIT |
+| ResNet50 v2 | 25,6 milhões | ONNX Model Zoo, `resnet50-v2-7.onnx`, Apache 2.0 |
+
+Os arquivos ficam em build/modelos, como dinov2.onnx, clip.onnx e resnet50.onnx, fora do Git e do jogo. Contra o cabelo neutro, os outros desenhos da mesma folha fazem 90,1% e 96,2%: esse é o teto prático. O penteado "Meio preso em ondas" foi de 71,7% para 85,0%. Como no rosto, o número ajuda a escolher e a imagem decide.
 
 ## Semelhança com a folha
 

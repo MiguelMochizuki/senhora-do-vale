@@ -225,3 +225,14 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - **Implementado, conferido em imagem.** Olho com globo de verdade, íris sob a córnea e pálpebras com espessura. Antes era pintado sobre a pele.
 - **Implementado, conferido em imagem.** Rosto cheio, bochechas redondas e traços suaves, contra o aspecto macilento.
 - **Rosto inicial aprovado em 22/12/2026.** Rosto e penteado refeitos pela folha de expressões. O penteado ainda aguarda opinião. A meta de 99,5% não foi atingida e não é possível: veja LIKENESS.md.
+
+## Cabelo, vestidos e mãos (22/12/2026, noite)
+
+- **Implementado, conferido em imagem.** Penteado "Meio preso em ondas" refeito pela folha: testa aberta, risca fina, laterais presas em ondas e fios soltos. A semelhança é medida só no cabelo, com três redes: veja LIKENESS.md.
+- **Implementado, conferido em imagem.** Azul da casa refeito pela folha: painel marfim, videiras em relevo, gola aberta, manta franzida e falcão de prata.
+- **Implementado, conferido em imagem.** Lavanda da corte com bordado só no decote e no alto do braço e mangas de tule até o chão. Azul do banquete com plumas de prata, pérolas e uma cauda de chiffon sobre o veludo.
+- **Implementado, conferido em imagem.** Mãos modeladas, com unhas e anel, para todos os personagens.
+- **Implementado, conferido em imagem.** Tecido com trama, amassado, sombra nas dobras e brilho próprio em todas as roupas.
+- **Corrigido.** Peças costuradas pelo avesso ficavam sem luz, porque o shader virava a normal duas vezes.
+- **Implementado e testado.** Os três vestidos com o penteado novo: nenhum fio entra na capa, que antes entrava 6 mm correndo.
+- **Aprovado pela Bebel em 22/12/2026.** Os três vestidos. A suíte inteira passou.
