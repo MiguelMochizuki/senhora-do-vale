@@ -1,6 +1,6 @@
 extends RefCounted
 ## What Eleonora can wear, after docs/ELEONORA_LOOKS.md. Dresses come from
-## tools/wardrobe.py (and costume.py for the first), hairstyles from
+## tools/wardrobe.py, hairstyles from
 ## tools/hairstyles.py. The two choices live in the save as "vestido" and
 ## "penteado"; any dress goes with any hairstyle, "par" is the suggestion.
 ##

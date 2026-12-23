@@ -26,7 +26,7 @@ def fabric(name, color):
     shader = mat.node_tree.nodes.get("Principled BSDF")
     shader.inputs["Base Color"].default_value = tuple((c/255)**2.2 for c in bytes.fromhex(color))+(1,)
     metal = name.startswith(("Prata", "Ouro"))
-    shader.inputs["Metallic"].default_value = .55 if metal else 0
+    shader.inputs["Metallic"].default_value = .55 if metal else .15 if name.startswith("Broche") else 0
     shader.inputs["Roughness"].default_value = .5
     return mat
 
@@ -110,7 +110,8 @@ class Gown:
     def at(self, a, z, lift=0.0):
         """Point at angle a (0 in front, towards her left) and height z."""
         w, d, off, fold = self.size(z)
-        ripple = fold*cos(self.pleats*a+1.1*sin(3*a)+z)
+        # Cloth hangs in round tubes with sharp valleys between them.
+        ripple = fold*(2*abs(cos((self.pleats*a+1.1*sin(3*a)+z)/2))-1)*(.82+.18*sin(5*a+1))
         x, y = (w+ripple+lift)*sin(a), -(d+ripple+lift)*cos(a)-off
         if self.train and z < -.45:
             s = ((-.45-z)/.347)**1.7*max(0, -cos(a))**1.3
@@ -156,10 +157,12 @@ class Gown:
             side = (after-before).cross(out)
             side = side.normalized() if side.length > 1e-9 else Vector((0, 0, 1))
             w = width/2*(sin(pi*min(1, max(0, .06+.94*k/n)))**.6 if taper else 1)
-            verts.extend([p-side*w, p+side*w])
+            # The middle stands above the edges, as couched thread does.
+            verts.extend([p-side*w, p+out*min(.0022, .45*w), p+side*w])
         for k in range(n):
-            faces.append((base+2*k, base+2*k+1, base+2*k+3, base+2*k+2))
-            dyes.append(dye)
+            for q in (0, 1):
+                faces.append((base+3*k+q, base+3*k+q+1, base+3*k+q+4, base+3*k+q+3))
+                dyes.append(dye)
 
     def ring(self, z, width, dye, lift=.004, dip=0.0, n=120):
         self.trace(lambda t: (tau*t-pi, z-dip*exp(-abs((tau*t-pi)/.30))), width, dye, lift, n, loop=True)
@@ -170,13 +173,15 @@ class Gown:
         base = len(verts)
         for k in range(7):
             t = k/6
-            s = wide*sin(pi*t)**.8
-            for q in (-s, s):
+            s = max(.0004, wide*sin(pi*t)**.8)
+            for q in (-s, 0, s):
                 along, across = long*(t-.5), q
-                verts.append(self.at(a+(along*sin(tilt)+across*cos(tilt))/w, z+along*cos(tilt)-across*sin(tilt), lift))
+                high = 0 if q else min(.0024, .5*s)
+                verts.append(self.at(a+(along*sin(tilt)+across*cos(tilt))/w, z+along*cos(tilt)-across*sin(tilt), lift+high))
         for k in range(6):
-            faces.append((base+2*k, base+2*k+1, base+2*k+3, base+2*k+2))
-            dyes.append(dye)
+            for q in (0, 1):
+                faces.append((base+3*k+q, base+3*k+q+1, base+3*k+q+4, base+3*k+q+3))
+                dyes.append(dye)
 
     def curl(self, a, z, size, flip, dye, width=.0055, lift=.0045):
         """A curl of wind: a tail that winds into a spiral."""
@@ -230,7 +235,7 @@ def cape(bottom, wide, back, dye, gap=0.0, folds=1.0, n=128):
     def point(u, v):
         s = 2*u-1
         width = wide-(wide-.239)*v
-        fold = folds*(.029-.016*v)*cos(s*7*pi+.6*v)
+        fold = folds*(.029-.020*v)*(2*abs(cos((s*7*pi+.6*v+.7*sin(3*s))/2))-1)
         return s*width, back-(back-.143)*v-.105*s*s+fold, bottom+(.495-bottom)*v+.13*s*s*(1-v)*min(1, .3-bottom)+.009*sin(11*s)*(1-v)
     grid(n, 80, point, lambda u, v: None if abs(2*u-1) < gap else dye(u, v), False)
     return point
@@ -310,49 +315,6 @@ def buckle(gown, z, dye, wide=.030, tall=.030):
 # --- the outfits ----------------------------------------------------------
 
 
-def banquete():
-    """Midnight velvet with a train, feathers of silver thread."""
-    velvet, deep, silver, chiffon = "Veludo:1d2a5c", "Fundo:131c42", "Prata:d5dbe6", "Tule azul:2c3c80"
-    g = Gown(hem=(.405, .325), fold=1.25, pleats=15, open_neck=True, train=.85)
-    half, level = .112, .455
-    g.sew(lambda a, z: "Pele:"+SKIN if g.bare(a, z, half, level) else (deep if cos(g.pleats*a+1.1*sin(3*a)+z) < -.55 and z < -.02 else velvet))
-    g.neckline(half, level, silver, .009)
-    # Small feathers of silver thread at the neckline and over the hem.
-    for k in range(13):
-        x = -.104+.208*k/12
-        g.leaf(g.turn(x, level-.022), level-.022, .034, .0052, .75*x/.104, silver)
-    for s in (-1, 1):
-        for k in range(3):
-            g.leaf(s*g.turn(half+.014, .47+.02*k), .468+.020*k, .026, .0045, s*.9, silver)
-    count = 84
-    for k in range(count):
-        a = tau*k/count-pi
-        g.leaf(a, -.705+.012*(k % 2), .078, .0052, .42*(1 if k % 2 else -1), silver)
-        g.leaf(a+tau/count/2, -.650, .036, .0034, .30*(-1 if k % 2 else 1), silver)
-    g.ring(-.775, .008, silver, .006)
-    for s in (-1, 1):
-        g.trace(lambda t: (s*(.10+.52*t), -.02+.46*t-.10*sin(pi*t)), .004, deep, .003, 30)
-    # A belt of links that falls to a point.
-    for k in range(44):
-        a = tau*k/44-pi
-        z = .108-.060*exp(-abs(a/.30))
-        g.leaf(a, z, .021, .0062, pi/2, silver, .008)
-    for k in range(5):
-        ball(g.at(0, .030-.030*k, .008), (.0055, .004, .011), silver, 8, 5)
-    flush("Robe")
-    for s in (-1, 1):
-        back = lambda a: .34*(.5-.5*cos(a))**1.4
-        rows = [(.004, .062, .064), (-.05, .062, .066), (-.12, .072, .084), (-.20, .088, .112), (-.27, .098, .128)]
-        sleeve(None, s, rows, chiffon, 40, .05, 9, (.016, .02), back)
-        k = lambda a: Vector((s*.016+.098*(1+.05*cos(9*a))*sin(a)*s, -.128*(1+.05*cos(9*a))*cos(a)+.02, -.27-back(a)))
-        for i in range(40):
-            p, q = k(tau*i/40), k(tau*(i+1)/40)
-            base = len(verts)
-            verts.extend([p, q, q+Vector((0, 0, .010)), p+Vector((0, 0, .010))])
-            faces.append((base, base+1, base+2, base+3)), dyes.append(silver)
-        flush("SleeveElbow"+("A" if s < 0 else "B"))
-
-
 class Tube(Gown):
     """An upper sleeve, to be sewn on like a gown: a tube round the arm."""
 
@@ -364,7 +326,8 @@ class Tube(Gown):
         return self.rx, self.ry, 0, 0
 
     def at(self, a, z, lift=0.0):
-        return Vector((self.side*(self.rx+lift)*sin(a), -(self.ry+lift)*cos(a), z))
+        rx, ry = self.size(z)[:2]
+        return Vector((self.side*(rx+lift)*sin(a), -(ry+lift)*cos(a), z))
 
 
 def wing(gown, a, z, side, size, dye, lift=.0045):
@@ -381,58 +344,180 @@ def wing(gown, a, z, side, size, dye, lift=.0045):
     gown.trace(lambda t: (a+side*size*arm(t)[0]/w, z+size*arm(t)[1]), size*.075, dye, lift+.0026, 24, taper=True)
 
 
-def corte():
-    """Lavender bliaut: low belt, fine pleats, open sleeves to the floor."""
-    velvet, seam, silver, lined = "Veludo lavanda:9a96ae", "Costura:7d7894", "Prata:e0e3ec", "Forro cinza:c4c9d4"
-    # A bliaut: long fitted body, low belt, a skirt of many fine pleats.
-    g = Gown(hem=(.350, .285), waist=.97, fold=1.35, pleats=26, open_neck=True)
-    half, level = .106, .448
-    g.sew(lambda a, z: "Pele:"+SKIN if g.bare(a, z, half, level) else (seam if cos(26*a+1.1*sin(3*a)+z) < -.70 and z < -.03 else velvet), 260)
-    # Embroidery only at the neckline: two wings that meet under a stone.
-    g.neckline(half, level, silver, .013)
+PUFF = [(.0800, .004, .004), (.0770, .024, .024), (.0660, .047, .047), (.0440, .068, .068), (.0100, .080, .080), (-.040, .083, .084),
+        (-.100, .076, .077), (-.170, .068, .069), (-.236, .064, .065)]
+
+
+def puff(side, dye):
+    """An upper sleeve gathered over the shoulder, down to the elbow."""
+    arm = Fitted(side, PUFF)
+
+    def point(u, v):
+        z = .080-.316*v
+        crown = max(0, 1-abs(z-.012)/.085)
+        return arm.at(tau*u, z, .0045*crown*(2*abs(cos(9*tau*u))-1))
+    grid(108, 34, point, dye)
+
+
+def undersleeve(side, dye, metal):
+    """A close sleeve from elbow to wrist, edged at the cuff."""
+    lower = Fitted(side, [(.03, .040, .041), (.012, .055, .056), (-.03, .065, .065), (-.09, .066, .064), (-.150, .057, .056), (-.244, .0500, .049)])
+    grid(44, 28, lambda u, v: lower.at(tau*u, .03-.275*v), dye)
+    for z, wide in ((-.172, .0032), (-.239, .0070)):
+        lower.trace(lambda t: (tau*t-pi, z), wide, metal, .002, 60, loop=True)
+    return lower
+
+
+def banquete():
+    """Midnight velvet under a train of chiffon, feathers of silver thread."""
+    velvet, silver, chiffon, pearl = "Veludo:2a3354", "Prata:9ca3b3", "Tule azul:4a5c98", "Pedra:eef0f4"
+    g = Gown(hem=(.405, .325), fold=1.25, pleats=15, open_neck=True, train=.85)
+    half, level = .112, .455
+    g.sew(lambda a, z: "Pele:"+SKIN if g.bare(a, z, half, level) else velvet, 240)
+    g.neckline(half, level, silver, .007)
+    # Plumage lies round the neckline in two rows, longest in the middle.
+    for row in range(2):
+        for k in range(17):
+            x = (-.104+.208*k/16)*(1-.10*row)
+            long = (.050-.012*row)*(1-.35*abs(x)/.104)
+            g.leaf(g.turn(x, level-.03), level-.010-.022*row-long/2, long, .0050, .85*x/.104, silver, .0045+.001*(1-row))
     for s in (-1, 1):
-        wing(g, 0, .392, s, .092, silver)
-    ball(g.at(0, .402, .008), (.0085, .006, .012), "Pedra:e8eefb", 10, 6)
-    # Laced down both sides, over a paler gap, as the bliaut was.
+        for k in range(5):
+            g.leaf(s*g.turn(half+.012, .47+.012*k), .462+.013*k, .030, .0045, s*(1.0+.10*k), silver)
+        # The seams that shape the body, in thin thread.
+        g.trace(lambda t: (s*(.12+.50*t), .060+.380*t-.05*sin(pi*t)), .0032, silver, .003, 50)
+    for k in range(9):
+        # A spray of feathers falls down the front and thins out.
+        for s in (-1, 1):
+            z = .372-.029*k
+            g.leaf(s*(.052-.0045*k)/g.size(z)[0]*.55, z, .034-.0018*k, .0036, s*(2.75-.03*k), silver)
+        ball(g.at(0, .384-.029*k, .004), (.0026-.0001*k,)*3, pearl, 8, 6)
+    # Over the hem the feathers lie thick, then rise and scatter into stars.
+    for row, (count, long, wide) in enumerate(((78, .100, .0060), (70, .080, .0050), (56, .060, .0042), (40, .046, .0034), (26, .036, .0028))):
+        for k in range(count):
+            a = tau*(k+.5*(row % 2))/count-pi
+            loose = .012*row
+            g.leaf(a+rng.uniform(-loose, loose), -.722+.082*row+rng.uniform(-loose, loose), long, wide, rng.uniform(-.10, .10)*(1+row)+.16*(1 if k % 2 else -1), silver)
+    for k in range(120):
+        a, t = tau*rng.random(), rng.random()**1.5
+        ball(g.at(a, -.36+.36*t, .002), (.0021-.0008*t,)*3, pearl, 6, 5)
+    g.ring(-.788, .009, silver, .004)
+    # A belt of links that falls to a point.
+    for k in range(52):
+        a = tau*k/52-pi
+        z = .108-.060*exp(-abs(a/.30))
+        g.leaf(a, z, .018, .0050, pi/2, silver, .007)
+        if k % 2:
+            ball(g.at(a+tau/104, .108-.060*exp(-abs((a+tau/104)/.30)), .010), (.0032,)*3, pearl, 8, 6)
+    for k in range(6):
+        ball(g.at(0, .034-.026*k, .008), (.0045, .004, .0085) if k % 2 else (.0034,)*3, pearl if k % 2 else silver, 8, 6)
+    # The second train: chiffon from the back of the waist, over the velvet.
+    def veil(u, v):
+        a = pi+(u-.5)*2*1.25
+        z = .085-.870*v
+        return g.at(a, z, .010+.030*v+.010*v*cos(22*a))
+    grid(96, 40, veil, chiffon, False)
+    for u in (0, 1):
+        cord(lambda t: veil(u, t), .0032, silver, 80)
+    cord(lambda t: veil(t, 1), .0040, silver, 160)
+    flush("Robe")
+    for s in (-1, 1):
+        name = "A" if s < 0 else "B"
+        puff(s, velvet)
+        epaulet = Fitted(s, PUFF)
+        for row in range(2):
+            for k in range(16):
+                epaulet.leaf(tau*(k+.5*row)/16, .020-.034*row, .050, .0052, 0, silver, .008-.001*row)
+        flush("SleeveArm"+name)
+        lower = undersleeve(s, velvet, silver)
+        for k in range(12):
+            lower.leaf(tau*k/12, -.205, .046, .0048, .12*(1 if k % 2 else -1), silver, .003)
+        back = lambda a: .36*(.5-.5*cos(a))**1.4
+        rows = [(.004, .064, .066), (-.05, .066, .070), (-.12, .076, .088), (-.20, .092, .116), (-.27, .104, .134)]
+        sleeve(None, s, rows, chiffon, 64, .09, 13, (.016, .02), back)
+        rim = lambda t: Vector((s*.016+.104*(1+.09*cos(13*tau*t))*sin(tau*t)*s, -.134*(1+.09*cos(13*tau*t))*cos(tau*t)+.02, -.27-back(tau*t)))
+        cord(rim, .0034, silver, 120)
+        cord(lambda t: Vector((s*.066*sin(tau*t), -.068*cos(tau*t), .004)), .0060, silver, 48)
+        flush("SleeveElbow"+name)
+
+
+def corte():
+    """Lavender velvet, plain but for the neckline and the upper arm."""
+    velvet, silver, lined, gauze = "Veludo lavanda:a29eb4", "Prata:989eab", "Seda cinza:a5a2b4", "Tule lavanda:bdb6d2"
+    pearl = "Pedra:eceef4"
+    g = Gown(hem=(.350, .285), waist=.97, fold=1.35, pleats=22, open_neck=True)
+    half, level = .106, .448
+    g.sew(lambda a, z: "Pele:"+SKIN if g.bare(a, z, half, level) else velvet, 264)
+    g.neckline(half, level, silver, .008)
+    g.neckline(half+.010, level-.010, silver, .0035)
+    # Wind and cloud: scrolls that gather under a pale stone.
+    for s in (-1, 1):
+        def gust(t):
+            x = .118*(1-t)**1.15+.004
+            z = .425-.150*t-.018*sin(tau*t)
+            return s*g.turn(min(x, .15), z), z
+        g.trace(gust, .0060, silver, .004, 70, taper=True)
+        for k, (t, size) in enumerate(((.06, .015), (.24, .019), (.42, .018), (.60, .015), (.78, .011))):
+            a, z = gust(t)
+            g.curl(a+s*.004, z-size*.55, size, -s, silver, .0042)
+            g.curl(a-s*.10, z+size*1.05, size*.72, s, silver, .0034)
+            g.leaf(a+s*.07, z+.004, .030-.002*k, .0042, s*1.2, silver)
+            ball(g.at(a-s*.05, z-.004, .003), (.0024,)*3, pearl, 8, 6)
+    ball(g.at(0, .262, .007), (.0085, .006, .0125), pearl, 14, 9)
+    g.trace(lambda t: (.013/g.size(.262)[0]*sin(tau*t), .262+.0175*cos(tau*t)), .0040, silver, .006, 28, loop=True)
+    for k in range(3):
+        ball(g.at(0, .235-.013*k, .004), (.0030-.0006*k,)*3, pearl, 8, 6)
+    # Laced down both sides over a paler gap.
     for s in (-1, 1):
         side = s*1.95
         g.trace(lambda t: (side, .075+.300*t), .020, lined, .003, 40)
-        for k in range(9):
-            z = .085+.031*k
+        for k in range(12):
+            z = .085+.0235*k
             d = g.size(z)[1]
             for q in (-1, 1):
-                g.trace(lambda t: (side+q*(.014-.028*t)/d, z+.031*t), .0050, silver, .006+.001*(q > 0), 5)
-        for q in (-1, 1):
-            g.trace(lambda t: (side+(q*.006+.012*q*t)/.11, .085-.120*t), .0046, silver, .009, 10)
-    # The long belt: once round the waist, once low on the hips, and down.
-    g.ring(.098, .014, silver, .006)
-    g.ring(.030, .017, silver, .008, .052)
-    ball(g.at(0, -.026, .012), (.015, .008, .017), silver, 12, 6)
+                g.trace(lambda t: (side+q*(.014-.028*t)/d, z+.0235*t), .0032, silver, .005+.001*(q > 0), 5)
+    # A thin belt low on the hips, knotted, with two falling ends.
+    belt = lambda t: (tau*t-pi, .045-.062*exp(-abs((tau*t-pi)/.42)))
+    g.trace(lambda t: (belt(t)[0], belt(t)[1]+.004*sin(60*pi*t)), .0050, silver, .008, 240, loop=True)
+    g.trace(lambda t: (belt(t)[0], belt(t)[1]-.004*sin(60*pi*t)), .0050, silver, .008, 240, loop=True)
+    ball(g.at(0, -.018, .013), (.0110, .0070, .0140), pearl, 14, 9)
+    g.trace(lambda t: (.0165/g.size(-.018)[0]*sin(tau*t), -.018+.0195*cos(tau*t)), .0050, silver, .011, 28, loop=True)
     for s in (-1, 1):
-        g.trace(lambda t: (s*(.020+.030*t+.006*sin(5*t))/g.size(-.03-.42*t)[0], -.03-.42*t), .012, silver, .012, 40)
-        ball(g.at(s*.050/g.size(-.45)[0], -.462, .014), (.007, .006, .014), silver, 8, 5)
+        fall = lambda t: (s*(.010+.030*t+.005*sin(5*t))/g.size(-.03-.42*t)[0], -.036-.42*t)
+        g.trace(fall, .0060, silver, .010, 60)
+        for k in range(1, 7):
+            ball(g.at(*fall(k/7), .013), (.0034,)*3, pearl, 8, 6)
+        ball(g.at(*fall(1), .012), (.0055, .005, .013), silver, 10, 7)
     flush("Robe")
     for s in (-1, 1):
-        # Velvet close to the arm, embroidered high up and nowhere else.
-        arm = Tube(s, .071, .073)
-        grid(40, 24, lambda u, v: arm.at(tau*u, -.020-.225*v), velvet)
-        for z in (-.052, -.142):
-            arm.trace(lambda t: (tau*t-pi, z), .0085, silver, .003, 60, loop=True)
-        for k in range(7):
-            a = tau*k/7
-            arm.leaf(a, -.097, .076, .0105, .42, silver, .003)
-        flush("SleeveArm"+("A" if s < 0 else "B"))
-        # Cut in a circle: short in front, almost to the floor behind.
-        def fall(u, v, inset):
+        name = "A" if s < 0 else "B"
+        puff(s, velvet)
+        arm = Fitted(s, PUFF)
+        for z, wide in ((-.070, .0060), (-.082, .0030), (-.158, .0030), (-.170, .0060)):
+            arm.trace(lambda t: (tau*t-pi, z), wide, silver, .004, 72, loop=True)
+        for k in range(8):
+            a = tau*k/8
+            arm.curl(a, -.112, .0155, 1 if k % 2 else -1, silver, .0040, .005)
+            arm.leaf(a+.30, -.138, .030, .0045, 1.0 if k % 2 else -1.0, silver, .005)
+            ball(arm.at(a+.39, -.106, .005), (.0024,)*3, pearl, 8, 6)
+        flush("SleeveArm"+name)
+        lower = undersleeve(s, lined, silver)
+        for k in range(11):
+            ball(lower.at(pi*.5, -.075-.0145*k, .002), (.0036, .0036, .0036), pearl, 8, 6)
+        flush("SleeveElbow"+name)
+
+        # Gauze cut in a circle: short in front, almost to the floor behind.
+        def fall(u, v):
             a = tau*u
             back = (.5-.5*cos(a))**1.7
             long = .085+.845*back
-            r = 1+.075*v*cos(9*a)
-            rx, ry = .068+.034*v**.8-inset, .070+.085*v**.8-inset
-            return s*(rx*r*sin(a)+.018*v), -ry*r*cos(a)+.050*v, .030-long*v
-        grid(72, 30, lambda u, v: fall(u, v, 0), lambda u, v: silver if v > .985 else velvet)
-        grid(72, 30, lambda u, v: fall(u, v, .004), lined)
-        flush("SleeveHang"+("A" if s < 0 else "B"))
+            r = 1+.13*v*cos(11*a+2*v)
+            rx, ry = .070+.036*v**.8, .072+.088*v**.8
+            return Vector((s*(rx*r*sin(a)+.018*v), -ry*r*cos(a)+.050*v, .030-long*v))
+        grid(110, 36, fall, gauze)
+        cord(lambda t: fall(t, 1), .0040, silver, 160)
+        cord(lambda t: fall(t, 0), .0070, silver, 48)
+        flush("SleeveHang"+name)
 
 
 def viagem():
@@ -440,14 +525,14 @@ def viagem():
     linen, shade, ice, wine, gold = "Linho:efe4cc", "Linho dobra:d9caa9", "Azul-gelo:b4cde0", "Couro vinho:5a1f2b", "Ouro:d8ad5c"
     skirt = Gown(hem=(.330, .275), fold=1.0, pleats=14, bottom=-.70)
     split = lambda a, z: (abs(a) < .10+.42*(-.22-z)/.48 or abs(abs(a)-pi) < .08+.30*(-.22-z)/.48) and z < -.22
-    skirt.sew(lambda a, z: None if z > -.05 or split(a, z) else (shade if cos(14*a+1.1*sin(3*a)+z) < -.6 else linen))
+    skirt.sew(lambda a, z: None if z > -.05 or split(a, z) else linen)
     for s in (-1, 1):
         skirt.trace(lambda t: (s*(.10+.42*t), -.22-.48*t), .010, gold, .003, 30)
         skirt.trace(lambda t: (s*(pi-.08-.30*t), -.22-.48*t), .010, gold, .003, 30)
     # The tunic lies over it, to the middle of the thigh.
     g = Gown(hem=(.44, .37), fold=.7, pleats=10, bottom=-.255)
     front = lambda a, z: abs(a) < .05+.20*max(0, -z)/.25
-    g.sew(lambda a, z: ice if front(a, z) and z < .02 else (ice if z > .588 else (shade if cos(10*a+1.1*sin(3*a)+z) < -.72 and z < .0 else linen)))
+    g.sew(lambda a, z: ice if front(a, z) and z < .02 else (ice if z > .588 else linen))
     g.trace(lambda t: (0, .02+.555*t), .004, shade, .003, 40)
     for s in (-1, 1):
         g.trace(lambda t: (s*(.022+.004*sin(pi*t))/g.size(.02+.52*t)[0], .02+.545*t), .0034, gold, .003, 40)
@@ -554,7 +639,7 @@ def luto():
     silk, soft, cobalt, deep = "Seda celeste:9dbfdc", "Seda sombra:88aecf", "Veludo cobalto:2b4482", "Cobalto fundo:1b3070"
     g = Gown(hem=(.335, .272), waist=1.12, fold=1.1, pleats=13)
     over = lambda z: .62+.16*max(0, -z)
-    g.sew(lambda a, z: cobalt if abs(a) > over(z) and z < .50 else (cobalt if z < -.735 else (soft if cos(13*a+1.1*sin(3*a)+z) < -.62 and z < .05 else silk)))
+    g.sew(lambda a, z: cobalt if abs(a) > over(z) and z < .50 else (cobalt if z < -.735 else silk))
     for s in (-1, 1):
         g.trace(lambda t: (s*over(-.797+1.26*t), -.797+1.26*t), .016, deep, .008, 70)
     flush("Robe")
@@ -614,7 +699,7 @@ def camisola():
     """The nightgown: loose linen to the floor, gathered under a yoke."""
     linen, fold, ribbon, lace_ = "Linho claro:f5eee1", "Linho sombra:ebe3d4", "Fita azul:a9c1de", "Renda:fffaf0"
     g = Gown(hem=(.340, .285), waist=1.24, fold=1.25, pleats=17)
-    g.sew(lambda a, z: fold if cos(17*a+1.1*sin(3*a)+z) < -.66 and z < .30 else linen, 260)
+    g.sew(lambda a, z: linen, 260)
     # Gathered under a yoke, with ribbon run through it.
     g.ring(.330, .012, ribbon, .005, n=140)
     for k in range(44):
@@ -635,15 +720,266 @@ def camisola():
     flush("Robe")
     for s in (-1, 1):
         sleeve("SleeveArm", s, [(.082, .020, .020), (.076, .046, .046), (.050, .072, .074), (.0, .088, .090), (-.09, .086, .088), (-.17, .080, .083), (-.247, .078, .081)],
-               lambda u, v: fold if cos(tau*u*11) < -.7 else linen, 44, .035, 11)
+               linen, 44, .035, 11)
         sleeve(None, s, [(.045, .066, .068), (.010, .079, .082), (-.07, .084, .087), (-.15, .076, .079), (-.198, .048, .047)],
-               lambda u, v: fold if cos(tau*u*11) < -.7 else linen, 44, .03, 11)
+               linen, 44, .03, 11)
         sleeve(None, s, [(-.196, .050, .049), (-.206, .050, .049)], ribbon)
         sleeve("SleeveElbow", s, [(-.204, .048, .047), (-.244, .070, .070)], lace_, 60, .16, 10)
 
 
-OUTFITS = {f.__name__: f for f in (banquete, corte, viagem, winterfell, discreta, luto, manto, camisola)}
-CAPES = {"viagem": (.239, .320, -.170, .797), "discreta": (.239, .435, -.760, .797),
+class Overdress(Gown):
+    """A gown open in front over a kirtle, its edges flat for embroidery."""
+    SKIRT, BODICE = tau*18/256, tau*12/256
+
+    def waist(self, a):
+        """Height of the pointed waist at angle a."""
+        a = (a+pi) % tau-pi
+        return .098-.075*exp(-abs(a)/.26)
+
+    def at(self, a, z, lift=0.0):
+        w, d, off, fold = self.size(z)
+        a_ = (a+pi) % tau-pi
+        ease = lambda x: max(0, min(1, x))**2*(3-2*max(0, min(1, x)))
+        ripple = fold*(2*abs(cos((self.pleats*a_+1.1*sin(3*a_)+z)/2))-1)*ease((abs(a_)-.72)/.30)*(.82+.18*sin(5*a_+1))
+        if z < self.waist(a):
+            inside = 1-ease((abs(a_)-self.SKIRT+tau/256)/(tau/256))
+            deep = ease((self.waist(a)-z)/.10)
+            # The kirtle lies behind the edges and has small folds of its own.
+            ripple += inside*(-.012*deep+.0045*deep*(2*abs(cos(a_*21))-1))+.004*(1-inside)*deep
+        else:
+            ripple += .003
+        return Vector(((w+ripple+lift)*sin(a), -(d+ripple+lift)*cos(a)-off, z))
+
+    def vine(self, a, low, high, sway, size, dye, turns, lift=.004, flip=1):
+        """A climbing stem with a leaf and a tendril at each bend."""
+        wide = lambda z: sway/self.size(z)[0]
+        self.trace(lambda t: (a+flip*wide(low+(high-low)*t)*sin(pi*turns*t), low+(high-low)*t), .0042, dye, lift, 26*turns)
+        for k in range(turns):
+            z = low+(high-low)*(k+.5)/turns
+            s = flip*(1 if k % 2 == 0 else -1)
+            w = self.size(z)[0]
+            self.leaf(a+s*.25*sway/w, z+size*.50, size, size*.24, -s*.75, dye, lift)
+            self.leaf(a-s*.25*sway/w, z+size*.05, size*.80, size*.20, -s*1.25, dye, lift)
+            self.leaf(a+s*(sway+size*.40)/w, z+size*.42, size*.80, size*.20, s*.55, dye, lift)
+            self.leaf(a+s*(sway+size*.45)/w, z-size*.20, size*.62, size*.17, s*1.45, dye, lift)
+
+
+class Fitted(Tube):
+    """A sleeve that follows the arm; rows are (height, across, deep)."""
+
+    def __init__(self, side, rows):
+        """Keeps the rows, from the lowest to the highest."""
+        self.side, self.rows = side, sorted(rows)
+
+    def size(self, z):
+        r = self.rows
+        k = 0
+        while k < len(r)-2 and r[k+1][0] < z:
+            k += 1
+        t = min(1, max(0, (z-r[k][0])/(r[k+1][0]-r[k][0])))
+        return r[k][1]+(r[k+1][1]-r[k][1])*t, r[k][2]+(r[k+1][2]-r[k][2])*t, 0, 0
+
+
+def falcon(place, silver, dark):
+    """The house's falcon at rest, in profile; place(x, z, lift) lies on the cloth."""
+    # She leans back: x and z turn together, tail to the wearer's left.
+    lean = lambda x, z, lift: place(x*.86-z*.51, x*.51+z*.86, lift)
+
+    def plume(x, z, long, wide, turn, lift, dye):
+        base = len(verts)
+        for t, w, up in ((0, .45, .001), (.3, 1, .0028), (.7, .85, .0022), (1, .10, 0)):
+            cx, cz = x+long*t*sin(turn), z-long*t*cos(turn)
+            for q in (-1, 0, 1):
+                verts.append(lean(cx+q*wide*w*cos(turn), cz+q*wide*w*sin(turn), lift+(up if q == 0 else 0)))
+        for n in range(3):
+            for q in (0, 1):
+                faces.append((base+3*n+q, base+3*n+q+1, base+3*n+q+4, base+3*n+q+3))
+                dyes.append(dye)
+
+    def egg(x, z, across, tall, deep, dye, lift=.0):
+        grid(18, 12, lambda u, v: lean(x+across*cos(pi*(v-.5))*cos(tau*u), z+tall*sin(pi*(v-.5)), lift+deep*(1+cos(pi*(v-.5))*sin(tau*u))), dye)
+    for k in range(4):
+        plume(.004+.004*k, -.022, .062-.004*k, .0050, .10+.07*k, .004+.001*k, silver)
+    egg(0, .002, .0165, .034, .0085, silver)
+    egg(-.004, .037, .0115, .0125, .0080, silver, .002)
+    # Hooked beak, dark eye under its brow.
+    egg(-.0150, .0375, .0060, .0036, .0035, dark, .007)
+    egg(-.0195, .0345, .0018, .0036, .0025, dark, .008)
+    egg(-.0080, .0405, .0020, .0020, .0020, dark, .0150)
+    plume(-.0125, .0435, .012, .0013, 1.35, .0175, silver)
+    for row, (count, long, wide) in enumerate(((7, .062, .0042), (6, .038, .0040), (5, .020, .0038))):
+        for k in range(count):
+            f = k/(count-1)
+            plume(-.004+.017*f, .024-.007*f, long*(1-.25*f), wide, .16+.34*f, .0155+.0022*row-.002*f, silver)
+    for k in (-1, 1):
+        plume(-.004+.004*k, -.028, .014, .0017, -.35+.2*k, .009, dark)
+
+
+def costume():
+    """The blue of the Vale: overdress on an ivory kirtle, cape and falcon."""
+    wool, ivory, gold = "Lã azul:8ba0b8", "Seda marfim:e4d6bd", "Ouro antigo:cdb07c"
+    slate, deep, silver, dark = "Lã de inverno:717d92", "Fundo:525e76", "Broche:c9ccd2", "Broche escuro:4f5460"
+    g = Overdress(hem=(.375, .300), fold=1.25, pleats=18, open_neck=True)
+
+    def cloth_at(a, z):
+        if z > .530 or (z > .485 and abs(a) < .62*(z-.485)/.045):
+            return "Pele:"+SKIN
+        return ivory if abs(a) < (g.BODICE if z > g.waist(a) else g.SKIRT) else wool
+    g.sew(cloth_at, 256)
+    # Kirtle: one tall vine in the middle and a slight one on each side.
+    g.vine(0, -.755, .005, .010, .034, gold, 15)
+    for s in (-1, 1):
+        g.vine(s*.27, -.755, -.03, .005, .019, gold, 17, flip=s)
+        # Skirt edges: cord, scrolls, cord.
+        for a, wide in ((g.SKIRT+.030, .0085), (g.SKIRT+.265, .0050)):
+            g.trace(lambda t: (s*a, -.790+(g.waist(a)+.785)*t), wide, gold, .003, 90)
+        g.vine(s*(g.SKIRT+.148), -.735, .055, .013, .027, gold, 17, flip=s)
+        # Bodice: cords along the panel and the seams, vines between them.
+        g.trace(lambda t: (s*(g.BODICE+.015), g.waist(g.BODICE)+(.500-g.waist(g.BODICE))*t), .0070, gold, .003, 50)
+        g.trace(lambda t: (s*(.70-.10*sin(pi*t)), .095+.390*t), .0042, gold, .003, 50)
+        g.vine(s*.50, .115, .44, .007, .021, gold, 8, flip=s)
+    g.vine(0, .055, .480, .008, .025, gold, 10)
+    g.trace(lambda t: (tau*t-pi, g.waist(tau*t-pi)), .0150, gold, .004, 160, loop=True)
+    g.trace(lambda t: (tau*t-pi, g.waist(tau*t-pi)-.013), .0040, gold, .005, 160, loop=True)
+    # Hem: two cords with leaves between them, all the way round.
+    for z, wide in ((-.786, .0100), (-.700, .0045)):
+        g.trace(lambda t: (g.SKIRT+.03+(tau-2*g.SKIRT-.06)*t, z), wide, gold, .003, 300)
+    for k in range(64):
+        a = .80+(tau-1.60)*k/63
+        g.leaf(a, -.742, .052, .0085, .55*(1 if k % 2 else -1), gold, .004)
+        g.leaf(a+.021, -.760, .026, .0055, -.9*(1 if k % 2 else -1), gold, .004)
+
+    # A standing collar, open in front.
+    def collar(u, v, lift=0.0):
+        a = .34-.05*v+(tau-.68+.10*v)*u
+        r = 1+.13*v+lift
+        front = max(0, cos(a))
+        return ((.079*r)*sin(a), -(.074*r)*cos(a)-.004*v, .528+(.074-.012*front)*v)
+    grid(80, 8, collar, wool, False)
+    grid(80, 8, lambda u, v: collar(u, v, -.030), ivory, False)
+    for v in (.02, .98):
+        cord(lambda t: collar(t, v, .012), .0042, gold, 90)
+    for u in (.002, .998):
+        cord(lambda t: collar(u, t, .012), .0042, gold, 12)
+    for k in range(26):
+        u, s = (k+.5)/26, (1 if k % 2 else -1)
+        for lean, middle, long in ((.012, .52, .30), (-.010, .34, .20)):
+            blade(lambda x, y: collar(u+s*lean*y+.0062*x*(1+(middle < .5)*-.3), middle+long*y, .022), gold)
+    flush("Robe")
+    for s in (-1, 1):
+        name = "A" if s < 0 else "B"
+        upper = Fitted(s, [(.01, .078, .078), (-.06, .078, .079), (-.12, .073, .074), (-.17, .068, .069), (-.236, .066, .067)])
+        grid(48, 22, lambda u, v: upper.at(tau*u, .01-.246*v), wool)
+        for z, wide in ((-.158, .0060), (-.228, .0085)):
+            upper.trace(lambda t: (tau*t-pi, z), wide, gold, .002, 60, loop=True)
+        for k in range(12):
+            upper.leaf(tau*k/12, -.192, .046, .0068, .5*(1 if k % 2 else -1), gold, .003)
+        flush("SleeveArm"+name)
+        lower = Fitted(s, [(.03, .040, .041), (.012, .055, .056), (-.03, .065, .065), (-.09, .066, .064), (-.150, .057, .056), (-.244, .0500, .049)])
+        grid(44, 28, lambda u, v: lower.at(tau*u, .03-.275*v), wool)
+        for z, wide in ((-.150, .0060), (-.239, .0075)):
+            lower.trace(lambda t: (tau*t-pi, z), wide, gold, .002, 60, loop=True)
+        for k in range(10):
+            lower.leaf(tau*k/10, -.194, .052, .0065, .5*(1 if k % 2 else -1), gold, .003)
+        flush("SleeveElbow"+name)
+
+    # Mantle: gathered into the falcon, its folds fanning over the shoulders.
+    rows = [(.304, .182, .345), (.311, .178, .400), (.308, .166, .458), (.288, .148, .512), (.236, .128, .541), (.178, .114, .546), (.138, .106, .546), (.122, .101, .553)]
+    knot = (.29, .27)
+
+    def wrap(u, v, lift=0.0):
+        a = tau*u
+        k = v*(len(rows)-1)
+        i = min(int(k), len(rows)-2)
+        t = k-i
+        p = [rows[max(0, min(len(rows)-1, i+q))] for q in (-1, 0, 1, 2)]
+        w, d, z = [.5*(2*b+(c-e)*t+(2*e-5*b+4*c-f)*t*t+(3*b-e-3*c+f)*t**3) for e, b, c, f in zip(*p)]
+        x, y = (a-knot[0]+pi) % tau-pi, 1.5*(v-knot[1])
+        far = sqrt(x*x+y*y)
+        near = min(1, far/.60)**1.5*max(0, 1-far/2.9)
+        fan = abs(cos(8.0*(y/(abs(x)+.34))+.9*sin(1.7*x)+.4))
+        r = .0230*near*fan*min(1, 6*v+.35)*min(1, 5*(1-v)+.15)+lift
+        dip = max(0, cos(a-.18))**3
+        return Vector(((w+r)*sin(a), -(d+r)*cos(a)-.020*dip*(1-v), z+.055*dip*(1-v)-.010*dip*v+.6*r*v))
+    grid(160, 44, wrap, lambda u, v: slate)
+    cord(lambda t: wrap(t, .004, .003), .0070, gold, 160)
+    flush("Mantle")
+    pin = wrap(knot[0]/tau, knot[1])
+
+    def perch(x, z, lift):
+        # Solves for the point of the mantle at this x and height.
+        a, v = knot[0], knot[1]
+        for _ in range(12):
+            q = wrap(a/tau, v)
+            a += (pin.x+x-q.x)/.32
+            v += (pin.z+z-q.z)/.42
+        return Vector((pin.x+x, q.y-lift-.002, pin.z+z))
+    falcon(lambda x, z, lift: perch(1.25*x, 1.25*z, 1.25*lift), silver, dark)
+    flush("Falcon")
+    point = cape(-.785, .423, .402, lambda u, v: gold if min(u, 1-u) < .008 or v < .012 or .040 < min(u, 1-u) < .046 or .050 < v < .058
+                 else (deep if min(u, 1-u) < .040 or v < .050 else slate), folds=1.0, n=160)
+    stitched_falcon(point, "Prata:c4c8cf", gold)
+    flush("Cape")
+
+
+def cord(line, width, dye, n):
+    """A round cord along line(t)."""
+    points = [Vector(line(k/n)) for k in range(n+1)]
+    base = len(verts)
+    for k, p in enumerate(points):
+        along = (points[min(n, k+1)]-points[max(0, k-1)]).normalized()
+        side = along.cross(Vector((p.x, p.y, .001))).normalized()
+        up = side.cross(along)
+        verts.extend([p+width/2*(cos(tau*q/6)*side+sin(tau*q/6)*up) for q in range(6)])
+    for k in range(n):
+        for q in range(6):
+            faces.append((base+6*k+q, base+6*k+(q+1) % 6, base+6*k+6+(q+1) % 6, base+6*k+6+q))
+            dyes.append(dye)
+
+
+def blade(surface, dye):
+    """A small leaf on surface(x, y), with x from -1 to 1 and y about 0."""
+    base = len(verts)
+    for k in range(6):
+        w = sin(pi*k/5)**.8
+        verts.extend([Vector(surface(x*w, k/5-.5)) for x in (-1, 1)])
+    for k in range(5):
+        faces.append((base+2*k, base+2*k+1, base+2*k+3, base+2*k+2))
+        dyes.append(dye)
+
+
+def stitched_falcon(cloth_, silver, gold):
+    """The falcon of the Vale with open wings, sewn on the back of a cape."""
+    def on(u, v):
+        x, y, z = cloth_(u, v)
+        return x, y+.004, z
+
+    def feather(start, end, width, dye):
+        du, dv = end[0]-start[0], end[1]-start[1]
+        long = sqrt(du*du+dv*dv)
+
+        def surface(u, v):
+            r = width*(u-.5)*(.22+.78*sin(pi*v))/long
+            return on(start[0]+du*v-dv*r, start[1]+dv*v+du*r*.6)
+        grid(4, 18, surface, dye, False)
+    for s in (-1, 1):
+        for row, (count, near, long) in enumerate(((9, .030, 1.0), (7, .026, .62))):
+            for k in range(count):
+                f = k/(count-1)
+                start = (.5+s*(near+.150*f), .455+.105*sin(pi*.62*f)-.012*row)
+                turn = 1.45-1.25*f
+                reach = long*(.115+.055*f)
+                feather(start, (start[0]+s*reach*cos(turn)*.95, start[1]-reach*sin(turn)*1.15), .024, silver)
+        feather((.5+s*.010, .470), (.5+s*.200, .555), .026, silver)
+        feather((.5+s*.004, .330), (.5+s*.040, .235), .024, silver)
+    feather((.5, .345), (.5, .225), .026, silver)
+    feather((.5, .305), (.5, .530), .062, silver)
+    feather((.5, .500), (.488, .565), .046, silver)
+    feather((.492, .552), (.468, .543), .016, gold)
+
+
+OUTFITS = {f.__name__: f for f in (costume, banquete, corte, viagem, winterfell, discreta, luto, manto, camisola)}
+CAPES = {"costume": (.239, .423, -.785, .797), "viagem": (.239, .320, -.170, .797), "discreta": (.239, .435, -.760, .797),
          "luto": (.239, .430, -.785, .797), "manto": (.239, .395, -.500, .797)}
 
 if __name__ == "__main__":
