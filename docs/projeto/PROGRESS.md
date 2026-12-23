@@ -346,3 +346,11 @@ A pedido de Miguel, os pares fixos deram lugar a uma tática (`combat/tactics.gd
 - **Estrada do Rei:** defender uma carroça baixa um olho dos Bolton. Pode ser deixada depois de uma derrota.
 - **Ninho:** Eleonora acorda ao lado da cama, a câmera respeita o dossel e "Já li" só aparece numa visita sem nada novo.
 - Partidas antigas abrem sem mudança: o registro das paralelas é criado quando falta.
+
+## Nome, versão, instaladores e GitHub (23/12/2026)
+
+- O jogo passou a se chamar Senhora do Vale, na versão 0.1.0. A pasta das partidas manteve o nome antigo, com teste.
+- `tools/version.py` decide o número da versão pelos commits, com oito testes escritos antes do código.
+- Preparo e instalador do Windows testados. No Ubuntu, a partir de uma cópia limpa: preparo, quatro testes, instalação e abertura do jogo sem tela. No macOS nada foi testado.
+- A suíte inteira passou em 389 s antes da mudança de nome. Depois dela, a rodada local foi interrompida porque o computador estava ocupado com outro programa: uma partida simulada passou do limite de tempo, e os testes levavam de 2 a 9 vezes mais. Passaram os testes de partidas, contrato das missões, controles e percurso do Ninho. A suíte completa ficou a cargo do GitHub.
+- Repositório privado criado e conferido com um clone novo, idêntico ao local.
