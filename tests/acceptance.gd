@@ -122,6 +122,8 @@ func speak(place: String) -> void:
 
 
 func audience(picks: Array, result: String) -> void:
+	# From her bedside to the carpet, and out.
+	await walk(KEY_D, 0)
 	await walk(KEY_W, -11)
 	await speak("Mindinho")
 	var shown := await converse(picks)
