@@ -674,8 +674,8 @@ def discreta():
 
 def luto():
     """Pale silk under cobalt velvet, with a veil."""
-    silk, cobalt, deep = "Seda celeste:94aec6", "Veludo cobalto:3b4d78", "Cobalto fundo:2a385c"
-    silver, pearl = "Prata:9aa3b4", "Pedra:eef2f7"
+    silk, cobalt, deep = "Seda celeste:8595a3", "Veludo cobalto:353f55", "Cobalto fundo:272f42"
+    silver, pearl = "Prata:8a909b", "Pedra:eef2f7"
     g = Overdress(hem=(.370, .296), fold=1.2, pleats=17, open_neck=True)
     g.sew(lambda a, z: "Pele:"+SKIN if z > .530 or (z > .485 and abs(a) < .62*(z-.485)/.045)
           else (silk if abs(a) < (g.BODICE if z > g.waist(a) else g.SKIRT) else cobalt), 256)
@@ -1061,146 +1061,58 @@ def suffix(side):
 
 
 def realeza():
-    """Royal blue brocade, high collar, a cape on a golden chain."""
-    brocade, velvet, ice, gold, pearl = "Brocado real:405f9c", "Veludo real:2c4374", "Seda gelo:c3cede", "Ouro real:c9a45c", "Pedra:eef0f4"
-    g = Gown(hem=(.385, .305), fold=1.25, pleats=16, open_neck=True)
+    """Slate velvet cut plain: a high collar, one seam of silver and a long cape."""
+    cloth_, velvet, ash, silver, pearl = "Brocado noite:363e4c", "Veludo noite:262c38", "Seda cinza:757b85", "Prata velha:8b8a86", "Pedra:cfccc4"
+    g = Gown(hem=(.385, .305), fold=1.15, pleats=14, open_neck=True)
     neck = Neck(g, .115, .468, 1.0)
-    g.sew(lambda a, z: "Pele:"+SKIN if neck.bare(a, z) else brocade, 256, neck)
-    neck.trim(.0110, gold)
-    # A breastplate of embroidery: two wings open under the collar.
+    g.sew(lambda a, z: "Pele:"+SKIN if neck.bare(a, z) else cloth_, 256, neck)
+    neck.trim(.0080, silver)
+    # Two seams close the bodice in a long point.
+    line = lambda a: .070-.095*exp(-abs(a)/.30)
     for s in (-1, 1):
-        wing(g, 0, .372, s, .125, gold)
-        g.trace(lambda t: (s*(.10+.62*t), .062+.400*t-.03*sin(pi*t)), .0065, gold, .004, 60)
-    for k in range(9):
-        ball(g.at(0, .335-.027*k, .005), (.0048, .0040, .0048), pearl, 10, 7)
-    # Girdle of plates with a long pendant end.
-    line = lambda a: .088-.085*exp(-abs(a)/.30)
-    for d, wide in ((.012, .0045), (-.012, .0045)):
-        g.trace(lambda t: (tau*t-pi, line(tau*t-pi)+d), wide, gold, .006, 160, loop=True)
-    for k in range(40):
-        a = tau*k/40-pi
-        g.leaf(a, line(a), .020, .0065, pi/2, gold, .007)
-    for k in range(13):
-        flower(g, 0, -.030-.034*k, .012, gold, pearl, 4, 0 if k % 2 else pi/4, .008)
-    # Hem of wings, feather by feather.
-    for z, wide in ((-.786, .0110), (-.660, .0050)):
-        g.ring(z, wide, gold, .004, n=300)
-    for k in range(24):
-        a = tau*k/24-pi
-        for s in (-1, 1):
-            for n in range(4):
-                g.leaf(a+s*(.018+.020*n), -.742+.016*n, .066-.007*n, .0070, s*(.30+.24*n), gold, .004+.0006*n)
-        ball(g.at(a, -.752, .005), (.0052,)*3, pearl, 8, 6)
-    stand(velvet, ice, gold, .078)
-    for k in range(25):
-        # The chain that holds the cape, from shoulder to shoulder.
-        t = k/24*2-1
-        a = g.turn(.150, .47)*t
-        g.leaf(a, .488-.062*(1-t*t), .017, .0052, pi/2-.55*t, gold, .012)
-    for s in (-1, 1):
-        flower(g, s*g.turn(.158, .485), .486, .028, gold, pearl, 8, 0, .012)
+        g.trace(lambda t: (s*(.03+.50*t), -.010+.455*t-.03*sin(pi*t)), .0045, silver, .004, 60)
+    g.trace(lambda t: (tau*t-pi, line(tau*t-pi)), .0075, silver, .005, 160, loop=True)
+    g.ring(-.784, .0060, silver, .004, n=300)
+    stand(velvet, ash, silver, .078, leaves=False)
     flush("Robe")
     for s in (-1, 1):
-        puff(s, brocade)
+        puff(s, cloth_)
         arm = Fitted(s, PUFF)
-        for k in range(9):
-            # Bands of velvet over the shoulder, firm as a uniform.
-            a = tau*k/9
-            arm.trace(lambda t: (a, .060-.180*t), .0095, velvet, .0075, 24)
-            arm.trace(lambda t: (a, .060-.180*t), .0030, gold, .0095, 24)
-        for z in (-.124, -.146, -.230):
-            arm.trace(lambda t: (tau*t-pi, z), .0065, gold, .005, 60, loop=True)
-        for k in range(14):
-            arm.leaf(tau*k/14, -.186, .052, .0062, .45*(1 if k % 2 else -1), gold, .004)
+        arm.trace(lambda t: (tau*t-pi, -.228), .0060, silver, .004, 60, loop=True)
         flush("SleeveArm"+suffix(s))
-        lower = undersleeve(s, velvet, gold)
-        for k in range(12):
-            lower.leaf(tau*k/12, -.205, .048, .0062, .45*(1 if k % 2 else -1), gold, .003)
-        for k in range(8):
-            ball(lower.at(pi*.5, -.045-.0155*k, .002), (.0038,)*3, pearl, 8, 6)
+        undersleeve(s, velvet, silver)
         flush("SleeveElbow"+suffix(s))
-    trim = lambda u, v: gold if min(u, 1-u) < .008 or v < .012 or .052 < min(u, 1-u) < .058 or .064 < v < .072 else (ice if min(u, 1-u) < .052 or v < .064 else velvet)
+    trim = lambda u, v: silver if min(u, 1-u) < .006 or v < .008 else velvet
+    # The falcon is there for whoever comes close: dark on dark.
     point = cape(-.785, .423, .402, trim, folds=1.0, n=160)
-    stitched_falcon(point, gold, gold)
+    stitched_falcon(point, "Tom sobre tom:39414f", silver)
     flush("Cape")
-
-    # A yoke over the shoulders, where the cape hangs and the hair rests.
-    rows = [(.306, .184, .350), (.312, .180, .400), (.308, .166, .458), (.288, .148, .512), (.236, .128, .541), (.178, .114, .546), (.138, .106, .546), (.122, .101, .553)]
-
-    def yoke(u, v, lift=0.0):
-        a = 1.36+(tau-2.72)*u
-        k = v*(len(rows)-1)
-        i = min(int(k), len(rows)-2)
-        w, d, z = [p+(q-p)*(k-i) for p, q in zip(rows[i], rows[i+1])]
-        point_ = max(0, -cos(a))**6*(1-v)
-        return Vector(((w+lift)*sin(a), -(d+lift)*cos(a)+.012*point_, z-.085*point_))
-    grid(150, 40, yoke, velvet, False)
-    cord(lambda t: yoke(t, .004, .002), .0070, gold, 150)
-    for u in (.002, .998):
-        cord(lambda t: yoke(u, t, .002), .0070, gold, 40)
-    for k in range(34):
-        u, s = (k+.5)/34, (1 if k % 2 else -1)
-        blade(lambda x, y: yoke(u+s*.012*y+.0060*x, .105+.115*y, .003), gold)
+    gathered(velvet, silver, (.0, .20))
     flush("Mantle")
 
 
 def vinho():
-    """Wine velvet with circle-cut sleeves that show a rose lining."""
-    velvet, rose, gold, pearl = "Veludo vinho:7a2c40", "Seda rosa:c79298", "Ouro rosa:c79a68", "Pedra:f3e9e2"
+    """Wine almost black, with long open sleeves and a single gold line."""
+    velvet, rose, gold, pearl = "Veludo vinho:43252d", "Seda malva:75595a", "Ouro velho:8f7a5a", "Pedra:c9bfb4"
     g = Gown(hem=(.392, .316), waist=.98, fold=1.3, pleats=17, open_neck=True, train=.45)
     neck = Neck(g, .150, .398, 1.25)
     g.sew(lambda a, z: "Pele:"+SKIN if neck.bare(a, z) else velvet, 256, neck)
-    neck.trim(.0120, gold)
-    neck.trim(.0040, gold, .014)
-    # Roses climb from the girdle to both shoulders.
-    for s in (-1, 1):
-        for k in range(6):
-            t = k/5
-            a = neck.wide*(.10+.86*t)
-            z = neck.edge(a)-.036
-            flower(g, s*a*1.05, z, .0135+.004*sin(pi*t), gold, pearl, 6, k)
-            if k < 5:
-                g.leaf(s*(a+neck.wide*.09), z+.010, .024, .0050, s*.8, gold)
-                g.leaf(s*(a+neck.wide*.09), z-.012, .020, .0044, s*1.7, gold)
-        g.trace(lambda t: (s*(.03+.44*t+.05*sin(pi*t)), .340*(1-t)+.085*t), .0040, gold, .003, 50)
-    for k in range(5):
-        flower(g, 0, .322-.048*k, .0145-.0012*k, gold, pearl, 6, k)
-        for s in (-1, 1):
-            g.leaf(s*.085, .300-.048*k, .027, .0050, s*2.2, gold)
-    line = lambda a: .060-.075*exp(-abs(a)/.34)
-    g.trace(lambda t: (tau*t-pi, line(tau*t-pi)), .0150, gold, .005, 160, loop=True)
-    for k in range(30):
-        a = tau*k/30-pi
-        ball(g.at(a, line(a), .009), (.0036,)*3, pearl, 8, 6)
-    flower(g, 0, -.022, .021, gold, pearl, 8, 0, .012)
-    # Garland over the hem: roses joined by swags of leaves.
-    count = 22
-    for k in range(count):
-        a = tau*k/count-pi
-        flower(g, a, -.640, .024, gold, pearl, 6, k)
-        swag = lambda t: (a+tau/count*t, -.640-.050*sin(pi*t))
-        g.trace(swag, .0040, gold, .003, 16)
-        for n in range(1, 6):
-            q = swag(n/6)
-            for s in (-1, 1):
-                g.leaf(q[0], q[1]+s*.011, .024, .0048, pi/2+s*(.75)-.6*cos(pi*n/6), gold)
-        for n in range(3):
-            g.leaf(a, -.690-.026*n, .028-.005*n, .0050, 0, gold)
-    g.ring(-.787, .0110, gold, .004, n=300)
+    neck.trim(.0085, gold)
+    neck.trim(.0025, gold, .016)
+    # A low girdle, its end falling down the front.
+    line = lambda a: .045-.085*exp(-abs(a)/.34)
+    for d in (-.008, .008):
+        g.trace(lambda t: (tau*t-pi, line(tau*t-pi)+d), .0040, gold, .005, 160, loop=True)
+    flower(g, 0, -.040, .017, gold, pearl, 6, 0, .010)
+    for k in range(9):
+        g.leaf(0, -.082-.032*k, .024, .0045, 0, gold, .006)
+    g.ring(-.787, .0065, gold, .004, n=300)
     flush("Robe")
     for s in (-1, 1):
         arm = Fitted(s, [(.0800, .004, .004), (.0770, .024, .024), (.0660, .046, .046), (.0440, .063, .063), (.0100, .076, .076), (-.040, .077, .078), (-.100, .073, .074), (-.170, .067, .068), (-.236, .064, .065)])
         grid(56, 34, lambda u, v: arm.at(tau*u, .080-.316*v), velvet)
-        for z, wide in ((-.060, .0070), (-.140, .0070)):
-            arm.trace(lambda t: (tau*t-pi, z), wide, gold, .003, 60, loop=True)
-        for k in range(7):
-            flower(arm, tau*k/7, -.100, .0140, gold, pearl, 6, k)
-            for q in (-1, 1):
-                arm.leaf(tau*(k+.5)/7, -.100+q*.012, .026, .0048, pi/2+q*.6, gold)
         flush("SleeveArm"+suffix(s))
-        lower = undersleeve(s, rose, gold)
-        for k in range(9):
-            lower.leaf(tau*k/9, -.206, .040, .0060, 0, gold, .003)
+        undersleeve(s, rose, gold)
         flush("SleeveElbow"+suffix(s))
 
         def fall(u, v, inset=0.0):
@@ -1211,166 +1123,92 @@ def vinho():
             return Vector((s*(rx*r*sin(a)+.018*v), -ry*r*cos(a)+.050*v, .030-(.085+.845*back)*v))
         grid(96, 36, fall, velvet)
         grid(96, 36, lambda u, v: fall(u, v, .004), rose)
-        cord(lambda t: fall(t, 1), .0060, gold, 160)
-        cord(lambda t: fall(t, 0), .0080, gold, 48)
+        cord(lambda t: fall(t, 1), .0040, gold, 160)
+        cord(lambda t: fall(t, 0), .0065, gold, 48)
         flush("SleeveHang"+suffix(s))
 
 
 def lua():
-    """Moon silk, a net of pearls down the front, sleeves and train of gauze."""
-    silk, net, silver, pearl, gauze = "Seda lua:b3b4bd", "Brocado lua:a4a8b6", "Prata:8d94a5", "Pedra:f4f2ee", "Tule lua:dfe3ee"
+    """Moon grey silk that falls straight, under sleeves and train of gauze."""
+    silk, net, silver, pearl, gauze = "Seda lua:8f9197", "Brocado lua:85888f", "Prata velha:74777f", "Pedra:d9d6cf", "Tule lua:b4b7be"
     g = Overdress(hem=(.392, .314), fold=1.2, pleats=16, open_neck=True, train=.60)
     neck = Neck(g, .165, .452, 2.4)
     g.sew(lambda a, z: "Pele:"+SKIN if neck.bare(a, z) else (net if abs(a) < (g.BODICE if z > g.waist(a) else g.SKIRT) else silk), 256, neck)
-    neck.trim(.0120, silver)
-    for k in range(34):
-        a = neck.wide*(2*k/33-1)
-        ball(g.at(a, neck.edge(a)-.013, .005), (.0036,)*3, pearl, 8, 6)
-        ball(g.at(a, neck.edge(a)-.026-.010*(1-abs(2*k/33-1)), .004), (.0022, .0022, .0050), pearl, 8, 6)
-
-    # Threads cross in lozenges, a pearl wherever they meet.
-    def lozenges(low, high, half, rows, lanes):
-        for k in range(rows):
-            z, tall = low+(high-low)*k/rows, (high-low)/rows
-            for n in range(-lanes, lanes):
-                p, q = half*n/lanes, half*(n+1)/lanes
-                if k % 2 == n % 2:
-                    p, q = q, p
-                g.trace(lambda t: (p+(q-p)*t, z+tall*t), .0024, silver, .003, 5)
-                ball(g.at(p, z, .004), (.0030,)*3, pearl, 6, 5)
-    lozenges(.045, .430, .262, 14, 3)
-    lozenges(-.780, .000, .405, 22, 4)
+    neck.trim(.0080, silver)
+    for k in range(25):
+        a = neck.wide*(2*k/24-1)
+        ball(g.at(a, neck.edge(a)-.013, .005), (.0030,)*3, pearl, 8, 6)
     for s in (-1, 1):
-        g.trace(lambda t: (s*(g.SKIRT+.020), -.790+(g.waist(g.SKIRT)+.785)*t), .0110, silver, .003, 90)
-        g.trace(lambda t: (s*(g.BODICE+.012), g.waist(g.BODICE)+(.446-g.waist(g.BODICE))*t), .0085, silver, .003, 50)
-        g.vine(s*(g.SKIRT+.130), -.760, .050, .012, .026, silver, 17, flip=s)
-    g.trace(lambda t: (tau*t-pi, g.waist(tau*t-pi)), .0130, silver, .005, 160, loop=True)
-    for k in range(48):
-        a = tau*k/48-pi
-        ball(g.at(a, g.waist(a), .009), (.0034,)*3, pearl, 8, 6)
-    for k in range(4):
-        ball(g.at(0, .004-.020*k, .012), (.0060-.0008*k, .005, .0085-.001*k), pearl, 10, 7)
-    # Moons, from new to full, round the hem.
-    for k in range(18):
-        a = .82+(tau-1.64)*k/17
-        g.trace(lambda t: (a+.022*sin(tau*t)/g.size(-.72)[0], -.722+.022*cos(tau*t)), .0040, silver, .004, 24, loop=True)
-        ball(g.at(a, -.722, .003), (.0050+.010*abs(sin(pi*k/17)), .003, .0050+.010*abs(sin(pi*k/17))), pearl, 12, 8)
-    g.trace(lambda t: (g.SKIRT+.03+(tau-2*g.SKIRT-.06)*t, -.786), .0100, silver, .003, 300)
+        g.trace(lambda t: (s*(g.SKIRT+.020), -.790+(g.waist(g.SKIRT)+.785)*t), .0055, silver, .003, 90)
+        g.trace(lambda t: (s*(g.BODICE+.012), g.waist(g.BODICE)+(.446-g.waist(g.BODICE))*t), .0050, silver, .003, 50)
+    g.trace(lambda t: (tau*t-pi, g.waist(tau*t-pi)), .0080, silver, .005, 160, loop=True)
+    for k in range(3):
+        ball(g.at(0, .004-.020*k, .012), (.0055-.0008*k, .005, .0080-.001*k), pearl, 10, 7)
+    g.trace(lambda t: (g.SKIRT+.03+(tau-2*g.SKIRT-.06)*t, -.786), .0060, silver, .003, 300)
     overlay(g, gauze, silver, .500, (.012, .045), 1.05, 18)
     flush("Robe")
     for s in (-1, 1):
         puff(s, silk)
         arm = Fitted(s, PUFF)
-        for k in range(18):
-            for n in range(3):
-                ball(arm.at(tau*(k+.5*(n % 2))/18, .030-.030*n, .006), (.0030-.0004*n,)*3, pearl, 6, 5)
-        for z in (-.112, -.226):
-            arm.trace(lambda t: (tau*t-pi, z), .0065, silver, .004, 60, loop=True)
+        arm.trace(lambda t: (tau*t-pi, -.226), .0050, silver, .004, 60, loop=True)
         flush("SleeveArm"+suffix(s))
-        lower = undersleeve(s, silk, silver)
-        for k in range(12):
-            ball(lower.at(tau*k/12, -.205, .002), (.0034,)*3, pearl, 8, 6)
+        undersleeve(s, silk, silver)
         bell(s, gauze, silver, .44)
         flush("SleeveElbow"+suffix(s))
 
 
 def esmeralda():
-    """Emerald silk over golden brocade, ivy climbing everywhere."""
-    silk, cloth_, gold, pearl, gauze = "Seda esmeralda:2f6b55", "Brocado ouro:c4ab78", "Ouro velho:c9a55e", "Pedra:f2ead8", "Tule verde:4f8a74"
+    """Forest green over a darker green, one stem of ivy on each edge."""
+    silk, cloth_, gold, pearl, gauze = "Seda musgo:38463e", "Brocado musgo:2c3832", "Ouro velho:857a5c", "Pedra:c4bda8", "Tule musgo:4d5b52"
     g = Overdress(hem=(.388, .310), fold=1.3, pleats=20, open_neck=True, train=.40)
     half, level = .118, .446
     g.sew(lambda a, z: "Pele:"+SKIN if g.bare(a, z, half, level) else (cloth_ if abs(a) < (g.BODICE if z > g.waist(a) else g.SKIRT) else silk), 256)
-    g.neckline(half, level, gold, .011)
+    g.neckline(half, level, gold, .008)
     for s in (-1, 1):
-        # Two stems of ivy cross each other on either edge.
-        for flip in (-1, 1):
-            g.vine(s*(g.SKIRT+.145), -.770, .055, .017, .030, gold, 13, flip=flip)
-        g.trace(lambda t: (s*(g.SKIRT+.022), -.790+(g.waist(g.SKIRT)+.785)*t), .0120, gold, .003, 90)
-        g.trace(lambda t: (s*(g.BODICE+.014), g.waist(g.BODICE)+(.440-g.waist(g.BODICE))*t), .0090, gold, .003, 50)
-        g.vine(s*.54, .110, .430, .010, .026, gold, 8, flip=s)
-    for k in range(9):
-        # Bows of cord close the front, smaller towards the waist.
-        z = .415-.040*k
-        w = .040-.0022*k
-        for s in (-1, 1):
-            g.leaf(s*w*.55/g.size(z)[0], z, w, .0070-.0003*k, s*1.35, gold, .004)
-        ball(g.at(0, z, .006), (.0045,)*3, pearl, 8, 6)
-    for d, wide in ((.009, .0060), (-.009, .0060)):
-        g.trace(lambda t: (tau*t-pi, g.waist(tau*t-pi)+d), wide, gold, .006, 160, loop=True)
-    for k in range(36):
-        a = tau*k/36-pi
-        ball(g.at(a, g.waist(a), .007), (.0052, .004, .0042), pearl if k % 2 else gold, 8, 6)
-    for k in range(46):
-        a = .95+(tau-1.90)*k/45
-        g.leaf(a, -.735, .070, .0110, .50*(1 if k % 2 else -1), gold)
-        g.leaf(a+.030, -.690, .034, .0060, -.35*(1 if k % 2 else -1), gold)
-    g.trace(lambda t: (g.SKIRT+.03+(tau-2*g.SKIRT-.06)*t, -.786), .0110, gold, .003, 300)
+        g.vine(s*(g.SKIRT+.110), -.770, .050, .013, .024, gold, 13, flip=s)
+        g.trace(lambda t: (s*(g.SKIRT+.022), -.790+(g.waist(g.SKIRT)+.785)*t), .0055, gold, .003, 90)
+        g.trace(lambda t: (s*(g.BODICE+.014), g.waist(g.BODICE)+(.440-g.waist(g.BODICE))*t), .0050, gold, .003, 50)
+    g.trace(lambda t: (tau*t-pi, g.waist(tau*t-pi)), .0085, gold, .006, 160, loop=True)
+    ball(g.at(0, g.waist(0), .010), (.0080, .005, .0100), pearl, 12, 8)
+    g.trace(lambda t: (g.SKIRT+.03+(tau-2*g.SKIRT-.06)*t, -.786), .0065, gold, .003, 300)
     overlay(g, gauze, gold, .085, (.010, .040), 1.25)
-    flush("Robe")
-    for s in (-1, 1):
-        # Two puffs tied with gold, brocade showing between the panes.
-        arm = Fitted(s, [(.0800, .004, .004), (.0770, .026, .026), (.0660, .050, .050), (.0420, .074, .074), (.0050, .088, .088), (-.050, .088, .089),
-                         (-.095, .076, .077), (-.110, .072, .073), (-.150, .080, .081), (-.195, .078, .079), (-.236, .064, .065)])
-        grid(120, 44, lambda u, v: arm.at(tau*u, .080-.316*v, .0040*sin(pi*v)*(2*abs(cos(6*tau*u))-1)),
-             lambda u, v: cloth_ if abs((u*12) % 1-.5) < .17 and .10 < v < .94 else silk)
-        for z in (-.103, -.230):
-            arm.trace(lambda t: (tau*t-pi, z), .0110, gold, .006, 60, loop=True)
-        for k in range(12):
-            ball(arm.at(tau*k/12, -.103, .010), (.0040,)*3, pearl, 8, 6)
-        flush("SleeveArm"+suffix(s))
-        lower = undersleeve(s, silk, gold)
-        for q in (-1, 1):
-            lower.trace(lambda t: (q*(tau*1.5*t), -.030-.200*t), .0036, gold, .003, 90)
-        for k in range(16):
-            lower.leaf(tau*1.5*k/16+.20, -.040-.200*k/16, .024, .0055, .9, gold, .003)
-        flush("SleeveElbow"+suffix(s))
-
-
-def aurora():
-    """Dawn rose: silk under falling tiers of tulle, strewn with blossoms."""
-    silk, blush, gauze, gold, white, pearl = "Seda aurora:c79c99", "Prata rosa:c98f8b", "Tule aurora:e9c3bd", "Ouro claro:cfac7c", "Prata alva:c8bdb8", "Pedra:f6efe8"
-    g = Gown(hem=(.385, .310), waist=.97, fold=1.1, pleats=18, open_neck=True)
-    neck = Neck(g, .172, .446, 2.0)
-    g.sew(lambda a, z: "Pele:"+SKIN if neck.bare(a, z) else silk, 256, neck)
-    neck.trim(.0100, gold)
-    # Three tiers of tulle, each fuller than the one above.
-    for top, low, flare in ((.080, -.300, .034), (.075, -.540, .024), (.070, -.775, .014)):
-        def tier(u, v):
-            a, z = tau*u, top+(low-top)*v
-            return g.at(a, z, .006+flare*v**.8+.010*v*cos(31*a+9*top))
-        grid(200, 26, tier, gauze)
-        cord(lambda t: tier(t, 1), .0030, gold, 240)
-    # Blossoms gather at the neckline and the waist, and fall over the skirt.
-    for k in range(13):
-        a = neck.wide*(2*k/12-1)*.94
-        flower(g, a, neck.edge(a)-.020, .0130+.003*(k % 2), white if k % 2 else blush, pearl if k % 2 else gold, 5, k, .005)
-        g.leaf(a+.05, neck.edge(a)-.040, .020, .0042, .5 if k % 2 else -.5, gold)
-    for s in (-1, 1):
-        for k in range(7):
-            t = k/6
-            flower(g, s*(.62*(1-t)**1.2+.03), .400-.290*t, .0135-.004*t, blush if k % 2 else white, gold, 5, k, .004)
-            g.leaf(s*(.62*(1-t)**1.2+.10), .392-.290*t, .022, .0042, s*.7, gold)
-    g.ring(.090, .024, blush, .006, .030)
-    for d in (-.013, .013):
-        g.ring(.090+d, .0036, gold, .009, .030)
-    for k in range(170):
-        a, t = tau*rng.random(), rng.random()**1.7
-        z = .040-.760*t
-        lift = .012+.034*t
-        flower(g, a, z, rng.uniform(.0095, .0165)*(1.05-.35*t), rng.choice((white, blush, white)), rng.choice((gold, pearl)), 5, 6*rng.random(), lift)
-        if k % 2:
-            g.leaf(a+.06, z-.012, .020, .0045, rng.uniform(-1.5, 1.5), gold, lift)
     flush("Robe")
     for s in (-1, 1):
         puff(s, silk)
         arm = Fitted(s, PUFF)
-        for k in range(9):
-            flower(arm, tau*k/9, -.098, .0135, white if k % 2 else blush, gold, 5, k, .006)
-        arm.trace(lambda t: (tau*t-pi, -.120), .0060, gold, .004, 60, loop=True)
+        arm.trace(lambda t: (tau*t-pi, -.228), .0060, gold, .005, 60, loop=True)
         flush("SleeveArm"+suffix(s))
-        lower = undersleeve(s, silk, gold)
-        for k in range(10):
-            flower(lower, tau*k/10, -.205, .0095, white if k % 2 else blush, gold, 5, k, .003)
+        undersleeve(s, cloth_, gold)
+        bell(s, gauze, gold, .30, 11)
+        flush("SleeveElbow"+suffix(s))
+
+
+def aurora():
+    """Ash rose under one long fall of tulle, with a few blossoms at the neck."""
+    silk, blush, gauze, gold, white, pearl = "Seda cinza-rosa:8a7272", "Prata rosa:96807c", "Tule cinza-rosa:a89290", "Ouro velho:8f7f68", "Prata alva:b3aaa4", "Pedra:d6cec6"
+    g = Gown(hem=(.385, .310), waist=.97, fold=1.1, pleats=18, open_neck=True)
+    neck = Neck(g, .172, .446, 2.0)
+    g.sew(lambda a, z: "Pele:"+SKIN if neck.bare(a, z) else silk, 256, neck)
+    neck.trim(.0070, gold)
+
+    def tier(u, v):
+        a, z = tau*u, .080-.855*v
+        return g.at(a, z, .006+.026*v**.8+.010*v*cos(23*a))
+    grid(200, 40, tier, gauze)
+    cord(lambda t: tier(t, 1), .0030, gold, 240)
+    for k in range(9):
+        a = neck.wide*(2*k/8-1)*.90
+        flower(g, a, neck.edge(a)-.020, .0105+.002*(k % 2), white if k % 2 else blush, pearl, 5, k, .005)
+    g.ring(.090, .018, blush, .006, .030)
+    for d in (-.010, .010):
+        g.ring(.090+d, .0030, gold, .009, .030)
+    flush("Robe")
+    for s in (-1, 1):
+        puff(s, silk)
+        arm = Fitted(s, PUFF)
+        arm.trace(lambda t: (tau*t-pi, -.228), .0050, gold, .004, 60, loop=True)
+        flush("SleeveArm"+suffix(s))
+        undersleeve(s, silk, gold)
         bell(s, gauze, gold, .30, 11)
         flush("SleeveElbow"+suffix(s))
 

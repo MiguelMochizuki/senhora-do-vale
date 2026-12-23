@@ -406,35 +406,37 @@ Fundo claro neutro e liso. Sem texto, letras, logotipos, molduras ou outros pers
 
 Esta parte foi escrita à mão, depois da folha: ao regerar o arquivo com tools/pdf2md.py, copie-a de volta. As frases são de Eleonora e aparecem no guarda-roupa.
 
+Em 23/12/2026 a Bebel pediu cores mais sóbrias e cortes mais simples, no espírito dos guarda-roupas de Padmé Amidala e de Arwen. São inspiração de silhueta e paleta: nenhum figurino foi copiado. O celeste do luto também ficou mais fechado.
+
 ### O brocado real
 
 *“Dizem que governar pesa. O brocado pesa mais, e ninguém me viu curvar.”*
 
-Brocado azul-real com flores no próprio tom, asas douradas no peito, gola alta e capa com o falcão. Penteado: a coroa do Vale.
+Brocado azul-noite com flores no próprio tom, gola alta, uma costura de prata velha e capa com o falcão escuro sobre escuro. Penteado: a coroa do Vale.
 
 ### O vinho das rosas
 
 *“Nesta cor, o vinho derramado não aparece. Num banquete, nem tudo o que se derrama é vinho.”*
 
-Veludo vinho, rosas douradas no decote e na barra, mangas em círculo com forro rosa. Penteado: meio preso em ondas.
+Veludo vinho quase preto, um fio de ouro velho no decote, na cintura e na barra, mangas em círculo com forro malva. Penteado: meio preso em ondas.
 
 ### O marfim da lua
 
 *“Contei as pérolas uma vez, para não responder a um lorde. Ele desistiu antes de mim.”*
 
-Seda clara, rede de pérolas na frente, fases da lua na barra, mangas e cauda de tule. Penteado: a rede de prata.
+Seda cinza-lua sem bordado, pérolas só no decote, mangas e cauda de tule. Penteado: a rede de prata.
 
 ### O verde da hera
 
 *“A hera não pede licença à pedra. Sobe devagar, e um dia é ela que segura a torre.”*
 
-Seda esmeralda sobre brocado dourado, hera bordada e mangas bufantes. Penteado: meio preso em ondas.
+Seda verde-musgo sobre brocado mais escuro, um ramo de hera de cada lado, mangas e cauda de tule. Penteado: meio preso em ondas.
 
 ### O rosa da aurora
 
 *“Acham que é vestido de menina. Deixo que achem, até a hora da conversa.”*
 
-Seda rosa, três camadas de tule e flores que caem da cintura. Penteado: coroa de flores.
+Seda cinza-rosa sob uma queda só de tule, com poucas flores no decote. Penteado: coroa de flores.
 
 ### A camisola de linho
 
