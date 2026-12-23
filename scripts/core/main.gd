@@ -253,7 +253,9 @@ func _physics_process(delta: float) -> void:
 	view.gaze(delta)
 	mission.drive(delta)
 	mission.hud()
-	ui.markers.follow(mission.marks(), mission.nearby(), body, view, delta)
+	var marks := mission.marks()
+	ui.markers.follow(marks, mission.nearby(), body, view, delta)
+	ui.minimap.follow(marks, body, hero.global_rotation.y, view.yaw, delta)
 
 
 ## Walks her from the keys, with the camera behind.

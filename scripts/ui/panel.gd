@@ -27,6 +27,8 @@ var card := PanelContainer.new()
 var hud := Label.new()
 ## The circles over what she can use, gone while a page is open.
 var markers := preload("res://scripts/ui/markers.gd").new()
+## The map in the corner, gone with them.
+var minimap := preload("res://scripts/ui/minimap.gd").new()
 var veil := preload("res://scripts/ui/veil.gd").new()
 var font_size := 20
 ## Whether speech is written little by little.
@@ -58,10 +60,11 @@ func _ready() -> void:
 		part.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		part.hide()
 		add_child(part)
-	markers.font = serif
-	markers.hide()
-	add_child(markers)
-	hud.visibility_changed.connect(func() -> void: markers.visible = hud.visible)
+	for layer: Control in [markers, minimap]:
+		layer.font = serif
+		layer.hide()
+		add_child(layer)
+		hud.visibility_changed.connect(func() -> void: layer.visible = hud.visible)
 	add_child(hud)
 	hud.position = Vector2(32, 26)
 	hud.add_theme_font_size_override("font_size", 21)
