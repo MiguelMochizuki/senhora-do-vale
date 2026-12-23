@@ -61,7 +61,18 @@ As paradas dependem das escolhas da Missão 1:
 - A força é 36 no golpe comum e 46 no terceiro. A dos inimigos é 80% disso. A vida aparece em cinco marcas.
 - Depois de dois golpes seguidos, o inimigo se defende e revida mais rápido. Golpes nesse revide machucam, mas não o interrompem: a saída é aparar ou esquivar.
 - **Impacto de um golpe**, igual para ela e para os inimigos: o jogo para por um instante (hit stop, 0,05 s no inimigo e 0,07 s nela), quem apanha clareia, cambaleia e é empurrado (knockback, de 20 a 55 cm). Depois fica um tempo sem levar outro golpe (i-frames): 0,9 s ela, 0,2 s eles. O terceiro golpe seguido empurra mais.
-- Vêm dois inimigos, mais um por companheiro, até quatro no total. O primeiro é sempre dela.
+- Vêm dois inimigos, mais um por companheiro, até quatro no total. Pelo menos um está sempre atrás dela.
+- **Cada um escolhe o adversário** e reavalia a cada 0,8 s, nunca no meio de um golpe. Pesa a distância, quem o acertou por último, quem cambaleia, quem está fraco e quantos já estão no mesmo alvo. Com companheiros de pé, no máximo dois vão nela.
+- Na vez dele, o inimigo avança; depois do golpe recua e rodeia, pelo lado que nenhum outro ocupa. Só um golpeia Eleonora por vez, e nunca pelas costas.
+- Os companheiros deixam para ela quem ela enfrenta, mas acodem se há mais de um sobre ela ou se ela está com menos de 45 de vida.
+
+| Inimigo | Jeito de lutar |
+|---|---|
+| Corvo de Pedra | ousado, recua pouco |
+| Salteador | procura quem está fraco ou aberto |
+| Desertor | cauteloso; ferido, mantém distância |
+| Caçador de Ramsay | ousado e atento a brechas |
+
 - Ninguém morre em cena: quem perde larga as armas. Se ela cai, a luta recomeça mais fácil: até três derrotas, cada uma dá mais 8 de proteção a ela e deixa os inimigos 0,14 s mais lentos.
 
 ## Winterfell (Missão 3)

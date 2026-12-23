@@ -65,7 +65,7 @@ A taxa fixa (`--fixed-fps`) sincroniza teclas simuladas e física. Use a que a s
 | `guard_test` | em quantos segundos a sentinela denuncia, de perto, de longe, em pé e agachada; audição, procura e volta ao posto | `--shots` |
 | `wall_test` | as escolhas da Missão 4 em 54 estados iniciais e quatro viagens com o teclado, reabrindo em cada parada | `--viagem=0` só o grafo; `1` a `4` uma viagem |
 | `castle_test` | a Missão 5; veja abaixo | |
-| `melee_test` | a luta: parada perde, quem apara vence, a derrota oferece nova luta | `--style=cuidadosa` ou `afobada` joga dez lutas; `--shots` |
+| `melee_test` | a luta: parada perde, quem apara vence, a derrota oferece nova luta, ninguém atravessa a estalagem nem tapa a câmera, e os alvos mudam | `--style=cuidadosa` ou `afobada` joga dez lutas; `--shots` |
 
 O grafo da Missão 5 leva minutos num processo só, por isso é dividido:
 
@@ -85,6 +85,7 @@ Os estados iniciais das Missões 4 e 5 são montados pelos testes, não vêm de 
 | Teste | Confere | Opções |
 |---|---|---|
 | `stage_test` | gestos e rostos citados nos dados existem, todos mostram os mesmos sentimentos, a cena devolve cada um ao lugar, um painel de cada vez | |
+| `presence_test` | quem fala está em cena, visível, perto dela e com o próprio rosto; só ficam sem corpo as vozes que a história pede | `--parte=vale`, `estrada`, `norte`, `muro` ou `castelo` |
 | `wardrobe_test` | toda roupa e todo penteado abrem, e a escolha é gravada | |
 | `face_test` | os sentimentos das falas e as expressões | |
 | `face_room_test` | o ateliê usado como uma pessoa usaria | `--read` reabre em outro processo |

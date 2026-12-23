@@ -316,3 +316,25 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - **Tabuleiro.** Na Missão 1, os dois sentam, movem as peças, levantam e andam.
 - **Cenário.** A estante do Ninho saiu de dentro do pilar. Uma busca por peças sobrepostas nos cenários montados por código não achou outro móvel atravessado; só montes de neve sobre a escada da Muralha, corrigidos. O pátio de Winterfell é um modelo único e foi conferido só em imagem.
 - **Corrigido.** Entrar numa missão sem passar pelo menu deixava as duas câmeras disputando. O fim de uma cena devolvia Theon ao pátio depois de ele entrar na passagem de Winterfell, e a saída não abria.
+
+## Coerência das interações (23/12/2026)
+
+Pedido de Miguel: nenhuma interação pode pressupor alguém ausente. `presence_test` percorre as conversas das cinco missões e compara o nome da fala com os corpos em volta. Segue quase sempre a primeira resposta de cada escolha, então não ouve todas as falas. Na Missão 4 não havia conflito.
+
+- **Ninho.** Robin está no quarto quando ela acorda. Nos Portões, Robin, Mya, Harrold e Lothor esperam a despedida. Mya aparece na fuga.
+- **Estrada.** Nas montanhas, quem espera depende de como ela partiu: Shella, o capitão do Vale ou Mya. Antes, o capitão falava com o rosto de Shella. Com comitiva grande e sem Mya, ninguém a detém.
+- **Winterfell.** A lavadeira, a ajudante e o menino do canil têm corpo e lugar. Ramsay espera na galeria. Theon está onde a lembrança acontece e vai com ela às criptas e à muralha. A lavadeira não fala dele na frente dele. Atrás da porta e atrás da parede, só vozes.
+- **Castelo Negro.** Miguel vem até Harrold quando os dois conversam.
+- **Rostos.** Crianças ganharam rosto de criança; o genérico tinha barba.
+
+## Luta na estalagem (23/12/2026)
+
+Miguel relatou um defeito em um salvamento. Reproduzido numa cópia; três causas em `melee.gd`:
+
+- **Faíscas no meio do campo.** Nasciam na origem da cena, porque o emissor só ia para o lugar depois de entrar nela, e voavam todas para o mesmo lado. Agora saem do encontro das lâminas.
+- **Gente dentro da casa.** Inimigos e companheiros ignoravam as paredes. Agora deslizam ao longo delas.
+- **Luta que escorregava.** Quem lutava com um companheiro recuava sem parar até a borda do campo. Agora a luta fica onde começou.
+
+A pedido de Miguel, os pares fixos deram lugar a uma tática (`combat/tactics.gd`): cada um escolhe o alvo e a posição, e ninguém para entre a câmera e Eleonora. Regras em [GAME_DESIGN](../historia/GAME_DESIGN.md#combate). Em quatro lutas simuladas por caso, quem apara vence os salteadores 4 em 4 com 72 de vida, e quem só ataca, 4 em 4 com 29; contra os desertores, com só Mya ao lado, 3 em 4. São números do jogador simulado; falta gente jogando.
+
+`melee_test` cobre as paredes, o recuo, a troca de alvos e a visão da câmera; os dois primeiros falham no código antigo. As faíscas foram conferidas em imagem, porque não existem sem tela.

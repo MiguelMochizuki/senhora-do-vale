@@ -81,6 +81,7 @@ Nenhuma missão foi jogada do começo ao fim por uma pessoa. Dificuldade e ritmo
 | RF5.1a | Dano não linear: a proteção rende cada vez menos, para ela e para os inimigos | Testado |
 | RF5.1b | Impacto do golpe: pausa curta, clarão, recuo e instante de proteção, para os dois lados | Testado |
 | RF5.2 | Escolta e aliados lutam junto | Testado |
+| RF5.2a | Inimigos e aliados escolhem e trocam de adversário durante a luta, com temperamento por tipo de inimigo | Testado |
 | RF5.3 | Emboscadas na viagem conforme as escolhas | Testado |
 | RF5.4 | Perseguição a cavalo e fuga a pé | Testado |
 | RF5.5 | Socos, agarrões, arco e luta montada | Planejado |
