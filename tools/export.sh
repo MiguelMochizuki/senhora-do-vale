@@ -5,7 +5,7 @@
 # Needs the official export templates of the same Godot version. The results
 # are a gift: never publish them.
 set -u
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 GODOT="${GODOT:-$HOME/Downloads/Godot_v4.8-stable_win64.exe/Godot_v4.8-stable_win64_console.exe}"
 version=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)
 fail() { echo "failed: $1"; grep ERROR build/export.txt; exit 1; }
@@ -25,8 +25,8 @@ for system in "$@"; do
   # An older file left there must not pass for the new one.
   touch build/started
   "$GODOT" --headless --export-release "$preset" "$file" > build/export.txt 2>&1
-  [ -s "$file" ] && [ ! "$file" -ot build/started ] || fail "$file"
-  [ "$system" != macos ] || unzip -qo "$file" -d "$folder" || fail "$file"
+  if [ ! -s "$file" ] || [ "$file" -ot build/started ]; then fail "$file"; fi
+  if [ "$system" = macos ]; then unzip -qo "$file" -d "$folder" || fail "$file"; fi
   "$GODOT" --headless --script tools/licenses.gd -- "$PWD/$folder/LICENCAS.txt" > /dev/null || fail licences
   cp "${extra[@]}" "$folder/"
   if [ "${PACK:-}" = 1 ]; then
