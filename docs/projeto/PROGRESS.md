@@ -306,3 +306,13 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - Testes, arquitetura e limitações reescritos por assunto, sem datas. Exportação e guia das missões ganharam arquivo próprio.
 - O documento da Bebel sobre o rosto estava truncado desde 22/12, por erro na gravação. Foi recuperado inteiro da mensagem original.
 - `check_docs.py` agora acusa link quebrado e documento fora do índice.
+
+## Menu vivo, encenação e rostos (23/12/2026)
+
+- **Menu.** O mesmo desenho em todas as páginas, sobre o Ninho ao entardecer. "Novo jogo" leva a câmera até o rosto dela, já na posição do ateliê.
+- **Conversas.** Cartão embaixo, texto que se escreve, câmera que se aproxima devagar, 27 gestos e movimentos tirados das rubricas, e mais 30 reflexivos, pedidos pela Bebel, conferidos um a um em imagem.
+- **Rostos.** Todos mostram os 14 sentimentos, e não só três. Cerca de duzentas falas ganharam sentimento próprio.
+- **Theon.** Cabelo completo: a nuca era lisa e havia um buraco na testa. Os outros personagens ficam como estão, por decisão da Bebel, para dar destaque à Eleonora.
+- **Tabuleiro.** Na Missão 1, os dois sentam, movem as peças, levantam e andam.
+- **Cenário.** A estante do Ninho saiu de dentro do pilar. Uma busca por peças sobrepostas nos cenários montados por código não achou outro móvel atravessado; só montes de neve sobre a escada da Muralha, corrigidos. O pátio de Winterfell é um modelo único e foi conferido só em imagem.
+- **Corrigido.** Entrar numa missão sem passar pelo menu deixava as duas câmeras disputando. O fim de uma cena devolvia Theon ao pátio depois de ele entrar na passagem de Winterfell, e a saída não abria.

@@ -77,6 +77,7 @@ O que falta, o que tem defeito e o que ninguém conferiu ainda.
 ## Aparência de Eleonora
 
 - Os gestos por tom foram ajustados para a câmera de diálogo. Não há teste de colisão entre as mãos e o broche fora dessa pose.
+- Os rostos dos outros personagens são de formas simples: mudam de expressão, mas com menos nuance que o dela.
 - Bochecha de Eleonora ainda faz um canto duro de três quartos.
 - Esquerda e direita só se movem em separado em alguns movimentos do rosto.
 - No penteado "Meio preso em ondas", a risca ainda faz um pequeno corte no contorno do alto da cabeça.

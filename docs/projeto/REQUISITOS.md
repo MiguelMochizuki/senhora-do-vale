@@ -19,6 +19,8 @@ Nenhuma missão foi jogada do começo ao fim por uma pessoa. Dificuldade e ritmo
 | ID | Requisito | Estado |
 |---|---|---|
 | RF1.1 | Menu com Novo jogo, Continuar, Carregar partida, Configurações, Créditos e Sair | Testado |
+| RF1.1a | Menu sobre o Ninho ao vivo, com a câmera indo até o rosto dela em "Novo jogo" | Testado; imagem conferida |
+| RF1.1b | Passagens de lugar pelo escuro, com título, e trocas de quadro por fusão | Implementado; imagem conferida |
 | RF1.2 | O jogo começa direto na Missão 1 | Testado |
 | RF1.3 | Salvar, fechar, reabrir e encontrar o mesmo estado | Testado |
 | RF1.4 | Uma partida por arquivo, com duplicar, mover para a lixeira e restaurar | Testado |
@@ -27,6 +29,7 @@ Nenhuma missão foi jogada do começo ao fim por uma pessoa. Dificuldade e ritmo
 | RF1.7 | Salvamento automático ao fim de cada etapa das missões 2 a 5 | Testado |
 | RF1.8 | Cinco missões principais em sequência, com consequências de uma para outra | Testado |
 | RF1.9 | Mundo aberto entre as missões | Parcial: áreas jogáveis ligadas por cenas de viagem |
+| RF1.9a | Minimapa e pequenas missões paralelas, de combate e enigma | Planejado, ver [ROADMAP](ROADMAP.md) |
 | RF1.10 | Falha volta ao último ponto e oferece nova tentativa | Testado |
 
 ### RF2. Controle e câmera
@@ -38,7 +41,7 @@ Nenhuma missão foi jogada do começo ao fim por uma pessoa. Dificuldade e ritmo
 | RF2.3 | F monta e desmonta; Shift galopa | Testado |
 | RF2.4 | J e Tab abrem o diário, M o mapa, Esc a pausa | Testado |
 | RF2.5 | Câmera em terceira pessoa com colisão, suavização e zoom | Testado |
-| RF2.6 | Câmera de conversa com plano e contraplano, sem o painel cobrir quem fala | Sem teste |
+| RF2.6 | Câmera de conversa com plano e contraplano, sem o painel cobrir quem fala | Imagem conferida nas cinco missões |
 | RF2.7 | Teclas e botões remapeáveis, com aviso quando duas ações trocam de lugar | Testado |
 | RF2.7a | Controle de videogame em todo o jogo, com as dicas na tela conforme o aparelho em uso | Testado com controle simulado; falta um controle de verdade |
 | RF2.7b | Câmera vertical normal ou invertida | Implementado, sem teste próprio |
@@ -55,6 +58,8 @@ Nenhuma missão foi jogada do começo ao fim por uma pessoa. Dificuldade e ritmo
 | RF3.5 | Nenhuma conversa termina sem saída | Testado |
 | RF3.6 | Falas vêm do livro de diálogos, pelo identificador | Testado |
 | RF3.7 | Expressões e gestos acompanham o tom | Testado |
+| RF3.7a | Gestos e movimentos seguem as rubricas do livro, e todos os personagens têm os mesmos sentimentos no rosto | Testado |
+| RF3.7b | Cenas com ação no ambiente | Parcial: a mesa do tabuleiro, na Missão 1; caminhadas no Castelo Negro |
 | RF3.8 | Dublagem | Planejado |
 
 ### RF4. Furtividade e mundo vivo

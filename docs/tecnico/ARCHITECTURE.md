@@ -65,6 +65,29 @@ O jogo segue os princípios SOLID onde eles resolvem um problema real. Não há 
 
 O eixo norte é −Z. `panel.gd` recompõe as páginas com botões e Callables. `direction.gd` coordena o sonho e os retratos em plano e contraplano, e o retorno à exploração interrompe os movimentos de câmera. `sound.gd` gera vento e notas no próprio computador, exceto em headless.
 
+## Menu, passagens e encenação
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `scripts/core/title.gd` | o quadro vivo atrás do menu, um ponto de vista por página, e a aproximação até o rosto em "Novo jogo" |
+| `scripts/ui/panel.gd` | um único cartão: `page()` na coluna da esquerda, `speech()` embaixo, nas conversas |
+| `scripts/ui/veil.gd` | troca de quadro por fusão (`cross`) e passagem de lugar pelo escuro, com título (`scene`) |
+| `scripts/dialogue/cues.gd` | que gesto e que rosto acompanham cada fala ou rubrica, a partir de `data/dialogues/gestos.json` |
+| `scripts/dialogue/blocking.gd` | andar, sentar, levantar durante a cena; `strike()` devolve todos aos lugares |
+| `scripts/characters/acting.gd` | os 27 gestos de ação, e a troca de um gesto por outro |
+| `scripts/characters/musing.gd` | os 30 gestos reflexivos, descritos em dados: duas poses e o caminho entre elas |
+| `scripts/missions/eyrie/cyvasse.gd` | a mesa do tabuleiro e os movimentos de cada rubrica da Missão 1 |
+
+`main.enter()`, `start()` e `reload_game()` encerram o menu antes de abrir qualquer missão. Sem isso, os dois disputam a câmera.
+
+### Um rosto, duas implementações
+
+`actor.gd` guarda o rosto em `_mask` e só chama `move(sentimento, relógio, delta, sílaba)`. Quem responde é `face.gd`, o rosto pintado de Eleonora, ou `mask.gd`, o das outras pessoas. Os nomes dos sentimentos são os mesmos nos dois.
+
+Só `face.gd` tem `sculpt()`, que o ateliê alcança por `visage`. Os outros rostos não têm essa porta, e por isso a jogadora não os edita. Para dar um rosto pintado a mais alguém, basta entregar outro `face.gd` a `_mask`, sem preencher `visage`.
+
+O sentimento de uma fala vem de `data/dialogues/feicoes.json`. Se não houver, vem do gesto, por `FACES` em `cues.gd`.
+
 ## Partidas gravadas
 
 - `scripts/persistence/world_state.gd` guarda os valores iniciais e a gravação v1, escrita num arquivo temporário e depois renomeada.

@@ -84,6 +84,7 @@ Os estados iniciais das Missões 4 e 5 são montados pelos testes, não vêm de 
 
 | Teste | Confere | Opções |
 |---|---|---|
+| `stage_test` | gestos e rostos citados nos dados existem, todos mostram os mesmos sentimentos, a cena devolve cada um ao lugar, um painel de cada vez | |
 | `wardrobe_test` | toda roupa e todo penteado abrem, e a escolha é gravada | |
 | `face_test` | os sentimentos das falas e as expressões | |
 | `face_room_test` | o ateliê usado como uma pessoa usaria | `--read` reabre em outro processo |
@@ -105,6 +106,10 @@ Precisam de janela e gravam em `build/`. Olhe todas: já houve defeito visível 
 | Script | Mostra | Arquivos |
 |---|---|---|
 | `road_shots`, `wall_shots`, `castle_shots` | cada parada das Missões 2, 4 e 5 | `estrada_*`, `muro_*`, `castelo_*` |
+| `menu_shots` | menu, páginas e a passagem até o rosto | `menu_*` |
+| `gesture_shots` | cada gesto, nela e em Mindinho | `gesto_*` |
+| `mood_shots` | as emoções de Eleonora numa folha só | `emocoes.png` |
+| `scene_shots` | a cena do tabuleiro; aceita rubricas, como `-- 1.2-012` | `cena_*` |
 | `room_shots` | salas de Winterfell e memória de textura | `sala_*` |
 | `look_shots` | roupa e penteado de todos os lados; `--andando` | `look_*` |
 | `dressing_shots` | a página do guarda-roupa | `guarda_*` |
