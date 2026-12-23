@@ -265,7 +265,7 @@ func drive(dt: float) -> void:
 func start_hunt() -> void:
 	hunting = true
 	var plan: Array = ROUTES.get(r.route, ROUTES.velocidade)
-	hunters = Land.START.z + plan[0]
+	hunters = Land.START.z + plan[0] - Nights.delay(game.state)
 	pause_left = plan[2]
 	breath = 100.0
 	torches = Node3D.new()
@@ -423,6 +423,10 @@ func marks() -> Array:
 	return []
 
 
+func hours() -> Vector2:
+	return Vector2(19.5, 23) if r.stop in FIRES + ["toupeira"] else super()
+
+
 func ground(at: Vector3) -> String:
 	return land.ground(at)
 
@@ -555,7 +559,7 @@ func travel() -> void:
 	r.talked = false
 	r.bits = 0
 	r.caught = false
-	game.ui.page("Rumo à Muralha", "%s   →   %s" % [Story.PLACES[from], Story.PLACES[next_stop]], {"Seguir": arrive.bind(next_stop)})
+	game.ui.page("Rumo à Muralha", "%s   →   %s" % [Story.PLACES[from], Story.PLACES[next_stop]], {"Seguir": game.bedtime.open.bind("muralha_" + from, false, arrive.bind(next_stop))})
 
 
 func finish() -> void:
@@ -579,7 +583,7 @@ func ending() -> void:
 	report += "\n\nFim da Missão 4."
 	if not saving:
 		report += "\nFalha ao salvar."
-	game.ui.page("Rumo à Muralha   /   Desfecho", report, {"Seguir para Castelo Negro": game.enter.call_deferred.bind("castle"), "Menu principal": game.menu})
+	game.ui.page("Rumo à Muralha   /   Desfecho", report, {"Seguir para Castelo Negro": game.bedtime.open.bind("muralha_toupeira", true, game.enter.call_deferred.bind("castle")), "Menu principal": game.menu})
 
 
 func r_wide_end() -> void:

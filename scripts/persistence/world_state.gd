@@ -3,6 +3,7 @@ extends RefCounted
 ## and what makes a file on disk acceptable.
 
 const Catalog = preload("res://scripts/missions/catalog.gd")
+const Nights = preload("res://scripts/persistence/nights.gd")
 const FILE := "user://vale1.json"
 
 
@@ -36,7 +37,7 @@ static func read(path: String = FILE) -> Dictionary:
 			return {}
 	if data.pos.size() != 3 or not valid_escort(data.escort):
 		return {}
-	if not Catalog.valid(data):
+	if not Catalog.valid(data) or not Nights.valid(data):
 		return {}
 	if data.result not in ["", "recusa", "plena", "vigiada", "oferta", "fuga"]:
 		return {}

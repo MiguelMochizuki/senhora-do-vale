@@ -323,6 +323,11 @@ func marks() -> Array:
 	return []
 
 
+## Lothor walks away from the camp after dark.
+func hours() -> Vector2:
+	return Vector2(20, 23) if r.stop == "corvo" else super()
+
+
 func ground(at: Vector3) -> String:
 	return land.ground(at)
 
@@ -441,13 +446,17 @@ func travel() -> void:
 	r.stop = next_stop
 	r.talked = false
 	r.chase = ""
-	game.ui.page("A Estrada", "%s   →   %s" % [Story.TITLES[r.passed.back()], Story.TITLES[next_stop]], {"Cavalgar": arrive.bind(next_stop)})
+	game.ui.page("A Estrada", "%s   →   %s" % [Story.TITLES[r.passed.back()], Story.TITLES[next_stop]], {"Cavalgar": game.bedtime.open.bind("estrada_" + r.passed.back(), false, arrive.bind(next_stop))})
 
 
 func finish() -> void:
 	r.passed.append(r.stop)
 	r.stop = "fim"
 	story.publish()
+	game.bedtime.open("estrada_estrada", true, enter_winterfell)
+
+
+func enter_winterfell() -> void:
 	loaded = false
 	game.enter.call_deferred("winter")
 
@@ -460,7 +469,7 @@ func start_chase() -> void:
 	chasing = true
 	mount(true)
 	game.view.yaw = 0.0
-	lead = 30.0 if "Mya" in party else 21.0
+	lead = (30.0 if "Mya" in party else 21.0) - Nights.delay(game.state)
 	hunter_speed = 8.0
 	var colours := ["2c4a6e", "3a3436", "2c4a6e"]
 	for i in 3:

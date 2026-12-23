@@ -225,7 +225,7 @@ func battle(stop: String) -> void:
 		check(pick("Lutar"), "começa a luta em " + stop)
 		if await duel("cuidadosa") == "won":
 			pick("Seguir viagem")
-			check(pick("Cavalgar"), "viagem depois da luta em " + stop)
+			check(pick("Cavalgar") and pick("Dormir"), "viagem depois da luta em " + stop)
 			await physics_frame
 			return
 		pick("Lutar de novo")
@@ -280,7 +280,7 @@ func at_stop(stop: String) -> void:
 	if road.fight:
 		await battle(stop)
 		return
-	check(pick("Cavalgar"), "viagem de " + stop)
+	check(pick("Cavalgar") and pick("Dormir"), "viagem de " + stop)
 	await physics_frame
 
 
@@ -296,7 +296,7 @@ func journey(result: String, escort: Array, banner: bool, answers: Array, reload
 		game.state["mya_na_fuga"] = "Mya" in escort
 	game.eyrie.leave(escort, banner)
 	prefer = answers.duplicate()
-	check(pick("Seguir viagem"), "seguir viagem")
+	check(pick("Seguir viagem") and pick("Esperar a noite cair") and pick("Dormir"), "dorme e segue viagem")
 	await physics_frame
 	check(riding(), "estrada aberta")
 	var guard := 0

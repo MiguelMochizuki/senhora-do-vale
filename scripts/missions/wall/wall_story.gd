@@ -63,7 +63,7 @@ func test(condition: String) -> bool:
 func effect(action: String) -> void:
 	var parts := action.split(":")
 	match parts[0]:
-		"nome": world["theon_nome"] = clampi(int(world.theon_nome) + int(parts[1]), 0, 100)
+		"nome": world["theon_nome"] = clampi(int(world.theon_nome) + Nights.gain(world, int(parts[1])), 0, 100)
 		"rota": r.route = parts[1]
 		"segredo": world["segredo_meninos"] = parts[1]
 		"escolha": world["escolha_theon"] = parts[1]

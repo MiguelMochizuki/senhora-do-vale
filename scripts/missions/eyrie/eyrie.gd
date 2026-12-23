@@ -482,7 +482,7 @@ func ending(saved: bool = true) -> void:
 		companions.append(companion)
 		companion.position = Vector3([-0.95, 0.95, -0.5, 0.5][i], 0, 11.4 if i < 2 else 10.6)
 		departure.tween_property(companion, "position:z", companion.position.z + 6.3, 4.0)
-	game.ui.page("O Tordo   /   Fim da missão", game.summary(game.state) + "\n\n" + ("Partida salva." if saved else "Falha ao salvar a partida."), {"Seguir viagem": game.enter.bind("road"), "Menu principal": game.menu})
+	game.ui.page("O Tordo   /   Fim da missão", game.summary(game.state) + "\n\n" + ("Partida salva." if saved else "Falha ao salvar a partida."), {"Seguir viagem": game.bedtime.open.bind("portao", true, game.enter.bind("road")), "Menu principal": game.menu})
 
 
 ## Ends the farewell scene and dismisses the companions.

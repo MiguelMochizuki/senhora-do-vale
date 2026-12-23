@@ -173,6 +173,47 @@ O afeto de Miguel começa em 10; o de Jon, em 0; o de Harry vem da viagem. Só a
 
 Quem está no pátio sempre responde: se não há mais cena, com um gesto. Quando Jon confia, o afeto dele sobe 10. Os números de afeto ainda esperam a revisão de Miguel.
 
+## O relógio e as noites
+
+Pedido da Bebel: Eleonora dorme toda noite, e cada capítulo só se abre depois que ela dorme.
+
+- **O relógio** aparece no canto de cima, à direita, com o dia, a hora e o cansaço. Andando, um segundo é um minuto. A luz de cada lugar não muda, então o relógio espera por ela no fim da tarde, ou da noite nos lugares noturnos.
+- **A cama** só abre às 21h. No fim de um capítulo, se ainda é dia, ela espera a noite cair.
+- **O ato tem 31 noites**, por qualquer caminho:
+
+| Trecho | Noites | Por quê |
+|---|---|---|
+| Depois do Ninho | 1 | A partida |
+| A Estrada | 14 | As duas semanas de viagem da história |
+| Winterfell | 7 | Os seis dias que Roose conta (3.8-001) e a noite da saída |
+| Rumo à Muralha | 8 | Do sal à Muralha são quatro dias (4.4-010) |
+| Castelo Negro | 1 | A última do ato |
+
+- Trechos longos passam numa tela só: o que ela faz nessa noite vale para todas as do trecho.
+- **Entre lugares** ela pode passar a noite em claro. **Entre capítulos**, não: pode adiar até as 3h, mas só dormindo o próximo se abre.
+
+| Quando dorme | Cansaço |
+|---|---|
+| Antes da meia-noite | Volta a 0 |
+| À meia-noite | Cai 1 |
+| Às 3h | Sobe 1 |
+| Não dorme | Sobe 1, ou 2 num trecho de várias noites |
+
+O cansaço vai de 0 a 3. Em 3 o corpo decide, e a única opção é dormir. Cada ponto custa:
+
+| Onde | Efeito |
+|---|---|
+| Theon | Cada ganho de Nome vale 1 a menos, no mínimo 1: falta paciência |
+| Mesa dos Frey | A Compostura começa 5 abaixo |
+| Jon | A confiança começa 5 abaixo |
+| Winterfell | A suspeita de quem a vê enche 15% mais rápido |
+| Lutas | O fôlego começa 20 abaixo |
+| Fugas | 2 m a menos de vantagem |
+
+Assim, o cansaço pode mudar o destino de Theon e a resposta de Jon, mas nunca fecha a história.
+
+**Sonhos.** São ruins e só vêm quando ela dorme. Quem fica acordada foge deles e paga em cansaço. As frases são da Bebel e entram em `data/dialogues/sonhos.json`, na ordem em que serão sonhadas: `{"texto": ["primeira frase", "segunda frase"]}`. Enquanto a lista está vazia, ela dorme sem sonhar.
+
 ## Círculos de interação
 
 Valem nas cinco missões.

@@ -554,6 +554,11 @@ func nearby() -> String:
 	return spot[0] if spot else ""
 
 
+## One evening, and then the night.
+func hours() -> Vector2:
+	return Vector2(17, 23.5)
+
+
 func ground(at: Vector3) -> String:
 	return land.ground(at)
 
@@ -773,6 +778,10 @@ func world_name() -> void:
 func finish() -> void:
 	r.stop = "fim"
 	story.close_act()
+	game.bedtime.open("castelo", true, last_morning)
+
+
+func last_morning() -> void:
 	checkpoint()
 	ending()
 

@@ -60,7 +60,7 @@ func run() -> void:
 	check("corvos" in game.mission.r.won and game.state.get("clas_respeito", false), "respeito dos clãs")
 	check(not game.hero.stance.is_valid() and game.hero.rotation.x == 0, "espada guardada")
 	pick("Seguir viagem")
-	check(pick("Cavalgar") and game.mission.r.stop == "estalagem" and game.mission.mounted, "segue viagem")
+	check(pick("Cavalgar") and pick("Dormir") and game.mission.r.stop == "estalagem" and game.mission.mounted, "segue viagem")
 	check(game.view.shoulder == 0.0, "câmera volta ao centro")
 	# The two ambushes, and who scares them off.
 	game.mission.r.talked = true
@@ -68,7 +68,7 @@ func run() -> void:
 	check(game.mission.r.chase == "salteadores" and State.read(SLOT).road.chase == "salteadores", "emboscada depois da estalagem")
 	pick("Lutar")
 	check(await duel("cuidadosa") == "won", "vence os salteadores")
-	check(pick("Seguir viagem") and pick("Cavalgar") and game.mission.r.stop != "estalagem", "sai da estalagem")
+	check(pick("Seguir viagem") and pick("Cavalgar") and pick("Dormir") and game.mission.r.stop != "estalagem", "sai da estalagem")
 	await setup(["Mya", "Lothor", "Harry"])
 	game.mission.r.stop = "estalagem"
 	check(game.mission.ambush() == "", "escolta grande afasta os salteadores")

@@ -5,6 +5,7 @@ extends Node3D
 
 const Controls = preload("res://scripts/core/controls.gd")
 const Actor = preload("res://scripts/characters/actor.gd")
+const Nights = preload("res://scripts/persistence/nights.gd")
 const Fighter = preload("res://scripts/combat/fighter.gd")
 const Tactics = preload("res://scripts/combat/tactics.gd")
 const REACH := 2.05
@@ -50,6 +51,7 @@ func begin(owner_game: Node, count: int, friends: Array, ease: int, role: String
 	rng.randomize()
 	add_child(speaker)
 	hero = Fighter.new(game.hero, false)
+	hero.breath = Nights.breath(game.state)
 	hero.armor = HER_ARMOR + 8.0 * mini(ease, 3)
 	for i in count:
 		var person := Actor.new(role)

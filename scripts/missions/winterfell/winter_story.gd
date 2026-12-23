@@ -2,6 +2,7 @@ extends RefCounted
 ## Mission 3 read from data/dialogues/winter.json: stages, Theon's Nome, the
 ## Boltons' eyes and what is left behind on leaving.
 
+const Nights = preload("res://scripts/persistence/nights.gd")
 const GRAPH := "res://data/dialogues/winter.json"
 const TITLES := {"chegada": "A taça", "solar": "Uma aliança", "galeria": "A maçã", "canil": "A cadela velha",
 	"cozinha": "O pão", "bosque": "A árvore-coração", "escolha": "A saída", "guarda": "O último portão", "pedra": "A terceira pedra", "presa": "Hóspede"}
@@ -31,7 +32,10 @@ func effect(action: String) -> void:
 	var parts := action.split(":")
 	var field := parts[0]
 	if field in ["eyes", "name"]:
-		w[field] = clampi(int(w[field]) + int(parts[1]), 0, 5 if field == "eyes" else 100)
+		var points := int(parts[1])
+		if field == "name":
+			points = Nights.gain(world, points)
+		w[field] = clampi(int(w[field]) + points, 0, 5 if field == "eyes" else 100)
 	else:
 		w[field] = int(parts[1]) if parts[1].is_valid_int() else parts[1]
 

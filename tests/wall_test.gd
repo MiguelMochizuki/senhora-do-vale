@@ -211,6 +211,8 @@ func cross(label: String, from: String) -> void:
 	pick(label)
 	if offers("Seguir"):
 		pick("Seguir")
+	if offers("Dormir"):
+		pick("Dormir")
 	await physics_frame
 
 

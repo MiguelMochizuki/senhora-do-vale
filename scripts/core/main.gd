@@ -11,6 +11,8 @@ const Eyrie = preload("res://scripts/missions/eyrie/eyrie.gd")
 const Player = preload("res://scripts/core/player.gd")
 const View = preload("res://scripts/core/view.gd")
 const Wardrobe = preload("res://scripts/characters/wardrobe.gd")
+const Nights = preload("res://scripts/persistence/nights.gd")
+const Bedtime = preload("res://scripts/ui/bedtime.gd")
 const Features = preload("res://scripts/characters/features.gd")
 ## How she wears her hair until the player changes it.
 const FIRST_HAIR := "folha"
@@ -29,6 +31,9 @@ var duel := preload("res://scripts/dialogue/duel.gd").new()
 var state := State.fresh()
 var save_path: String = State.FILE
 var library := preload("res://scripts/persistence/library.gd").new()
+var bedtime := Bedtime.new(self)
+## Her bad dreams, one for each night she sleeps, in order.
+var dreams: Array = Bedtime.read()
 var playing := false
 ## The Eyrie stays built, out of the tree while a later mission is open.
 var eyrie := Eyrie.new()
@@ -65,6 +70,7 @@ func _exit_tree() -> void:
 
 ## The title page.
 func menu() -> void:
+	ui.night.hide()
 	if playing:
 		ui.veil.scene()
 	close_mission()
@@ -253,6 +259,8 @@ func _physics_process(delta: float) -> void:
 	view.gaze(delta)
 	mission.drive(delta)
 	mission.hud()
+	Nights.pass_time(state, delta, mission.hours())
+	ui.clock.text = Nights.caption(state)
 	var marks := mission.marks()
 	ui.markers.follow(marks, mission.nearby(), body, view, delta)
 	ui.minimap.follow(marks, body, hero.global_rotation.y, view.yaw, delta)

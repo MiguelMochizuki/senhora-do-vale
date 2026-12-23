@@ -4,6 +4,7 @@ extends RefCounted
 ## play, which choices are offered and what they change in the world.
 
 const Aside = preload("res://scripts/missions/road/aside.gd")
+const Nights = preload("res://scripts/persistence/nights.gd")
 const GRAPH := "res://data/dialogues/road.json"
 const ORDER := ["portoes", "montanhas", "estalagem", "corvo", "gemeas", "gargalo", "fosso", "estrada"]
 const TITLES := {"portoes": "Portões da Lua", "montanhas": "Montanhas da Lua", "estalagem": "Estalagem da Encruzilhada",
@@ -84,6 +85,9 @@ func open(id: String) -> void:
 	scene = id
 	queue = graph[id].duplicate(true)
 	queue.pop_front()
+	if id == "gemeas":
+		# Lord Walder sees at once who has not slept.
+		r.comp = Nights.poise(world)
 	choices = {}
 	asked = {}
 

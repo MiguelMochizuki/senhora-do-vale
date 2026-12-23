@@ -49,7 +49,7 @@ func numbered(items: Array, prefix: String) -> Array:
 func bind(data: Dictionary) -> void:
 	world = data
 	if not world.has("castle"):
-		world["castle"] = {"stop": "patio", "talked": false, "place": "", "trust": 40, "used": [], "done": []}
+		world["castle"] = {"stop": "patio", "talked": false, "place": "", "trust": 40 + Nights.poise(world), "used": [], "done": []}
 		world.merge({"afeto_miguel": 10, "afeto_jon": 0, "afeto_harry": 0, "coracao_eleonora": ""})
 	if not world.has("theon_nome"):
 		world["theon_nome"] = 0

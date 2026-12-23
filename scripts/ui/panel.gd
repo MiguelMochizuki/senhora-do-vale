@@ -25,6 +25,10 @@ const PACE := 52.0
 var box := VBoxContainer.new()
 var card := PanelContainer.new()
 var hud := Label.new()
+## The day, the hour and how rested she is, in the corner.
+var clock := Label.new()
+## The dark of a night, over the picture; a dream has nothing else.
+var night := ColorRect.new()
 ## The circles over what she can use, gone while a page is open.
 var markers := preload("res://scripts/ui/markers.gd").new()
 ## The map in the corner, gone with them.
@@ -56,7 +60,9 @@ func _ready() -> void:
 	_floor.texture = _gradient(Vector2(0, 0), Vector2(0, 1), [0.0, 0.34, 1.0], [0.0, 0.78, 0.96])
 	_bar.color = NIGHT
 	_bar.size = Vector2(1280, BAR)
-	for part: Control in [_shade, _floor, _bar]:
+	night.color = Color("050b14")
+	night.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for part: Control in [night, _shade, _floor, _bar]:
 		part.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		part.hide()
 		add_child(part)
@@ -65,6 +71,15 @@ func _ready() -> void:
 		layer.hide()
 		add_child(layer)
 		hud.visibility_changed.connect(func() -> void: layer.visible = hud.visible)
+	add_child(clock)
+	clock.position = Vector2(1040, 26)
+	clock.size = Vector2(214, 50)
+	clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	clock.add_theme_font_override("font", serif)
+	clock.add_theme_font_size_override("font_size", 17)
+	clock.add_theme_constant_override("outline_size", 6)
+	clock.hide()
+	hud.visibility_changed.connect(func() -> void: clock.visible = hud.visible)
 	add_child(hud)
 	hud.position = Vector2(32, 26)
 	hud.add_theme_font_size_override("font_size", 21)

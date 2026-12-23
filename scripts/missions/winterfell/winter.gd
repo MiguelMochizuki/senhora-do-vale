@@ -82,6 +82,8 @@ func begin(owner_game: Node) -> void:
 		outcome()
 	elif w.stage == "presa":
 		converse("presa")
+	elif bed_due():
+		game.bedtime.open("norte_" + w.stage, false, morning)
 	else:
 		if fresh:
 			checkpoint()
@@ -368,7 +370,7 @@ func _judge(dt: float, active: bool) -> void:
 		var distance: float = cast[role].position.distance_to(game.body.position)
 		var seen: bool = active and household.sees(role, game.body.position, w.eyes, Controls.held("sneak"), [game.body.get_rid()])
 		var near := lerpf(1.0, 0.35, clampf((distance - 2.0) / 4.0, 0, 1))
-		if sense.feel(dt, seen, game.body.position, _conduct(distance) * near * (1 + 0.08 * w.eyes)):
+		if sense.feel(dt, seen, game.body.position, _conduct(distance) * near * (1 + 0.08 * w.eyes) * Nights.notice(game.state)):
 			suspicion()
 			if w.stage == "presa":
 				return
@@ -605,8 +607,21 @@ func advance() -> void:
 	checkpoint()
 	if w.exit:
 		outcome()
+	elif bed_due():
+		game.bedtime.open("norte_" + w.stage, false, morning)
 	else:
 		resume()
+
+
+## Whether a night passes before the stage that has just begun.
+func bed_due() -> bool:
+	return "norte_" + w.stage in Nights.WINTER_BEDS and w.stage != w.get("slept", "")
+
+
+func morning() -> void:
+	w["slept"] = w.stage
+	checkpoint()
+	resume()
 
 
 ## The last picture of the mission and its page.
@@ -626,7 +641,7 @@ func outcome() -> void:
 	report += "\n\nFim da Missão 3."
 	if not saving:
 		report += "\nFalha ao salvar."
-	game.ui.page("Winterfell   /   Desfecho", report, {"Seguir para o norte": game.enter.call_deferred.bind("wall"), "Menu principal": game.menu})
+	game.ui.page("Winterfell   /   Desfecho", report, {"Seguir para o norte": game.bedtime.open.bind("norte_saida", true, game.enter.call_deferred.bind("wall")), "Menu principal": game.menu})
 
 
 ## Rooms stand apart from the courtyard, which is hidden meanwhile. The

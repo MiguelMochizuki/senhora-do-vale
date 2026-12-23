@@ -52,6 +52,8 @@ func through(answers: Array = []) -> void:
 		if opts.size():
 			if not pick(answers.pop_front() if answers else opts.keys()[0]):
 				return
+		elif game.ui.box.get_children().any(func(node: Node) -> bool: return node is Button and node.text == "Dormir"):
+			pick("Dormir")
 		elif not pick("Continuar"):
 			return
 	check(false, "Diálogo sem fim")

@@ -38,6 +38,7 @@ one vale 60 game_test; one vale+ler 0 game_test --read
   echo "one luta-afobada 60 melee_test --style=afobada"
   echo "one paralelas 60 aside_test"
   echo "one duelo 0 duel_test; one contrato 0 mission_test; one controles 60 controls_test; one passos 60 steps_test"
+  echo "one noites 0 night_test"
   echo "one cena 60 stage_test"
   for i in vale estrada norte muro castelo; do echo "one presenca-$i 60 presence_test --parte=$i"; done
   echo "one rosto 0 face_test"

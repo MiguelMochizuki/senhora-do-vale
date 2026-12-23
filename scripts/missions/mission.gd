@@ -6,6 +6,7 @@ extends Node3D
 
 const Controls = preload("res://scripts/core/controls.gd")
 const State = preload("res://scripts/persistence/world_state.gd")
+const Nights = preload("res://scripts/persistence/nights.gd")
 
 ## What the player may ask of a mission outside a page.
 const COMMANDS := ["pause", "interact", "map", "journal", "mount"]
@@ -58,6 +59,11 @@ func may_sneak() -> bool:
 
 func may_jump() -> bool:
 	return true
+
+
+## First and last hour of the clock here; see nights.gd.
+func hours() -> Vector2:
+	return Nights.DAY
 
 
 ## What the floor is made of at [param _at], among the grounds of steps.gd.

@@ -90,6 +90,7 @@ O sentimento de uma fala vem de `data/dialogues/feicoes.json`. Se não houver, v
 
 ## Partidas gravadas
 
+- `scripts/persistence/nights.gd` tem o relógio, as noites e o preço do cansaço; `scripts/ui/bedtime.gd` mostra a cama e os sonhos. Cada missão chama `game.bedtime.open(cama, fim_de_capítulo, depois)`.
 - `scripts/persistence/world_state.gd` guarda os valores iniciais e a gravação v1, escrita num arquivo temporário e depois renomeada.
 - `scripts/persistence/library.gd` cuida da lista de partidas: arquivos numerados, lixeira por renomeação e o antigo `vale1.json`.
 - Cada missão guarda a sua parte numa chave própria e opcional. `valid(data)`, na história dela, recusa dados estragados. Roupa e penteado também são chaves opcionais.
