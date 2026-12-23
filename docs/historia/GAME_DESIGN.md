@@ -36,6 +36,15 @@ As paradas dependem das escolhas da Missão 1:
 - **Cavaleiros do Vale:** perseguem quem fugiu do Ninho. Saem 21 m atrás, ou 30 m com Mya na escolta. Começam a 8 m/s e aceleram até 93% do galope. Ela escapa ao percorrer 170 m e é alcançada a menos de 2,4 m.
 - **Emboscadas:** Corvos de Pedra se ela responder com frieza a Shella; salteadores depois da estalagem, só com até dois companheiros; desertores depois de Fosso Cailin, sempre.
 
+## Missões paralelas da Estrada
+
+| Onde | O que fazer | O que muda |
+|---|---|---|
+| Estalagem da Encruzilhada, só se houver emboscada à espera | Ler três sinais e dizer onde os homens se escondem; uma tentativa | Acertar: um salteador a menos na luta. Errar: nada |
+| Estrada do Rei | Defender uma carroça dos desertores | Vencer: um olho dos Bolton a menos. Deixar: só uma nota no diário |
+
+Ignorar as duas não fecha nenhum final.
+
 ## Combate
 
 | Ação | Tecla | Custo em fôlego |

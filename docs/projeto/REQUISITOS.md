@@ -29,7 +29,8 @@ Nenhuma missão foi jogada do começo ao fim por uma pessoa. Dificuldade e ritmo
 | RF1.7 | Salvamento automático ao fim de cada etapa das missões 2 a 5 | Testado |
 | RF1.8 | Cinco missões principais em sequência, com consequências de uma para outra | Testado |
 | RF1.9 | Mundo aberto entre as missões | Parcial: áreas jogáveis ligadas por cenas de viagem |
-| RF1.9a | Minimapa e pequenas missões paralelas, de combate e enigma | Planejado, ver [ROADMAP](ROADMAP.md) |
+| RF1.9a | Pequenas missões paralelas, de combate e enigma | Parcial: um enigma e um combate na Estrada, testados; falta o pedido, ver [ROADMAP](ROADMAP.md) |
+| RF1.9b | Minimapa com paredes, lugares e norte, que pode ser desligado | Testado |
 | RF1.10 | Falha volta ao último ponto e oferece nova tentativa | Testado |
 
 ### RF2. Controle e câmera

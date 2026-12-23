@@ -25,14 +25,10 @@ O que falta, o que tem defeito e o que ninguém conferiu ainda.
 - A abertura mostra a lembrança do portão nevado. O despertar é narrado. Os retratos e as saídas combinam câmera animada e texto. O movimento labial não possui dublagem. A animação é modular e pode apresentar interseções de tecido, cabelo e ombros.
 - Mya e Lothor usam os trajes do conselho tingidos, com tecido de pesos. Um representante indica o grupo de Royce. O fim da missão usa uma travessia encenada. 
 - Livro de diálogos: a leitura 1.5-009 (olhar para a janela da Porta da Lua durante o duelo) não está ligada, porque o aposento não tem essa janela em cena. As falas de mundo do Septão e do Cavalariço (F.1-003 e F.1-004) aguardam esses personagens no Ninho.
-- Robin e Harry falam nas despedidas sem corpo em cena; Harry parte com o figurino genérico. Mord usa o traje dos guardas.
+- Mord usa o traje dos guardas.
 - O duelo de O Tordo precisa de calibração humana. A permissão plena ocorre em cerca de 8% dos caminhos explorados.
-- Eleonora não acorda ao lado da cama.
 - A opção de abordagem se repete como fala extra.
-- O botão Continuar muda de posição entre as falas.
-- A câmera atravessa o dossel da cama e as cabeças.
-- O sonho não tem imagem.
-- "Já li…" aparece cedo demais.
+- A câmera atravessa cabeças.
 - A fala 1.1-000 revela o Ninho antes da hora.
 - O cabelo de Eleonora tem triângulos pontudos no alto da nuca, um artefato do modelo.
 
@@ -50,6 +46,8 @@ O que falta, o que tem defeito e o que ninguém conferiu ainda.
 
 - Na perseguição, os cavalos da escolta e dos perseguidores atravessam as pedras. Só Eleonora colide.
 - Nas Gêmeas a escolta fica na entrada e não acompanha Eleonora até a mesa.
+- O minimapa desenha também os limites invisíveis de cada parada.
+- Os textos dos sinais da estalagem e da carroça são de interface e aguardam a revisão de Miguel.
 - O portão de pedra dos Portões da Lua fica atrás de Eleonora; só aparece girando a câmera.
 - A dificuldade da perseguição foi medida por um robô de teste, não por uma pessoa.
 
@@ -57,7 +55,7 @@ O que falta, o que tem defeito e o que ninguém conferiu ainda.
 
 - A dificuldade foi medida por um robô de teste, não por uma pessoa. O som das lâminas não foi ouvido.
 - Só há golpes de lâmina: não há socos, agarrões, arco nem luta a cavalo.
-- Os adversários de cada luta usam o mesmo rosto e a mesma roupa. Eles e a escolta não colidem com pedras e árvores.
+- Os adversários de cada luta usam o mesmo rosto e a mesma roupa. Eles e a escolta não atravessam casas nem muros, mas só percebem o que está na frente do passo.
 - Com inimigos próximos, a capa de Eleonora ainda cobre parte do adversário em alguns ângulos.
 
 ## Rumo à Muralha

@@ -19,9 +19,21 @@ Projeto privado. O que o jogo precisa fazer está em
 - Nenhum arquivo de `core` ou `persistence` cita uma missão pelo nome. Pergunte a `missions/catalog.gd`.
 - O que duas missões fazem igual vai para `missions/mission.gd`. O que só uma faz fica nela.
 - Diferença entre personagens é dado, em `data/characters/people.json`, e não um `if` com o nome.
+- O controlador de uma missão não cita as paralelas dela. Quem as conhece é `missions/road/aside.gd`, e `aside_test` confere.
 - Só crie uma abstração quando houver dois usos de verdade.
 
 O porquê e o passo a passo para incluir uma missão estão em [docs/tecnico/ARCHITECTURE.md](docs/tecnico/ARCHITECTURE.md).
+
+## Como se trabalha
+
+Práticas de [XP](http://www.extremeprogramming.org/), as que servem a um projeto deste tamanho:
+
+- **Teste primeiro.** Regra nova ou defeito começa por um teste que falha pelo motivo certo. Depois vem o menor código que o faz passar, e só então a limpeza.
+- **Defeito relatado** vira teste antes do conserto. O teste precisa falhar no código antigo.
+- **O que se vê** (gesto, câmera, roupa, faísca) não cabe num teste: tire a foto, olhe, e anote o que foi conferido assim.
+- **Passos pequenos.** Cada commit deixa o jogo funcionando, com a suíte inteira passando.
+- **Desenho simples.** Nada para um uso que ainda não existe. A segunda repetição é a hora de extrair.
+- **Refatorar** não muda comportamento: os testes de antes passam sem mudança.
 
 ## Fim de linha
 

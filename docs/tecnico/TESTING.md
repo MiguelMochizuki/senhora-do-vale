@@ -57,6 +57,7 @@ A taxa fixa (`--fixed-fps`) sincroniza teclas simuladas e física. Use a que a s
 | `game_test` | a Missão 1 jogada com o teclado e gravada | `--read`, em seguida, compara; `--shots` |
 | `routine_test` | 900 s da rotina do Ninho: ninguém preso, paradas visitadas, portão ora vigiado, ora livre | |
 | `road_test` | todas as escolhas da Estrada em 16 combinações de escolta, estandarte e fuga, e três viagens com o teclado | `--viagem=1` a `3` |
+| `aside_test` | os sinais da estalagem, a carroça (vencida, perdida, deixada e reaberta) e o minimapa | `--shots` |
 | `winter_test` | o grafo de Winterfell contra o livro e cada saída. Põe a personagem no lugar e injeta níveis de Nome | `--shots` |
 | `winter_flow` | Winterfell do começo ao fim, sem injetar valores | `--read` |
 | `winter_walk` | quem segue Eleonora não atravessa paredes | |

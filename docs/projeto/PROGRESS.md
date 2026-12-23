@@ -338,3 +338,11 @@ Miguel relatou um defeito em um salvamento. Reproduzido numa cópia; três causa
 A pedido de Miguel, os pares fixos deram lugar a uma tática (`combat/tactics.gd`): cada um escolhe o alvo e a posição, e ninguém para entre a câmera e Eleonora. Regras em [GAME_DESIGN](../historia/GAME_DESIGN.md#combate). Em quatro lutas simuladas por caso, quem apara vence os salteadores 4 em 4 com 72 de vida, e quem só ataca, 4 em 4 com 29; contra os desertores, com só Mya ao lado, 3 em 4. São números do jogador simulado; falta gente jogando.
 
 `melee_test` cobre as paredes, o recuo, a troca de alvos e a visão da câmera; os dois primeiros falham no código antigo. As faíscas foram conferidas em imagem, porque não existem sem tela.
+
+## Minimapa e missões paralelas (23/12/2026)
+
+- **Minimapa** (`ui/minimap.gd`): lê os colisores em volta dela, então vale para todas as missões sem mapa desenhado à mão. Gira com a câmera e some sob as páginas.
+- **Estalagem:** três sinais levam a uma pergunta. Acertar tira um homem da emboscada seguinte. Sem emboscada, os sinais não aparecem.
+- **Estrada do Rei:** defender uma carroça baixa um olho dos Bolton. Pode ser deixada depois de uma derrota.
+- **Ninho:** Eleonora acorda ao lado da cama, a câmera respeita o dossel e "Já li" só aparece numa visita sem nada novo.
+- Partidas antigas abrem sem mudança: o registro das paralelas é criado quando falta.
