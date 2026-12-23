@@ -147,9 +147,9 @@ func hair(actor: Node3D, pose: String) -> void:
 		return
 	locks.find_cape(local)
 	for i in local.size():
-		if not locks._contact[i] is Array or (locks._contact[i] as Array).is_empty():
+		if locks.contact(i).is_empty():
 			continue
-		var contact: Array = locks._contact[i]
+		var contact: Array = locks.contact(i)
 		var normal: Vector3 = contact[1] * locks._cape_side
 		var offset: Vector3 = local[i] - contact[0]
 		var height := offset.dot(normal)

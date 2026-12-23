@@ -14,8 +14,9 @@ var hull: Array[PackedFloat32Array] = []
 var hull_bottom := 0.0
 var outer: Array[PackedFloat32Array] = []
 var outer_bottom := 0.0
-## [start, end, radius], body space: limbs, plus the trunk when undressed.
-var capsules: Array = []
+## The largest radius of each ring, to dismiss at once what is farther out.
+var hull_widest := PackedFloat32Array()
+var outer_widest := PackedFloat32Array()
 var head := Vector3.ZERO
 var head_radius := 0.12
 var neck_top := Vector3.ZERO
@@ -23,6 +24,12 @@ var neck_base := Vector3(0, 0.45, -0.01)
 ## Air velocity relative to the ground, world space.
 var air := Vector3.ZERO
 
+## Capsules in body space: limbs, plus the trunk when undressed. Kept as
+## separate packed columns because every particle reads them.
+var _starts := PackedVector3Array()
+var _spans := PackedVector3Array()
+var _lengths := PackedFloat32Array()
+var _radii := PackedFloat32Array()
 var _last := Vector3.ZERO
 var _started := false
 
@@ -48,9 +55,20 @@ func measure(outfit: Node) -> void:
 	var measured := _radial(body)
 	hull = measured[0]
 	hull_bottom = measured[1]
+	hull_widest = _widest(hull)
 	measured = _radial(mantle)
 	outer = measured[0]
 	outer_bottom = measured[1]
+	outer_widest = _widest(outer)
+
+
+static func _widest(rings: Array[PackedFloat32Array]) -> PackedFloat32Array:
+	var most := PackedFloat32Array()
+	for ring in rings:
+		var sorted := ring.duplicate()
+		sorted.sort()
+		most.append(sorted[-1])
+	return most
 
 
 ## The hull of [param points]: the widest radius per ring and sector.
@@ -89,11 +107,6 @@ func hull_radius(p: Vector3) -> float:
 	return _ring(hull, hull_bottom, p)
 
 
-## The body with the mantle over it: what hair rests on.
-func outer_radius(p: Vector3) -> float:
-	return maxf(_ring(outer, outer_bottom, p), _ring(hull, hull_bottom, p))
-
-
 func _ring(rings: Array[PackedFloat32Array], bottom: float, p: Vector3) -> float:
 	if rings.is_empty():
 		return 0.0
@@ -111,9 +124,12 @@ func _ring(rings: Array[PackedFloat32Array], bottom: float, p: Vector3) -> float
 func update(actor: Node3D, delta: float, pace: float) -> void:
 	var torso := actor.get("torso") as Node3D
 	var to_torso := torso.transform.affine_inverse()
-	capsules.clear()
+	_starts.clear()
+	_spans.clear()
+	_lengths.clear()
+	_radii.clear()
 	if not dressed():
-		capsules.append([Vector3(0, -0.05, 0), Vector3(0, 0.4, 0), 0.16])
+		_limb(Vector3(0, -0.05, 0), Vector3(0, 0.4, 0), 0.16)
 	var arms: Array = actor.get("arms")
 	var elbows: Array = actor.get("elbows")
 	var wrists: Array = actor.get("wrists")
@@ -124,14 +140,14 @@ func update(actor: Node3D, delta: float, pace: float) -> void:
 		var arm := arms[i] as Node3D
 		var elbow := arm.transform * (elbows[i] as Node3D).transform
 		var wrist := elbow * (wrists[i] as Node3D).position
-		capsules.append([arm.position, elbow.origin, 0.062])
-		capsules.append([elbow.origin, wrist, 0.05])
+		_limb(arm.position, elbow.origin, 0.062)
+		_limb(elbow.origin, wrist, 0.05)
 		# Legs hang from the actor, not the torso.
 		var hip := (legs[i] as Node3D).transform
 		var knee := hip * (knees[i] as Node3D).transform
 		var ankle := knee * (feet[i] as Node3D).position
-		capsules.append([to_torso * hip.origin, to_torso * knee.origin, 0.075])
-		capsules.append([to_torso * knee.origin, to_torso * ankle, 0.058])
+		_limb(to_torso * hip.origin, to_torso * knee.origin, 0.075)
+		_limb(to_torso * knee.origin, to_torso * ankle, 0.058)
 	var skull := (actor.get("head") as Node3D).transform
 	head = skull * Vector3(0, 0.03, -0.02)
 	head_radius = 0.135 * skull.basis.get_scale().x
@@ -154,24 +170,49 @@ func update(actor: Node3D, delta: float, pace: float) -> void:
 	_last = origin
 
 
-## Moves p so that p+offset lies outside the hull by the margin, along the
-## horizontal direction of that point.
-func clear_hull(p: Vector3, offset: Vector3, margin: float, with_mantle: bool = false) -> Vector3:
-	var q := p + offset
-	var radius := outer_radius(q) if with_mantle else hull_radius(q)
-	if radius <= 0.0:
-		return p
-	var flat := Vector2(q.x, q.z)
-	var lack := radius + margin - flat.length()
-	if lack <= 0.0:
-		return p
-	var out := flat.normalized() if flat.length() > 1e-5 else Vector2(0, -1)
-	return p + Vector3(out.x, 0, out.y) * lack
+func _limb(a: Vector3, b: Vector3, radius: float) -> void:
+	_starts.append(a)
+	_spans.append(b - a)
+	_lengths.append((b - a).length_squared())
+	_radii.append(radius)
 
 
-func push_capsules(p: Vector3, margin: float) -> Vector3:
-	for c: Array in capsules:
-		p = capsule(p, c[0], c[1], float(c[2]) + margin)
+## Moves [param p] so that it, and every point of [param offsets] added to
+## it, lies outside the body by [param margin], along the horizontal
+## direction of that point; then out of the limbs by [param limb_margin].
+## Every particle passes here several times a frame, so the lookup of _ring()
+## is written out and points beyond the widest radius are dismissed first.
+func push_out(p: Vector3, offsets: PackedVector3Array, margin: float, limb_margin: float, with_mantle: bool = false) -> Vector3:
+	# The mantle is measured with the body, so the outer hull contains the inner.
+	var rings := outer if with_mantle else hull
+	var widest := outer_widest if with_mantle else hull_widest
+	var bottom := outer_bottom if with_mantle else hull_bottom
+	for n in range(-1, offsets.size()):
+		var q := p if n < 0 else p + offsets[n]
+		var k := int((q.y - bottom) / STEP)
+		if k < 0 or k >= widest.size():
+			continue
+		var far := q.x * q.x + q.z * q.z
+		var limit := widest[k] + margin
+		if far >= limit * limit:
+			continue
+		var f := fposmod(atan2(q.x, q.z) / TAU, 1.0) * SECTORS
+		var ring := rings[k]
+		var radius := lerpf(ring[int(f) % SECTORS], ring[(int(f) + 1) % SECTORS], f - floorf(f))
+		var gap := sqrt(far)
+		var lack := radius + margin - gap
+		if radius <= 0.0 or lack <= 0.0:
+			continue
+		p += Vector3(q.x / gap, 0, q.z / gap) * lack if gap > 1e-5 else Vector3(0, 0, -lack)
+	for c in _starts.size():
+		var span := _spans[c]
+		var from := p - _starts[c]
+		var away := from - span * clampf(from.dot(span) / _lengths[c], 0.0, 1.0)
+		var reach := _radii[c] + limb_margin
+		var near := away.length_squared()
+		if near < reach * reach:
+			var gap := sqrt(near)
+			p += away * (reach / gap - 1.0) if gap > 1e-5 else Vector3(0, 0, -reach)
 	return p
 
 

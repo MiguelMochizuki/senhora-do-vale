@@ -38,11 +38,24 @@ var cape_collision := true
 var _bones: Array[int] = []
 var _nodes: Array[Node3D] = []
 var _styled := PackedVector3Array()
-## Nearest cape sample per particle this substep: [point, normal, reach].
-var _contact: Array = []
+## Samples of the cape this substep: where, its outer normal, how far each
+## one speaks for; and the nearest of them to each particle, or -1.
+var _places := PackedVector3Array()
+var _normals := PackedVector3Array()
+var _spans := PackedFloat32Array()
+var _nearest := PackedInt32Array()
 var _cape_side := 1.0
 ## The cape grid this substep, for hair that hangs over it.
 var _curtain := PackedVector3Array()
+## Lanes of the curtain, from side to side, and its outermost depth.
+var _curtain_lanes := 0
+var _lane_low := PackedFloat32Array()
+var _lane_high := PackedFloat32Array()
+var _outermost := INF
+## Whether a mantle covers the top of the cape: -1 until asked.
+var _has_mantle := -1
+
+const NOTHING: PackedVector3Array = []
 
 
 func _init() -> void:
@@ -167,7 +180,9 @@ func update(actor: Node3D, delta: float) -> void:
 
 
 func _mantled() -> bool:
-	return cape.garment.outfit.find_child("Mantle", true, false) != null
+	if _has_mantle < 0:
+		_has_mantle = int(cape.garment.outfit.find_child("Mantle", true, false) != null)
+	return _has_mantle == 1
 
 
 func _drag(t: float) -> float:
@@ -175,11 +190,13 @@ func _drag(t: float) -> float:
 
 
 func _prepare() -> void:
-	_curtain = cape.grid() if cape and cape_collision and hangs() else PackedVector3Array()
+	_curtain.clear()
+	if cape and cape_collision and hangs():
+		_read_curtain(cape.grid(), cape.lanes)
 	if _curtain.is_empty():
 		find_cape(local)
 	else:
-		_contact.clear()
+		_nearest.clear()
 
 
 ## A braid, a tail or a veil: a narrow fall down the back, over the cape.
@@ -193,39 +210,69 @@ func hangs() -> bool:
 ## holds however far the cape swings or folds, where the nearest point of a
 ## fold may face the wrong way.
 func cape_depth(grid: PackedVector3Array, width: int, p: Vector3) -> float:
-	var height := grid.size() / width
-	var depths := PackedFloat32Array()
-	var sides := PackedFloat32Array()
-	for lane in width:
-		var deepest := INF
-		var side := 0.0
-		# As in find_cape, the band under the mantle is left out.
-		for row in range(1, height - 1):
-			var a := grid[row * width + lane]
-			var b := grid[(row + 1) * width + lane]
-			if row == height - 2 and p.y < b.y and p.y > b.y - 0.3:
-				# Below the hem, what hangs over the cape stays beyond it.
-				b = Vector3(b.x, p.y, b.z)
-				a = b
-			if (a.y - p.y) * (b.y - p.y) > 0.0:
-				continue
-			var t := clampf((a.y - p.y) / (a.y - b.y), 0.0, 1.0) if absf(a.y - b.y) > 1e-5 else 0.0
-			var z := lerpf(a.z, b.z, t)
-			if z < deepest:
-				deepest = z
-				side = lerpf(a.x, b.x, t)
-		depths.append(deepest)
-		sides.append(side)
+	_read_curtain(grid, width)
+	return _curtain_depth(p)
+
+
+## Keeps the grid and how far each lane reaches to the sides.
+func _read_curtain(grid: PackedVector3Array, width: int) -> void:
+	_curtain = grid
+	_curtain_lanes = width
+	_lane_low.resize(width)
+	_lane_high.resize(width)
+	_lane_low.fill(INF)
+	_lane_high.fill(-INF)
+	_outermost = INF
+	for i in range(width, grid.size()):
+		var lane := i % width
+		_lane_low[lane] = minf(_lane_low[lane], grid[i].x)
+		_lane_high[lane] = maxf(_lane_high[lane], grid[i].x)
+		_outermost = minf(_outermost, grid[i].z)
+
+
+## cape_depth() on the curtain last read. Lanes that do not reach the side of
+## [param p] are skipped.
+func _curtain_depth(p: Vector3) -> float:
+	var grid := _curtain
+	var width := _curtain_lanes
+	var last := grid.size() / width - 1
 	var found := INF
-	for lane in width - 1:
-		if depths[lane] == INF or depths[lane + 1] == INF:
+	# Lanes are read from left to right; done tells which one was read last.
+	var done := -1
+	var deepest := INF
+	var side := 0.0
+	for pair in width - 1:
+		if p.x < minf(_lane_low[pair], _lane_low[pair + 1]) - 0.02 or p.x > maxf(_lane_high[pair], _lane_high[pair + 1]) + 0.02:
 			continue
-		var low := minf(sides[lane], sides[lane + 1])
-		var high := maxf(sides[lane], sides[lane + 1])
-		if p.x >= low - 0.02 and p.x <= high + 0.02:
-			var t := clampf((p.x - sides[lane]) / (sides[lane + 1] - sides[lane]), 0.0, 1.0) if high - low > 1e-5 else 0.0
+		var before := deepest
+		var before_side := side
+		for lane in range(maxi(pair, done + 1), pair + 2):
+			before = deepest
+			before_side = side
+			deepest = INF
+			side = 0.0
+			# As in find_cape, the band under the mantle is left out.
+			for row in range(1, last):
+				var a := grid[row * width + lane]
+				var b := grid[(row + 1) * width + lane]
+				if row == last - 1 and p.y < b.y and p.y > b.y - 0.3:
+					# Below the hem, what hangs over the cape stays beyond it.
+					b.y = p.y
+					a = b
+				if (a.y - p.y) * (b.y - p.y) > 0.0:
+					continue
+				var t := clampf((a.y - p.y) / (a.y - b.y), 0.0, 1.0) if absf(a.y - b.y) > 1e-5 else 0.0
+				var z := lerpf(a.z, b.z, t)
+				if z < deepest:
+					deepest = z
+					side = lerpf(a.x, b.x, t)
+			done = lane
+		if before == INF or deepest == INF:
+			continue
+		if p.x >= minf(before_side, side) - 0.02 and p.x <= maxf(before_side, side) + 0.02:
+			var t := clampf((p.x - before_side) / (side - before_side), 0.0, 1.0) if absf(side - before_side) > 1e-5 else 0.0
 			# The pleats stand out from the grid: take the outer lane in part.
-			found = minf(found, lerpf(lerpf(depths[lane], depths[lane + 1], t), minf(depths[lane], depths[lane + 1]), 0.5))
+			found = minf(found, lerpf(lerpf(before, deepest, t), minf(before, deepest), 0.5))
 	return found
 
 
@@ -236,33 +283,38 @@ func _constrain(i: int, p: Vector3) -> Vector3:
 	p = p.lerp(_styled[i], lerpf(SHAPE_ROOT, SHAPE_TIP, t))
 	var reach := depth[i] + CLEARANCE
 	p = shape.push_head(p, reach)
-	p = shape.clear_hull(p, Vector3.ZERO, reach, true)
-	p = shape.push_capsules(p, reach)
+	p = shape.push_out(p, NOTHING, reach, reach, true)
 	if not _curtain.is_empty():
-		if _styled[i].z < BACK:
-			var edge := cape_depth(_curtain, cape.lanes, p)
+		if _styled[i].z < BACK and p.z > _outermost - reach - PLEAT:
+			var edge := _curtain_depth(p)
 			if edge != INF:
 				p.z = minf(p.z, edge - reach - PLEAT)
 		return p
 	# The cape: the hair stays on its outer side.
-	var found = _contact[i] if i < _contact.size() else null
-	if cape_collision and found is Array and not (found as Array).is_empty():
-		var contact: Array = found
-		var normal: Vector3 = contact[1] * _cape_side
-		var offset: Vector3 = p - contact[0]
+	if cape_collision and i < _nearest.size() and _nearest[i] >= 0:
+		var k := _nearest[i]
+		var normal := _normals[k] * _cape_side
+		var offset := p - _places[k]
 		var height := offset.dot(normal)
-		var lateral := (offset - normal * height).length()
-		if lateral < float(contact[2]) and height < reach and height > -THROUGH:
+		if height < reach and height > -THROUGH and (offset - normal * height).length() < _spans[k]:
 			p += normal * (reach - height)
 	return p
+
+
+## The cape beside point [param i] of the last find_cape(): [place, outer
+## normal before _cape_side, reach], or nothing. For the tests.
+func contact(i: int) -> Array:
+	if i >= _nearest.size() or _nearest[i] < 0:
+		return []
+	return [_places[_nearest[i]], _normals[_nearest[i]], _spans[_nearest[i]]]
 
 
 ## For every point, the nearest point of the cape (its grid and the
 ## midpoints between), with the cape's outer normal there. Also used by the
 ## tests on the drawn hair.
 func find_cape(points: PackedVector3Array) -> void:
-	_contact.clear()
-	_contact.resize(points.size())
+	_nearest.resize(points.size())
+	_nearest.fill(-1)
 	if cape == null:
 		return
 	var grid: PackedVector3Array = cape.grid()
@@ -270,36 +322,61 @@ func find_cape(points: PackedVector3Array) -> void:
 	if width < 2 or grid.size() < width * 3:
 		return
 	var height := grid.size() / width
-	var samples: Array = []
+	_places.clear()
+	_normals.clear()
+	_spans.clear()
+	# A ball round each row of samples, to dismiss whole rows at once.
+	var centres := PackedVector3Array()
+	var radii := PackedFloat32Array()
+	var across_count := width * 2 - 1
 	# The pinned band (row 0 to row 1) lies under the mantle, which keeps the
 	# hair off it there; its normal folds over the shoulder and misleads.
 	# A cape sewn straight to the dress has no mantle over that band.
 	for r2 in range(2 if _mantled() else 1, height * 2 - 1):
-		for l2 in range(0, width * 2 - 1):
-			var r := r2 / 2
+		var r := r2 / 2
+		var fr := (r2 % 2) * 0.5
+		var here := r * width
+		var below := mini(r + 1, height - 1) * width
+		var above := maxi(r - 1, 0) * width
+		var normal := Vector3.ZERO
+		var reach := 0.0
+		for l2 in across_count:
 			var l := l2 / 2
-			var fr := (r2 % 2) * 0.5
-			var fl := (l2 % 2) * 0.5
-			var a := grid[r * width + l]
-			var b := grid[r * width + mini(l + 1, width - 1)]
-			var c := grid[mini(r + 1, height - 1) * width + l]
-			var d := grid[mini(r + 1, height - 1) * width + mini(l + 1, width - 1)]
-			var point := a.lerp(b, fl).lerp(c.lerp(d, fl), fr)
-			var down := grid[mini(r + 1, height - 1) * width + l] - grid[maxi(r - 1, 0) * width + l]
-			var across := grid[r * width + mini(l + 1, width - 1)] - grid[r * width + maxi(l - 1, 0)]
-			var normal := across.cross(down).normalized()
-			var span := maxf(a.distance_to(b), a.distance_to(c)) * 0.75
-			samples.append([point, normal, span])
+			var next := mini(l + 1, width - 1)
+			var a := grid[here + l]
+			var b := grid[here + next]
+			var c := grid[below + l]
+			if l2 % 2 == 0:
+				normal = (b - grid[here + maxi(l - 1, 0)]).cross(c - grid[above + l]).normalized()
+				reach = maxf(a.distance_to(b), a.distance_to(c)) * 0.75
+				_places.append(a.lerp(c, fr))
+			else:
+				_places.append(a.lerp(b, 0.5).lerp(c.lerp(grid[below + next], 0.5), fr))
+			_normals.append(normal)
+			_spans.append(reach)
+		var first := _places.size() - across_count
+		var centre := _places[first + width - 1]
+		var most := 0.0
+		for k in range(first, first + across_count):
+			most = maxf(most, centre.distance_to(_places[k]))
+		centres.append(centre)
+		radii.append(most)
 	# The cape's outer side: at row 1, middle lane, away from the body axis.
-	var middle: Array = samples[width - 1]
-	var probe: Vector3 = middle[0]
-	_cape_side = 1.0 if (middle[1] as Vector3).dot(Vector3(probe.x, 0, probe.z)) >= 0.0 else -1.0
-	for k in points.size():
-		var best: Array = []
+	var probe := _places[width - 1]
+	_cape_side = 1.0 if _normals[width - 1].dot(Vector3(probe.x, 0, probe.z)) >= 0.0 else -1.0
+	var places := _places
+	for i in points.size():
+		var p := points[i]
+		var best := -1
 		var nearest := INF
-		for sample: Array in samples:
-			var gap := points[k].distance_squared_to(sample[0])
-			if gap < nearest:
-				nearest = gap
-				best = sample
-		_contact[k] = best
+		var distance := INF
+		for row in centres.size():
+			if p.distance_to(centres[row]) - radii[row] >= distance:
+				continue
+			for k in range(row * across_count, (row + 1) * across_count):
+				var gap := p.distance_squared_to(places[k])
+				if gap < nearest:
+					nearest = gap
+					best = k
+			distance = sqrt(nearest)
+		_nearest[i] = best

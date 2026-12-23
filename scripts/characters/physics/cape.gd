@@ -130,7 +130,4 @@ func _drag(t: float) -> float:
 
 
 func _constrain(i: int, p: Vector3) -> Vector3:
-	p = shape.clear_hull(p, Vector3.ZERO, HULL_MARGIN)
-	for offset in probes[i]:
-		p = shape.clear_hull(p, offset, HULL_MARGIN)
-	return shape.push_capsules(p, LIMB_MARGIN)
+	return shape.push_out(p, probes[i], HULL_MARGIN, LIMB_MARGIN)

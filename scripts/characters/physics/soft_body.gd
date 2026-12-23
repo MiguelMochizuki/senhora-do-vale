@@ -119,21 +119,28 @@ func step(rest_world: Transform3D, body_world: Transform3D, pinned: Array[Vector
 
 ## One pass over the links, bringing each back to its rest length.
 func _satisfy() -> void:
-	for i in starts.size():
-		var first := starts[i]
-		var last := ends[i]
-		var a := anchors[-first - 1] if first < 0 else local[first]
-		var b := local[last]
+	# Locals are read faster than members, and this is the busiest loop.
+	var points := local
+	var froms := starts
+	var tos := ends
+	var spans := lengths
+	var strengths := stiffness
+	for i in froms.size():
+		var first := froms[i]
+		var last := tos[i]
+		var a := anchors[-first - 1] if first < 0 else points[first]
+		var b := points[last]
 		var span := b - a
 		var length := span.length()
 		if length < 1e-6:
 			continue
-		var fix := span * ((length - lengths[i]) / length) * stiffness[i]
+		var fix := span * ((length - spans[i]) / length) * strengths[i]
 		if first < 0:
-			local[last] = b - fix
+			points[last] = b - fix
 		else:
-			local[first] = a + fix * 0.5
-			local[last] = b - fix * 0.5
+			points[first] = a + fix * 0.5
+			points[last] = b - fix * 0.5
+	local = points
 
 
 ## Air drag per unit of velocity at height t (0 at the anchors, 1 at the tip).
