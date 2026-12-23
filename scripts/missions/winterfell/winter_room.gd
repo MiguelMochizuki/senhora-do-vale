@@ -245,5 +245,9 @@ func _process(delta: float) -> void:
 		light.light_energy = 3.2 + 0.25 * sin(elapsed * 9.5) + 0.2 * sin(elapsed * 16.1)
 
 
+func ground(_p: Vector3) -> String:
+	return "terra" if kind == KENNELS else "pedra"
+
+
 func prompt(p: Vector3) -> String:
 	return Controls.text("{interact}   •   Sair") if p.z > DOOR - 0.9 else ""

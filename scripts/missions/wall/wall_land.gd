@@ -48,6 +48,12 @@ func flurry() -> float:
 	return {"latidos": 0.5, "fogueira": 0.3, "segredo": 1.0, "trilha": 0.5, "sal": 0.3, "norte": 0.4}.get(kind, 0.0)
 
 
+func ground(at: Vector3) -> String:
+	if kind == "toupeira":
+		return "madeira"
+	return "agua" if kind == "latidos" and absf(at.x - creek(at.z)) < 1.1 else "neve"
+
+
 ## The woods, barn, camp, track or tavern of a stop.
 func place(id: String) -> void:
 	match id:

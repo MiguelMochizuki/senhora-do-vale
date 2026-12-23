@@ -92,6 +92,17 @@ func flurry() -> float:
 	return 0.45 if kind in ["montanhas", "passagem", "portoes"] else 0.0
 
 
+## What is under a foot at [param at], for the sound of steps.
+func ground(at: Vector3) -> String:
+	match kind:
+		"estrada": return "neve"
+		"gemeas": return "madeira"
+		# Logs over black water.
+		"gargalo": return "madeira" if absf(at.x) < 1.4 else "agua"
+		"estalagem", "corvo", "fosso": return "terra"
+	return "pedra"
+
+
 ## The buildings and people's places of a stop.
 func place(id: String) -> void:
 	match id:

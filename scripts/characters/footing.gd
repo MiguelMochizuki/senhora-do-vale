@@ -46,6 +46,8 @@ func update(actor: Node3D, speed: float, dt: float) -> void:
 		var lift := 0.0
 		var support := moving and phase < stance
 		if support:
+			if not planted[i]:
+				actor.footfall(clampf(speed / 6.0, 0.15, 1.0))
 			if not planted[i] or stopped or center.distance_to(anchors[i]) > 0.36:
 				anchors[i] = center + forward * reach * (1 - 2 * phase / stance)
 			target = anchors[i]

@@ -388,6 +388,12 @@ func _fabric_detail() -> int:
 	return 2 if distance > 10 * 10 else 1
 
 
+## Tells whoever listens that a foot met the ground (steps.gd).
+func footfall(force: float) -> void:
+	if is_inside_tree():
+		get_tree().call_group("steps", "land", self, force)
+
+
 ## Poses the whole body for this tick: gait, breath, face, gestures, then the
 ## feet, cloth and hair that depend on them.
 func animate(speed: float, delta: float, airborne: bool = false, vertical: float = 0.0, turn: float = 0.0) -> void:
@@ -395,6 +401,7 @@ func animate(speed: float, delta: float, airborne: bool = false, vertical: float
 	var blend := 1.0 - exp(-delta * 12)
 	if in_air and not airborne:
 		impact = 1.0
+		footfall(1.0)
 	in_air = airborne
 	impact *= exp(-delta * 7)
 	flight = lerpf(flight, float(airborne), blend)

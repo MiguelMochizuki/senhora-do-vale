@@ -424,6 +424,10 @@ func nearby() -> String:
 	return ""
 
 
+func ground(at: Vector3) -> String:
+	return land.ground(at)
+
+
 func act() -> void:
 	var place := nearby()
 	if place.begins_with("Levantar"):

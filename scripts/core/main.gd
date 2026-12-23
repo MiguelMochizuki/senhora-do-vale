@@ -23,6 +23,7 @@ var hero: Node3D = body.hero
 var view := View.new()
 var director := preload("res://scripts/dialogue/direction.gd").new()
 var music := preload("res://scripts/core/sound.gd").new()
+var steps := preload("res://scripts/core/steps.gd").new(self)
 var duel := preload("res://scripts/dialogue/duel.gd").new()
 var state := State.fresh()
 var save_path: String = State.FILE
@@ -43,6 +44,7 @@ func _ready() -> void:
 	add_child(director)
 	director.setup(view)
 	add_child(music)
+	add_child(steps)
 	add_child(ui)
 	settings.setup(view, ui, music, leave_settings)
 	restore(State.fresh())

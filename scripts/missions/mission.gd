@@ -57,6 +57,11 @@ func may_jump() -> bool:
 	return true
 
 
+## What the floor is made of at [param _at], among the grounds of steps.gd.
+func ground(_at: Vector3) -> String:
+	return "pedra"
+
+
 # --- keys and pages -------------------------------------------------------
 
 

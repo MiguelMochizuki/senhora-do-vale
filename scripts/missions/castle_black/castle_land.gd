@@ -49,6 +49,13 @@ func flurry() -> float:
 	return {"patio": 0.6, "castelo": 0.35, "fogueira": 0.3}.get(kind, 0.0)
 
 
+func ground(at: Vector3) -> String:
+	if indoors():
+		return "pedra" if kind == "escada" else "madeira"
+	# The tower roof is swept; the yard and the top of the Wall are not.
+	return "pedra" if absf(at.y - ROOF) < 3 else "neve"
+
+
 ## Builds one room or the yard.
 func place(id: String) -> void:
 	match id:

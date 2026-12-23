@@ -533,6 +533,10 @@ func nearby() -> String:
 	return spot[0] if spot else ""
 
 
+func ground(at: Vector3) -> String:
+	return land.ground(at)
+
+
 func act() -> void:
 	var spot := near()
 	if spot:

@@ -102,6 +102,17 @@ func place_cast() -> void:
 		trail.append(game.body.position)
 
 
+## The yard is snow; under the hall's roof there is stone, and a rug.
+func ground(at: Vector3) -> String:
+	if passage:
+		return passage.ground(at - Passage.ORIGIN)
+	if room:
+		return room.ground(at - Room.SITE)
+	if at.z < -10.2 and absf(at.x) < 7:
+		return "tapete" if absf(at.x) < 1.6 and at.z > -19.2 else "pedra"
+	return "neve"
+
+
 func act() -> void:
 	if passage:
 		use_passage()

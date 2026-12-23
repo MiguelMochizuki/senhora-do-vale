@@ -133,6 +133,11 @@ func objective() -> String:
 	return Story.objective(game.state)
 
 
+## Marble, with a runner down the middle of the hall.
+func ground(at: Vector3) -> String:
+	return "tapete" if absf(at.x) < 1.9 and absf(at.z) < 15.9 else "marmore"
+
+
 func command(action: String) -> void:
 	if not game.state.departed:
 		super(action)

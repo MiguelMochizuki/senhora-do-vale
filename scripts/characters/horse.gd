@@ -4,11 +4,16 @@ extends Node3D
 
 const LEGS := [Vector3(-0.19, 1.02, 0.62), Vector3(0.19, 1.02, 0.62), Vector3(-0.2, 1.04, -0.62), Vector3(0.2, 1.04, -0.62)]
 const PHASE := [0.0, 0.5, 0.75, 0.25]
+## When the hooves of a stride land, at a walk and at a run. The legs turn
+## faster than a real horse's, so the sound keeps its own time.
+const WALK_BEATS := [0.0, 0.25, 0.5, 0.75]
+const RUN_BEATS := [0.0, 0.14, 0.30, 0.44]
 
 var coat := "5b3b2c"
 var mane := "1f1714"
 var cloth := "234972"
 var stride := 0.0
+var beat := 0.0
 var gait := 0.0
 var clock := 0.0
 var legs: Array[Node3D] = []
@@ -104,6 +109,7 @@ func animate(speed: float, delta: float) -> void:
 	gait = lerpf(gait, clampf(speed / 9.0, 0, 1), 1.0 - exp(-delta * 6))
 	var moving := clampf(speed / 1.2, 0, 1)
 	stride = fmod(stride + delta * (1.6 + speed * 0.55), 1.0)
+	_hooves(speed, delta)
 	var reach := 0.28 + 0.32 * gait
 	for i in 4:
 		var t: float = fmod(stride + PHASE[i] * (1.0 - 0.5 * gait) + (0.12 * gait if i > 1 else 0.0), 1.0)
@@ -116,3 +122,18 @@ func animate(speed: float, delta: float) -> void:
 	neck.rotation.x = 0.62 + 0.08 * sin(stride * TAU * 2 + 0.6) * moving + 0.02 * sin(clock * 1.3) + 0.2 * gait
 	tail.rotation.x = 0.1 + 0.5 * gait + 0.06 * sin(clock * 2.1)
 	tail.rotation.z = 0.08 * sin(clock * 1.7)
+
+
+## Lands the hooves in the rhythm of [param speed].
+func _hooves(speed: float, delta: float) -> void:
+	if speed < 0.4 or not is_inside_tree():
+		beat = 0.0
+		return
+	var before := beat
+	beat += delta * (0.75 + speed * 0.14)
+	for mark: float in RUN_BEATS if speed > 6 else WALK_BEATS:
+		for turn in 2:
+			var at := mark + turn
+			if (before < at and at <= beat) or (before == 0.0 and at == 0.0):
+				get_tree().call_group("steps", "land", self, clampf(0.45 + speed / 20.0, 0, 1), true)
+	beat = fmod(beat, 1.0)

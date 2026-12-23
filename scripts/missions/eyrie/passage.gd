@@ -160,6 +160,11 @@ func unseal(animate: bool) -> void:
 		gate.position.y = 4.6
 
 
+## What is under a foot at [param p], in the passage's own space.
+func ground(p: Vector3) -> String:
+	return "neve" if kind == "muralha" and p.y < -4 else "pedra"
+
+
 ## What to tell the player standing at [param p].
 func prompt(p: Vector3) -> String:
 	if kind == "muralha" and p.y > -4:
