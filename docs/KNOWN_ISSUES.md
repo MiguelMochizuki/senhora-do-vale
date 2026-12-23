@@ -76,7 +76,7 @@ O que falta, o que tem defeito e o que ninguém conferiu ainda.
 - Nos penteados soltos, uma mecha faz uma pequena alça no alto da risca.
 - A cauda do vestido de banquete tem cerca de 0,9 m, não 1,5 m, e é rígida.
 - Com o vestido de viagem, a capa toca o braço esquerdo por 12 mm na corrida.
-- Com o véu, a física de Eleonora custa cerca de 9 ms por quadro no processador; com o cabelo solto, 7 ms.
+- Com capa e cabelo solto, a física de Eleonora custa de 15 a 22 ms por passo no processador, no executável de desenvolvimento. Medidas em REFERENCIAS_GODOT.md.
 - Os vestidos novos a cavalo não foram conferidos em imagem.
 - Em preto, quatro roupas têm quase o mesmo contorno: Azul do Vale, Discreta, Celeste e Manto.
 - As mãos não fecham: os dedos têm uma pose só, curvada e solta.

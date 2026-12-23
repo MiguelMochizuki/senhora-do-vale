@@ -245,3 +245,8 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - **Implementado, conferido em imagem.** Um pescoço só para os 14 trajes: antes, as golas fechadas mostravam um cilindro antigo, mais escuro. Ele agora entra na cabeça sem canto e tem contorno fino.
 - **Implementado, conferido em imagem.** As frases dos cinco vestidos novos e da camisola, registradas em ELEONORA_LOOKS.md.
 - Falta o sim da Bebel para os sete.
+
+## Referências em Godot (22/12/2026, noite)
+
+- **Análise feita.** Cinco projetos abertos comparados com o nosso em REFERENCIAS_GODOT.md. Os clones ficam fora deste repositório.
+- **Protótipo medido, fora do jogo.** Colisão da capa de 4,1 a 6,8 ms para 1,5 a 2,7 ms por passo, com diferença máxima de 0,009 mm. Falta levar para o jogo.

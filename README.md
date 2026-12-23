@@ -82,6 +82,7 @@ O padrão de código e de comentários está em [CONTRIBUTING.md](CONTRIBUTING.m
 | [KNOWN_ISSUES](docs/KNOWN_ISSUES.md) | limitações conhecidas |
 | [TESTING](docs/TESTING.md) | como testar |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | como o código está dividido |
+| [REFERENCIAS_GODOT](docs/REFERENCIAS_GODOT.md) | o que aprendemos com outros jogos em Godot |
 | [GAME_DESIGN](docs/GAME_DESIGN.md) | regras e números de cada sistema (contém a história) |
 | [ART_DIRECTION](docs/ART_DIRECTION.md) e [LIKENESS](docs/LIKENESS.md) | visual e modelos no Blender |
 | [ELEONORA_LOOKS](docs/ELEONORA_LOOKS.md), [ELEONORA_REFERENCIAS](docs/ELEONORA_REFERENCIAS.md) e [ELEONORA_ROSTO](docs/ELEONORA_ROSTO.md) | roupas, penteados, referências e rosto, da Bebel |
