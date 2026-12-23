@@ -13,6 +13,8 @@ const YARDS := ["patio", "castelo"]
 const VISITS := {"biblioteca": "Biblioteca", "torre": "O alto da torre", "gabinete": "Gabinete de Jon", "alto": "O alto da Muralha"}
 const BARKS := ["F.5-001", "F.5-002", "F.5-004"]
 ## The book's own openings for the other two fires.
+const GREETINGS := {"Miguel": "Miguel ergue os olhos para o céu e, desta vez, não conta nada.",
+	"Theon": "Theon faz que sim com a cabeça. Por agora, é o bastante.", "Harry": "Harrold ajeita a capa e sorri."}
 const FIRES := {"junto": "A mesma fogueira. Três pessoas em volta dela. Uma quarta, fora do círculo de luz.",
 	"so": "A mesma fogueira. Eleonora e Miguel."}
 
@@ -491,8 +493,8 @@ func spots() -> Array:
 			list.append(["Ler a carta de Harry", Land.PERCH, converse.bind("carta_harry")])
 		for who in ["Miguel", "Theon", "Harry"]:
 			var scene: String = story.offered(who.to_lower())
-			if cast.has(who) and scene:
-				list.append(["Falar com " + who, cast[who].position, meet.bind(scene, who)])
+			if cast.has(who):
+				list.append(["Falar com " + who, cast[who].position, meet.bind(scene, who) if scene else greet.bind(who)])
 	elif r.stop == "castelo":
 		var scene: String = story.offered(place)
 		match place:
@@ -560,6 +562,14 @@ func meet(scene: String, who: String) -> void:
 		face(other, game.body.position)
 	view = []
 	converse(scene)
+
+
+## Somebody with nothing left to say tonight still notices her.
+func greet(who: String) -> void:
+	face(game.hero, cast[who].position)
+	face(cast[who], game.body.position)
+	game.director.portrait(cast[who], "neutral")
+	game.ui.page(who, GREETINGS[who], {"Voltar": game.resume})
 
 
 ## Seats her for a scene, wherever it takes place.

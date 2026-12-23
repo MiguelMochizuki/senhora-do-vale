@@ -16,6 +16,9 @@ const SILENCE := "Não dizer mais nada"
 const SUITORS := {"miguel": {"id": "miguel", "age": 18, "is_minor": false}, "jon": {"id": "jon", "age": 20, "is_minor": false}, "harry": {"id": "harry", "age": 21, "is_minor": false}}
 const State = preload("res://scripts/persistence/world_state.gd")
 const CONFESSION := 50
+## Below this Miguel is distant. From here on he opens the letters: nothing
+## else that night could bring him closer.
+const NEAR := 10
 const LETTER := 15
 
 
@@ -107,7 +110,7 @@ func test(condition: String) -> bool:
 func offered(place: String) -> String:
 	match place:
 		"biblioteca":
-			if affection("miguel") >= 20 and not done("cartas"): return "cartas"
+			if affection("miguel") >= NEAR and not done("cartas"): return "cartas"
 		"torre":
 			if affection("miguel") >= 40 and done("cartas") and not done("errante"): return "errante"
 			if affection("miguel") >= CONFESSION and done("errante") and not done("confissao"): return "confissao"
@@ -116,7 +119,7 @@ func offered(place: String) -> String:
 		"alto":
 			if affection("jon") >= 20 and world.coracao_eleonora == "" and not done("juramento"): return "juramento"
 		"miguel":
-			if affection("miguel") < 10 and not done("distante"): return "distante"
+			if affection("miguel") < NEAR and not done("distante"): return "distante"
 			if int(world.get("atracao_jon", 0)) >= 10 and affection("miguel") >= 20 and not done("ciume_miguel"): return "ciume_miguel"
 		"harry":
 			if harry_here():
@@ -205,7 +208,7 @@ func finish(id: String) -> void:
 ## The states of the table of endings.
 func close_act() -> void:
 	if not world.has("miguel"):
-		world["miguel"] = "distante" if affection("miguel") < 10 else ("confidente" if affection("miguel") >= 40 else "aliado_estrategico")
+		world["miguel"] = "distante" if affection("miguel") < NEAR else ("confidente" if affection("miguel") >= 40 else "aliado_estrategico")
 	if together():
 		world["theon_final"] = "redimido" if int(world.theon_nome) >= 70 else "fragil"
 	if not world.has("mindinho"):

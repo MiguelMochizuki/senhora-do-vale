@@ -1,13 +1,18 @@
 extends "wall_test.gd"
 ## Mission 5. --viagem=0 walks the whole graph; 1..5 play one evening each
-## with the keyboard, saving and reopening in every place.
+## with the keyboard, saving and reopening in every place; 6 talks to everybody
+## in the yard. The graph is slow: --partida=0..9 walks one of its ten ways of
+## arriving and keeps what it saw, and --soma checks the ten together.
 
 const CastleStory = preload("res://scripts/missions/castle_black/castle_story.gd")
+const PART := "res://build/castelo_partida_%d.json"
+const STARTS := 10
 const NIGHT := "user://castle_test.json"
 
 var reached := {}
 var evenings := {}
 var walked := 0
+var night_count := 0
 
 
 func arrived(final: String, name_of: int, secret: String = "", extra: Dictionary = {}) -> Dictionary:
@@ -104,8 +109,8 @@ func evening(world: Dictionary, unsaid: Array = []) -> void:
 	check(tail.miguel != "amado" or tail.coracao_eleonora == "miguel", "amado sem coração")
 
 
-## Walks every scene from every way of arriving at Castle Black.
-func graph() -> void:
+## The ways of arriving at Castle Black.
+func arrivals() -> Array:
 	var starts := []
 	for name_of in [20, 55, 90]:
 		for secret in ["theon", "guardado"]:
@@ -114,6 +119,11 @@ func graph() -> void:
 	starts.append(arrived("ficou", 10, "", {"mindinho": "inimigo_declarado", "roose": "aliado_politico"}))
 	starts.append(arrived("redimido", 90, "theon", {"escort": ["Harry"], "afeto_harry": 25}))
 	starts.append(arrived("ficou", 10, "", {"afeto_harry": 15}))
+	return starts
+
+
+## Walks every scene from the given arrivals.
+func every_night(starts: Array) -> void:
 	for start: Dictionary in starts:
 		CastleStory.new().bind(start)
 		var probe := CastleStory.new()
@@ -138,6 +148,27 @@ func graph() -> void:
 				judged[id] = heard
 		for world: Dictionary in judged.values():
 			evening(world)
+
+
+## What one arrival saw, kept for the sum.
+func keep(part: int) -> void:
+	FileAccess.open(PART % part, FileAccess.WRITE).store_string(JSON.stringify({"falas": texts, "desfechos": reached, "caminhos": walked, "noites": evenings.size()}))
+
+
+## Joins the ten parts. A part that did not run is a failure.
+func gather() -> void:
+	for part in STARTS:
+		check(FileAccess.file_exists(PART % part), "falta a partida %d" % part)
+		if FileAccess.file_exists(PART % part):
+			var seen: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PART % part))
+			texts.merge(seen.falas)
+			reached.merge(seen.desfechos)
+			walked += int(seen.caminhos)
+			night_count += int(seen.noites)
+
+
+## Every line of the mission is said somewhere and every ending is reached.
+func complete() -> void:
 	var missing := []
 	for id: String in lines:
 		if (id.begins_with("5.") or id.begins_with("R.")) and not texts.has(id) and not id.ends_with("-000"):
@@ -147,7 +178,7 @@ func graph() -> void:
 	for key in CastleStory.FATES:
 		for value in CastleStory.FATES[key][1]:
 			check(reached.has(key + "=" + value), "desfecho inalcançável " + key + " " + value)
-	print("Grafo da Missão 5 | caminhos ", walked, ", noites ", evenings.size(), ", falas ", texts.size(), ", desfechos ", reached.size())
+	print("Grafo da Missão 5 | caminhos ", walked, ", noites ", night_count + evenings.size(), ", falas ", texts.size(), ", desfechos ", reached.size())
 
 
 ## The routes and the locks on them.
@@ -260,6 +291,34 @@ func spend(world: Dictionary, answers: Array, plan: Array) -> Dictionary:
 	return saved
 
 
+## Whoever stands in the yard answers her, whatever was said before: first
+## with the scene still to come, then with a greeting.
+func company() -> void:
+	for affection_now in [5, 10, 15, 25, 60]:
+		for verdict in ["confia", "tolera", "rompe"]:
+			var world := arrived("redimido", 90, "guardado", {"escort": ["Harry"], "afeto_miguel": affection_now, "jon": verdict})
+			world["castle"] = {"stop": "castelo", "talked": false, "place": "", "trust": 60, "used": [], "done": ["patio", "escada", "gabinete"]}
+			world.merge({"afeto_jon": 0, "afeto_harry": 0, "coracao_eleonora": ""})
+			game.close_mission()
+			game.restore(world)
+			game.save_path = NIGHT
+			game.playing = true
+			game.enter("castle")
+			await physics_frame
+			var castle: Node3D = game.mission
+			check(affection_now < 10 or castle.story.offered("biblioteca") == "cartas", "cartas fechadas com afeto %d" % affection_now)
+			for spent in [false, true]:
+				if spent:
+					castle.r.done.append_array(["distante", "cartas", "errante", "confissao", "ciume_miguel", "theon_observa", "ciume_harry", "harry_jon", "proposta"])
+					castle.enter("castelo")
+				for who: String in castle.cast:
+					game.resume()
+					game.body.position = castle.cast[who].position + Vector3(0.9, 0.1, 0.9)
+					check(castle.nearby() == "Falar com " + who, "%s mudo: afeto %d, Jon %s" % [who, affection_now, verdict])
+					castle.act()
+					check(game.ui.card.visible and (not spent or offers("Voltar")), "%s não respondeu" % who)
+
+
 func run() -> void:
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -271,8 +330,23 @@ func run() -> void:
 	for word in OS.get_cmdline_user_args():
 		if word.begins_with("--viagem="):
 			only = int(word.get_slice("=", 1))
+	var part := -1
+	for word in OS.get_cmdline_user_args():
+		if word.begins_with("--partida="):
+			part = int(word.get_slice("=", 1))
+			only = 9
+	if "--soma" in OS.get_cmdline_user_args():
+		only = 9
+		gather()
+		complete()
+	if part >= 0:
+		every_night([arrivals()[part]])
+		keep(part)
 	if only in [-1, 0]:
-		graph()
+		check(arrivals().size() == STARTS, "partidas")
+		every_night(arrivals())
+		complete()
+	if only in [-1, 0, 7]:
 		romance()
 	if only in [-1, 1]:
 		var world := await spend(arrived("redimido", 90, "theon", {"carta": true}),
@@ -297,6 +371,11 @@ func run() -> void:
 		var world := await spend(arrived("ficou", 10, "", {"afeto_harry": 15, "mindinho": "inimigo_declarado"}),
 			["Contar meia verdade", "Responder que não"], [["Ler a carta"]])
 		check(world.coracao_eleonora == "ninguem" and world.jon == "confia", "carta recusada")
+	if only in [-1, 6]:
+		await company()
+		game.close_mission()
+		for i in 5:
+			await physics_frame
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(NIGHT))
 	print("Castelo Negro | falhas ", failures)
 	quit(int(failures > 0))
