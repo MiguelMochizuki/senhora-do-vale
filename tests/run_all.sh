@@ -41,7 +41,7 @@ one vale 60 game_test; one vale+ler 0 game_test --read
   echo "one movimento 30 motion"
   echo "one rig 30 rig_test"
   echo "one rotina 0 routine_test; one partidas 0 library_test; one lembrancas 0 memory_test"
-  echo "one guardas 60 guard_test; one winterfell 60 winter_test; one caminhada 60 winter_walk"
+  echo "one guardas 60 guard_test; one circulos 60 marker_test; one winterfell 60 winter_test; one caminhada 60 winter_walk"
 } | xargs -P 5 -d '\n' -I{} bash -c "{}"
 
 if [ -s "$OUT/falhas" ]; then echo "FALHOU: $(tr '\n' ' ' < "$OUT/falhas")"; exit 1; fi

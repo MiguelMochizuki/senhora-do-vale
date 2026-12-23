@@ -116,7 +116,7 @@ func walk(code: Key, target: float) -> void:
 
 
 func speak(place: String) -> void:
-	check(game.eyrie.nearest() == place, "Esperava " + place)
+	check(game.eyrie.nearby() == place, "Esperava " + place)
 	await tap(KEY_E)
 	check(game.ui.card.visible, "Interação indisponível")
 

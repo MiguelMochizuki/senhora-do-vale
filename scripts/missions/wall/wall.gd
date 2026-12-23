@@ -405,23 +405,21 @@ func barking() -> AudioStreamWAV:
 # --- talk -----------------------------------------------------------------
 
 
-## The action within reach, or "".
-func nearby() -> String:
+## The one thing to do at this stop, if there is one now.
+func marks() -> Array:
 	if fight:
-		return ""
-	var p: Vector3 = game.body.position * Vector3(1, 0, 1)
+		return []
 	if hunting:
-		return "Levantar Theon" if fallen and p.distance_to(theon.position * Vector3(1, 0, 1)) < 2.2 else ""
-	if not r.talked:
-		if r.stop in FIRES and p.distance_to(Land.FIRE) < 3.2:
-			return "Sentar-se junto ao fogo"
-		if r.stop == "sal" and theon and p.distance_to(theon.position) < 3:
-			return "Falar com Theon"
-		if r.stop == "toupeira" and p.distance_to(Land.TABLE) < 2.8:
-			return "Sentar-se com Theon" if theon else "Sentar-se"
-	elif r.stop not in FIRES + ["toupeira"] and Vector2(p.x, p.z).distance_to(Vector2(Land.EXIT.x, Land.EXIT.z)) < 4.5:
-		return "Seguir viagem"
-	return ""
+		return [mark("Levantar Theon", theon.position, 2.2, 0.9)] if fallen else []
+	if r.talked:
+		return [] if r.stop in FIRES + ["toupeira"] else [mark("Seguir viagem", Land.EXIT, 4.5)]
+	if r.stop in FIRES:
+		return [mark("Sentar-se junto ao fogo", Land.FIRE, 3.2, 1.5)]
+	if r.stop == "sal" and theon:
+		return [mark("Falar com Theon", theon.position, 3, OVERHEAD)]
+	if r.stop == "toupeira":
+		return [mark("Sentar-se com Theon" if theon else "Sentar-se", Land.TABLE, 2.8, 1.3)]
+	return []
 
 
 func ground(at: Vector3) -> String:

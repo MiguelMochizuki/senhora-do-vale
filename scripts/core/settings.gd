@@ -30,6 +30,7 @@ func setup(camera: Camera3D, panel: CanvasLayer, sound: AudioStreamPlayer, back:
 	view.inverted = prefs.get_value("game", "inverted", false)
 	Controls.read(prefs)
 	ui.font_size = prefs.get_value("game", "size", 20)
+	ui.markers.wanted = prefs.get_value("game", "marks", true)
 	music.volume_db = prefs.get_value("game", "volume", LOUD)
 	view.get_viewport().msaa_3d = prefs.get_value("game", "msaa", Viewport.MSAA_2X)
 
@@ -40,6 +41,7 @@ func save() -> void:
 	prefs.set_value("game", "inverted", view.inverted)
 	Controls.write(prefs)
 	prefs.set_value("game", "size", ui.font_size)
+	prefs.set_value("game", "marks", ui.markers.wanted)
 	prefs.set_value("game", "volume", music.volume_db)
 	prefs.set_value("game", "msaa", view.get_viewport().msaa_3d)
 	prefs.save(FILE)
@@ -49,6 +51,7 @@ func page() -> void:
 	ui.page("Configurações", "Sensibilidade  %.1f    •    Texto  %d px" % [view.sensitivity * 1000, ui.font_size], {
 		"Controles": open_controls, "Alternar sensibilidade": _change.bind(_next_sensitivity),
 		"Câmera na vertical   •   " + ("invertida" if view.inverted else "normal"): _change.bind(_invert), "Alternar tamanho do texto": _change.bind(_next_size),
+		"Círculos nos lugares   •   " + ("ligados" if ui.markers.wanted else "desligados"): _change.bind(_toggle_marks),
 		"Som   •   " + ("desligado" if _silent() else "ligado"): _change.bind(_toggle_sound),
 		"Suavização de bordas   •   " + ("desligada" if view.get_viewport().msaa_3d == 0 else "ligada"): _change.bind(_toggle_smoothing),
 		"Alternar tela cheia": _toggle_fullscreen, "Voltar": leave})
@@ -84,6 +87,10 @@ func _next_sensitivity() -> void:
 
 func _next_size() -> void:
 	ui.font_size = 24 if ui.font_size == 20 else 20
+
+
+func _toggle_marks() -> void:
+	ui.markers.wanted = not ui.markers.wanted
 
 
 func _toggle_sound() -> void:

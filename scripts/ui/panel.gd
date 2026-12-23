@@ -8,6 +8,8 @@ const WAYS_OUT := ["Voltar", "Retomar"]
 var box := VBoxContainer.new()
 var card := PanelContainer.new()
 var hud := Label.new()
+## The circles over what she can use, gone while a page is open.
+var markers := preload("res://scripts/ui/markers.gd").new()
 var font_size := 20
 var gallery := Control.new()
 var serif := SystemFont.new()
@@ -36,6 +38,10 @@ func _ready() -> void:
 	picture.position.x = 723
 	gallery.add_child(picture)
 	gallery.hide()
+	markers.font = serif
+	markers.hide()
+	add_child(markers)
+	hud.visibility_changed.connect(func() -> void: markers.visible = hud.visible)
 	add_child(hud)
 	hud.position = Vector2(32, 26)
 	hud.add_theme_font_size_override("font_size", 21)

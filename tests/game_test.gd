@@ -84,11 +84,11 @@ func run() -> void:
 	Input.parse_input_event(w)
 	for tick in 470:
 		await physics_frame
-		if game.eyrie.nearest() == "Mindinho":
+		if game.eyrie.nearby() == "Mindinho":
 			break
 	w.pressed = false
 	Input.parse_input_event(w)
-	check(game.eyrie.nearest() == "Mindinho", "walk north " + str(game.body.position))
+	check(game.eyrie.nearby() == "Mindinho", "walk north " + str(game.body.position))
 	game.eyrie.timing = false
 	game.eyrie.interact("Mindinho")
 	await shot("duel")
@@ -109,10 +109,10 @@ func run() -> void:
 	if "--shots" not in OS.get_cmdline_user_args():
 		await walk(KEY_S, "z", 0)
 		await walk(KEY_D, "x", 8)
-		game.eyrie.interact(game.eyrie.nearest())
+		game.eyrie.interact(game.eyrie.nearby())
 		check(game.state.ouviu_corredor, "moon door")
 		await walk(KEY_A, "x", -8)
-		check(game.eyrie.nearest() == "Yohn Royce", "Royce")
+		check(game.eyrie.nearby() == "Yohn Royce", "Royce")
 	game.eyrie.interact("Yohn Royce")
 	await shot("royce")
 	drive(["Fui a luva"])
@@ -125,7 +125,7 @@ func run() -> void:
 	check(game.state.result == "plena" and game.state.royce_escolta, "second duel")
 	if "--shots" not in OS.get_cmdline_user_args():
 		await walk(KEY_S, "z", 14)
-		check(game.eyrie.nearest() == "Portões da Lua", "gate")
+		check(game.eyrie.nearby() == "Portões da Lua", "gate")
 	game.eyrie.interact("Portões da Lua")
 	game.eyrie.standard(["Mya"])
 	game.eyrie.leave(["Mya"], true)

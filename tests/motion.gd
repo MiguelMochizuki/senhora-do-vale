@@ -53,7 +53,7 @@ func run() -> void:
 			93: key(KEY_SHIFT, false)
 			129: key(KEY_W, false)
 			144:
-				check(game.eyrie.nearest() == "Mindinho", "Percurso " + str(game.body.position))
+				check(game.eyrie.nearby() == "Mindinho", "Percurso " + str(game.body.position))
 				game.eyrie.interact("Mindinho")
 			216:
 				game.eyrie.timing = false

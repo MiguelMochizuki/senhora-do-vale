@@ -283,16 +283,15 @@ func drive(dt: float) -> void:
 # --- talk -----------------------------------------------------------------
 
 
-## The action within reach, or "".
-func nearby() -> String:
+## Whoever waits at this stop, and then the way on.
+func marks() -> Array:
 	if chasing or fight:
-		return ""
-	var p: Vector3 = game.body.position
-	if host and not r.talked and host.position.distance_to(p) < 3.2:
-		return "Falar com " + (HOSTS[r.stop][1] if r.stop in HOSTS else "Ser Lothor")
-	if r.talked and Vector2(p.x, p.z).distance_to(Vector2(Land.EXIT.x, Land.EXIT.z)) < 4.5:
-		return "Entrar em Winterfell" if r.stop == "estrada" else "Seguir viagem"
-	return ""
+		return []
+	if host and not r.talked:
+		return [mark("Falar com " + (HOSTS[r.stop][1] if r.stop in HOSTS else "Ser Lothor"), host.position, 3.2, OVERHEAD)]
+	if r.talked:
+		return [mark("Entrar em Winterfell" if r.stop == "estrada" else "Seguir viagem", Land.EXIT, 4.5)]
+	return []
 
 
 func ground(at: Vector3) -> String:

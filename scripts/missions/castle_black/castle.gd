@@ -528,6 +528,15 @@ func near() -> Array:
 	return found
 
 
+## Over the person when it is a talk, over the place when it is not.
+func marks() -> Array:
+	return spots().map(func(spot: Array) -> Dictionary:
+		var who: String = spot[0].get_slice(" com ", 1)
+		if not cast.has(who):
+			return mark(spot[0], spot[1], 2.3, 1.4)
+		return mark(spot[0], cast[who].position, 2.3, 1.75 if cast[who].seated > 0.5 else OVERHEAD))
+
+
 func nearby() -> String:
 	var spot := near()
 	return spot[0] if spot else ""

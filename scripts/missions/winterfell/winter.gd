@@ -200,21 +200,29 @@ func checkpoint() -> void:
 	keep_place()
 
 
-## The place within reach, or "".
-func nearby() -> String:
+func marks() -> Array:
+	if passage:
+		return _passage_marks()
 	if room:
-		var local: Vector3 = game.body.position - Room.SITE
-		if local.z > Room.DOOR - 0.9:
-			return "Sair"
-		return room.kind if local.distance_to(Room.HEART) < 2.6 else ""
-	var found := ""
-	var distance := 2.6
-	for label: String in SPOTS:
-		var d: float = game.body.position.distance_to(SPOTS[label])
-		if d < distance:
-			found = label
-			distance = d
-	return found
+		var look := mark(room.kind, Room.SITE + Room.HEART)
+		look.text = "Olhar em volta"
+		return [look, mark("Sair", Room.SITE + Vector3(0, 0, Room.DOOR), 0.9, 1.4)]
+	return SPOTS.keys().map(func(label: String) -> Dictionary: return mark(label, SPOTS[label]))
+
+
+## The lever while it is shut, and the way out.
+func _passage_marks() -> Array:
+	var way := mark("Sair da passagem", Passage.ORIGIN + Vector3(0, 0, -7.8), 0.8, 1.4 if passage.kind != "muralha" else -4.0)
+	if passage.kind == "muralha" or passage.open:
+		return [way]
+	return [mark("Soltar a grade", Passage.ORIGIN + Vector3(2.32 if passage.kind == "criptas" else -2.32, 0, 2), 1.65, 1.3)]
+
+
+## The place within reach, or "". Any point of the doorway leads out.
+func nearby() -> String:
+	if room and game.body.position.z - Room.SITE.z > Room.DOOR - 0.9:
+		return "Sair"
+	return super()
 
 
 ## What to do next, by stage and place.

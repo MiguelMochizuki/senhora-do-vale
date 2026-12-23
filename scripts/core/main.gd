@@ -238,6 +238,7 @@ func _physics_process(delta: float) -> void:
 	view.gaze(delta)
 	mission.drive(delta)
 	mission.hud()
+	ui.markers.follow(mission.marks(), mission.nearby(), body, view, delta)
 
 
 ## Walks her from the keys, with the camera behind.

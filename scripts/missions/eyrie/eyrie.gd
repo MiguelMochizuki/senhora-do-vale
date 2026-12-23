@@ -117,7 +117,7 @@ func rest(dt: float) -> void:
 
 
 func hud() -> void:
-	var place := nearest()
+	var place := nearby()
 	var compass := ["N", "L", "S", "O"][posmod(roundi(-game.view.yaw / (PI / 2)), 4)] as String
 	game.ui.hud.text = compass + "   ◆   " + objective() + "\n" + Controls.text("{interact}   •   " + place if place else "{walk}   Andar     {map}   Mapa     {journal}   Diário     {pause}   Pausa") + ("\n\n" + subtitle if subtitle_left > 0 else "")
 
@@ -144,23 +144,18 @@ func command(action: String) -> void:
 
 
 func act() -> void:
-	interact(nearest())
+	interact(nearby())
 
 
 func map_page() -> void:
 	game.ui.page("Mapa", "Norte   •   Mindinho\nOeste   •   Royce, e o meu quarto com o baú\nLeste   •   Porta da Lua e celas do céu\nSul   •   Portões da Lua", {"Voltar": game.resume})
 
 
-## The point of interest within reach, or "".
-func nearest() -> String:
-	var found := ""
-	var best := 2.6
-	for key: String in points:
-		var distance: float = game.body.position.distance_to(points[key])
-		if distance < best:
-			found = key
-			best = distance
-	return found
+func marks() -> Array:
+	if game.state.departed:
+		return []
+	return points.keys().map(func(place: String) -> Dictionary:
+		return mark(place, points[place], 2.6, OVERHEAD if place in ["Mindinho", "Yohn Royce", "Celas do céu"] else 1.2))
 
 
 ## What happens at a place of the Eyrie.

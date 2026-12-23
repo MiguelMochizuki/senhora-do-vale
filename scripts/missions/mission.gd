@@ -10,6 +10,9 @@ const State = preload("res://scripts/persistence/world_state.gd")
 ## What the player may ask of a mission outside a page.
 const COMMANDS := ["pause", "interact", "map", "journal", "mount"]
 
+## Height of a circle over somebody's head.
+const OVERHEAD := 2.2
+
 var game: Node
 ## False when the last save failed.
 var saving := true
@@ -73,6 +76,33 @@ func heading() -> String:
 ## What to do next.
 func objective() -> String:
 	return ""
+
+
+# --- where she can act ----------------------------------------------------
+
+
+## Everywhere she can do something now, as mark() rows. The game draws a
+## circle over each.
+func marks() -> Array:
+	return []
+
+
+## One of marks(): [param label] is what nearby() answers within
+## [param reach] metres of [param at]; the circle floats [param lift] above.
+func mark(label: String, at: Vector3, reach: float = 2.6, lift: float = 1.2) -> Dictionary:
+	return {"label": label, "text": label, "at": at, "reach": reach, "lift": lift}
+
+
+## The label of the nearest mark within reach, or "".
+func nearby() -> String:
+	var found := ""
+	var best := INF
+	for row: Dictionary in marks():
+		var distance: float = ((row.at - game.body.position) * Vector3(1, 0, 1)).length()
+		if distance < row.reach and distance < best:
+			best = distance
+			found = row.label
+	return found
 
 
 ## What interacting does here.
