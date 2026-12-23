@@ -11,7 +11,7 @@ signal turned(title: String)
 const Controls = preload("res://scripts/core/controls.gd")
 ## Answers that only leave a page: Esc, or B on a controller, picks them.
 const WAYS_OUT := ["Voltar", "Retomar"]
-const TITLE := "A Senhora do Vale"
+const TITLE := "Senhora do Vale"
 const INK := Color("f3eddf")
 const GOLD := Color("eac98b")
 const NIGHT := Color("0a1b2e")

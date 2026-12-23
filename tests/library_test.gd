@@ -2,6 +2,7 @@ extends SceneTree
 ## The saved games: listing, the bin, restoring and deleting for good.
 
 const State = preload("res://scripts/persistence/world_state.gd")
+const SAVES := "app_userdata/A Senhora do Vale"
 const Library = preload("res://scripts/persistence/library.gd")
 
 var failures := 0
@@ -46,6 +47,8 @@ func _initialize() -> void:
 	var game := FakeGame.new()
 	var legacy := sandbox.path_join("vale1.json")
 	check(library.latest() == legacy, "empty")
+	# The game was renamed after people had saved: the folder keeps the old name.
+	check(OS.get_user_data_dir().ends_with(SAVES), "saves folder")
 	var slot := library.new_path()
 	check(State.save(State.fresh(), legacy), "legacy save")
 	check(library.latest() == legacy, "legacy lookup")

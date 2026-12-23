@@ -7,7 +7,7 @@ const BRIDGE := Vector3(0, 0, 28)
 ## Page to where the camera stands, where it looks, its lens and how far it
 ## travels while the page is open. Other pages stay where the last one was.
 const VIEWS := {
-	"A Senhora do Vale": [Vector3(-1.85, 1.60, 29.9), Vector3(-0.43, 1.42, 27.63), 38.0, Vector3(0.22, 0.04, -0.16)],
+	"Senhora do Vale": [Vector3(-1.85, 1.60, 29.9), Vector3(-0.43, 1.42, 27.63), 38.0, Vector3(0.22, 0.04, -0.16)],
 	"Configurações": [Vector3(-3, 2, 5), Vector3(-3, 2, -9), 60.0, Vector3(1.6, 0.25, -2.4)],
 	"Partidas salvas": [Vector3(-7.4, 2.3, -5.6), Vector3(1.0, 1.7, -13.5), 55.0, Vector3(1.8, -0.2, -1.2)],
 	"Para Bebel": [Vector3(3.6, 2.4, 33.5), Vector3(-6, 5.4, 10), 50.0, Vector3(-1.4, 0.5, -1.0)],
