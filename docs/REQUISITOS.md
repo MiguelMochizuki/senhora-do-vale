@@ -116,7 +116,8 @@ Referência: `ELEONORA_LOOKS.md`. Direção de beleza: Bebel.
 | RF8.1 | Diário com o que foi lido e vivido | Testado |
 | RF8.2 | Cartas, livros e lembranças para achar e ler | Testado |
 | RF8.3 | Mapa | Parcial: em texto |
-| RF8.4 | Vento, passos, cães, lâminas e música gerados no computador | Sem teste: ninguém ouviu ainda |
+| RF8.4 | Vento, cães, lâminas e música gerados no computador | Sem teste: ninguém ouviu ainda |
+| RF8.4a | Som de passos e de cascos | Planejado: não existe ainda |
 | RF8.5 | Música própria por missão | Planejado |
 | RF8.6 | Configurações de som, tela, texto, sensibilidade e suavização | Testado |
 | RF8.7 | Volumes separados e opções de legenda | Planejado |
@@ -134,7 +135,7 @@ Referência: `ELEONORA_LOOKS.md`. Direção de beleza: Bebel.
 | RNF7 | Tudo em português do Brasil, com os nomes consagrados aqui | Atendido |
 | RNF8 | Godot 4.8 com GDScript tipado; modelos feitos no Blender por script | Atendido |
 | RNF9 | Diálogos e missões em JSON, separados do código | Atendido |
-| RNF10 | Rodar bem numa RTX 3050 Laptop com 16 GB | Parcial: 93 a 98 FPS no Ninho e 83 a 86 em Winterfell com a câmera parada; falta medir um percurso inteiro |
+| RNF10 | Rodar bem numa RTX 3050 Laptop com 16 GB | Parcial: cerca de 100 FPS no Ninho e 83 a 87 em Winterfell com a câmera parada; falta medir um percurso inteiro |
 | RNF11 | Windows 11 | Parcial: executável abre, joga e salva; falta uma partida inteira nele |
 | RNF12 | Linux (Ubuntu) | Parcial: executável abre até o menu no Ubuntu 24.04; falta jogar |
 | RNF13 | Executáveis privados para os dois sistemas | Atendido: `bash tools/export.sh` gera os dois, com os avisos de licença |

@@ -249,4 +249,5 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 ## Referências em Godot (22/12/2026, noite)
 
 - **Análise feita.** Cinco projetos abertos comparados com o nosso em REFERENCIAS_GODOT.md. Os clones ficam fora deste repositório.
-- **Protótipo medido, fora do jogo.** Colisão da capa de 4,1 a 6,8 ms para 1,5 a 2,7 ms por passo, com diferença máxima de 0,009 mm. Falta levar para o jogo.
+- **Implementado e testado.** Colisão da capa e do cabelo reescrita para todos os personagens: de 5,0 a 9,2 ms para 2,6 a 3,8 ms por passo, com o mesmo movimento (diferença máxima de 0,014 mm). Medidas em REFERENCIAS_GODOT.md.
+- **Planejado.** Nove melhorias de controle, som, furtividade e acesso, tiradas das mesmas referências. A primeira é trocar teclas fixas por ações, que abre o remapeamento e o controle de videogame.
