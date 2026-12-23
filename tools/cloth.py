@@ -2,7 +2,7 @@
 
 Run: blender --background --factory-startup --python-exit-code 1 --python tools/cloth.py
 
-Goes after costume.py and lords.py. The unbound garments stay as fallbacks."""
+Goes after lords.py; wardrobe.py calls bind() for each dress. The unbound garments stay as fallbacks."""
 from math import atan2, cos, sin, tau, floor
 from pathlib import Path
 import bpy
@@ -12,7 +12,6 @@ from mathutils.bvhtree import BVHTree
 ASSETS = Path(__file__).resolve().parents[1] / "assets/characters"
 # Cape width at shoulders and hem, height of hem, skirt depth below the waist.
 CUTS = {
-    "costume": (.239, .423, -.785, .797),
     "counsel": (.226, .302, -.703, .526),
     "bronze": (.226, .342, -.568, .228),
 }
@@ -247,6 +246,69 @@ def tuck(cape, mantle, margin=.01):
     return moved
 
 
+def metal(mesh, face):
+    """Whether a face is of gold or silver thread."""
+    return mesh.data.materials[face.material_index].name.startswith(("Ouro", "Prata", "Broche"))
+
+
+def weave(rays=16, reach=.10):
+    """Gives every garment what the cloth shader reads.
+
+    First map: metres along the cloth, for thread and wrinkles. Second map:
+    how open each point is to the light (x), and a mark that it is cloth (y).
+    The cape shades itself but nothing under it, as it blows away."""
+    meshes = [m for m in bpy.context.scene.objects if m.type == "MESH"]
+    points, faces = [], []
+    for mesh in meshes:
+        if mesh.name != "Cape" and not mesh.name.startswith("Sleeve"):
+            base = len(points)
+            points.extend(v.co.copy() for v in mesh.data.vertices)
+            # Embroidery lies on the cloth and must not darken it.
+            faces.extend([base+i for i in p.vertices] for p in mesh.data.polygons if not metal(mesh, p))
+    worn = BVHTree.FromPolygons(points, faces)
+    ways = []
+    for k in range(rays):
+        # Directions spread evenly over the half sphere, denser on top.
+        r, a = ((k+.5)/rays)**.5, 2.399963*k
+        ways.append((r*cos(a), r*sin(a), (1-r*r)**.5))
+    for mesh in meshes:
+        data = mesh.data
+        alone = mesh.name == "Cape" or mesh.name.startswith("Sleeve")
+        tree = BVHTree.FromPolygons([v.co for v in data.vertices], [p.vertices for p in data.polygons if not metal(mesh, p)]) if alone else worn
+        known = {}
+        for vertex in data.vertices:
+            key = tuple(round(c, 4) for c in vertex.co)
+            if key in known:
+                continue
+            up = vertex.normal.copy()
+            if up.dot(Vector((vertex.co.x, vertex.co.y, .02))) < 0:
+                up = -up
+            side = up.orthogonal().normalized()
+            across = up.cross(side)
+            start = vertex.co+up*.003
+            if mesh.name.startswith("SleeveHang"):
+                known[key] = 1.0
+                continue
+            open_ = 0
+            for x, y, z in ways:
+                hit = tree.ray_cast(start, side*x+across*y+up*z, reach)
+                open_ += 1 if hit[0] is None else hit[3]/reach*.6
+            known[key] = open_/rays
+        while data.uv_layers:
+            data.uv_layers.remove(data.uv_layers[0])
+        cloth_, light = data.uv_layers.new(name="Cloth"), data.uv_layers.new(name="Light")
+        around = .06 if mesh.name.startswith("Sleeve") else .20
+        for face in data.polygons:
+            first = None
+            for loop in face.loop_indices:
+                p = data.vertices[data.loops[loop].vertex_index].co
+                a = atan2(p.x, -p.y)
+                first = a if first is None else first
+                a += tau*round((first-a)/tau)
+                cloth_.data[loop].uv = (a*around, p.z)
+                light.data[loop].uv = (known[tuple(round(c, 4) for c in p)], 0)
+
+
 def bind(identifier, cut):
     """Garments without a cape have no mantle either, and may bring sleeve
     pieces (Sleeve*), which stay unbound for actor.gd to hang on the arms."""
@@ -264,6 +326,7 @@ def bind(identifier, cut):
     elif bpy.context.scene.objects.get("Mantle"):
         mantle = bpy.context.scene.objects["Mantle"]
         print(identifier, "manto", drape(mantle, .02), clear(mantle, body[0], .012))
+    weave()
     arm = rig(cut, cape)
     for mesh in list(bpy.context.scene.objects):
         if mesh.name not in {"Cape", "Robe", "Doublet", "Cuirass", "Mantle"}:

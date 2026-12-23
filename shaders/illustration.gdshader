@@ -12,9 +12,18 @@ uniform int fabric;
 uniform float drawn; // 1 for features drawn on a face: even light, no outline
 uniform float soft; // 1 for her skin: light rolls off instead of breaking in bands
 uniform mat4 trunk; // from the world to her torso, for the soft skin
+uniform float gleam; // how much silk and satin shine
+uniform float nap; // 1 for velvet, bright where seen at a slant
 uniform vec3 motion; // gait phase, intensity, turning
 
+varying vec2 thread; // metres along the cloth
+varying float open; // light that reaches a fold
+varying float woven; // 1 where tools/cloth.py wove the garment
+
 void vertex() {
+	thread = UV;
+	open = UV2.x;
+	woven = step(0.5,UV2.y);
 	float h = max(-VERTEX.y, 0.0);
 	float phase = motion.x - 4.0*h;
 	if (fabric == 1) {
@@ -38,7 +47,7 @@ void vertex() {
 vec3 bust(vec3 base, vec3 p) {
 	float ax = abs(p.x);
 	float there = (1.0-smoothstep(0.15,0.18,ax))*smoothstep(0.42,0.44,p.y);
-	float dark = 0.75*smoothstep(0.535,0.605,p.y);
+	float dark = 0.75*smoothstep(0.535,0.605,p.y)*(1.0-smoothstep(0.66,0.72,p.y)); // not the parting
 	float bone = 0.520+0.13*ax;
 	float along = smoothstep(0.008,0.024,ax)*(1.0-smoothstep(0.085,0.135,ax));
 	dark += 0.34*along*exp(-pow((p.y-bone+0.0085)/0.0050,2.0));
@@ -50,31 +59,83 @@ vec3 bust(vec3 base, vec3 p) {
 	return base*(1.0+0.10*along*there*exp(-pow((p.y-bone)/0.0045,2.0)));
 }
 
+float grit(vec2 p) {
+	return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);
+}
+
+float cloud(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = p-i;
+	f = f*f*f*(f*(f*6.0-15.0)+10.0);
+	return mix(mix(grit(i),grit(i+vec2(1,0)),f.x),mix(grit(i+vec2(0,1)),grit(i+vec2(1,1)),f.x),f.y);
+}
+
+// Height of the cloth's own surface in metres: soft wrinkles and the weave,
+// or the slanted stitches of metal thread. Threads fade before they shimmer.
+float relief(vec2 p) {
+	float fine = max(fwidth(p.x),fwidth(p.y));
+	if (metal > 0.2) {
+		return 0.00022*sin(2600.0*(p.x+0.6*p.y))*(1.0-smoothstep(0.0004,0.0011,fine));
+	}
+	float rumple = cloud(p*vec2(17.0,6.0)+3.0)+0.5*cloud(p*vec2(41.0,15.0));
+	float weave = sin(3900.0*p.x)*sin(3900.0*p.y);
+	return 0.0034*(1.0-0.45*gleam)*rumple+0.00010*weave*(1.0-smoothstep(0.0003,0.0008,fine));
+}
+
+vec3 rumpled(vec3 n, vec3 at, float high) {
+	vec3 dx = dFdx(at);
+	vec3 dy = dFdy(at);
+	vec3 r1 = cross(dy,n);
+	vec3 r2 = cross(n,dx);
+	float det = dot(dx,r1);
+	// Across the edge of a fold the differences explode: keep the slope sane.
+	vec3 slope = sign(det)*(dFdx(high)*r1+dFdy(high)*r2)/max(abs(det),1e-12);
+	return normalize(n-slope*min(1.0,0.55/max(length(slope),1e-6)));
+}
+
 void fragment() {
-	if (!FRONT_FACING) { NORMAL = -NORMAL; }
+	// The engine already turns the normal of a face seen from behind.
 	if (drawn > 0.5) { NORMAL = VIEW; }
-	float edge = abs(dot(NORMAL,VIEW));
+	float edge = min(1.0,abs(dot(NORMAL,VIEW)));
 	float ink = 1.0-smoothstep(0.10,0.23,edge);
 	vec3 base = pigment.rgb;
-	if (fabric == 1 || fabric == 4) {
+	float cloth = woven*(1.0-soft)*(1.0-drawn);
+	if (cloth > 0.5) { NORMAL = rumpled(NORMAL,VERTEX,relief(thread)); }
+	if (cloth < 0.5 && (fabric == 1 || fabric == 4)) {
 		float fold = dot(NORMAL,normalize(vec3(-0.82,0.0,0.57)));
 		base *= 0.84 + 0.48*smoothstep(0.14,0.23,fold) + 0.25*smoothstep(0.85,0.92,fold);
 	}
 	if (soft > 0.5) { base = bust(base,(trunk*INV_VIEW_MATRIX*vec4(VERTEX,1.0)).xyz); }
-	ALBEDO = mix(base,vec3(0.026,0.012,0.02),ink*0.88);
+	if (cloth > 0.5) {
+		// Dye takes unevenly, and the depth of a fold keeps a warmer shade.
+		base *= 0.93+0.14*cloud(thread*vec2(9.0,5.0));
+		base = mix(base*vec3(0.40,0.40,0.47),base,smoothstep(0.10,0.85,open));
+	}
+	ALBEDO = mix(base,mix(vec3(0.026,0.012,0.02),base*0.22,cloth),ink*mix(0.88,0.42*open*open,cloth));
 	ALBEDO *= mix(vec3(1.0),SKIN_TONE,soft);
 	// Broad painted light and cool half-tone stay legible in shaded rooms.
 	float key = dot(NORMAL,normalize(vec3(-0.56,0.55,0.63)));
 	float plane = smoothstep(0.22,0.28,key);
 	float accent = smoothstep(0.76,0.82,key);
 	EMISSION = ALBEDO*(vec3(0.09,0.09,0.13)+vec3(0.22,0.185,0.14)*plane+0.10*accent);
+	if (cloth > 0.5) {
+		float roll = smoothstep(-0.45,0.95,key);
+		float deep = 0.35+0.65*open;
+		EMISSION = ALBEDO*deep*(vec3(0.10,0.10,0.15)+vec3(0.29,0.25,0.19)*roll*roll);
+		// Fuzz catches light at the rim; silk throws it back in a soft streak.
+		EMISSION += base*open*(1.0-gleam)*0.16*pow(1.0-edge,2.5)*(0.4+roll);
+		EMISSION += (base*1.3+0.02)*nap*open*0.55*pow(1.0-edge,1.7)*(0.35+roll);
+		EMISSION += (base+0.05)*gleam*open*0.34*pow(max(key,0.0),7.0);
+	}
 	EMISSION = mix(EMISSION,skin_glow(NORMAL,VIEW,ALBEDO),soft);
-	EMISSION += metal*vec3(0.49,0.38,0.23)*smoothstep(0.9,0.94,key);
+	EMISSION += metal*mix(vec3(0.49,0.38,0.23),ALBEDO*1.5,cloth)*mix(smoothstep(0.9,0.94,key),pow(max(key,0.0),9.0),cloth);
 }
 
 void light() {
 	float facing = dot(NORMAL,LIGHT);
+	float cloth = woven*(1.0-soft)*(1.0-drawn);
 	float band = mix(smoothstep(0.08,0.15,facing),skin_band(facing),soft);
+	band = mix(band,1.25*smoothstep(-0.12,1.0,facing)*(0.45+0.55*open),cloth);
 	// The hair above her brow veils the sun, it does not cut her face in two.
 	float reach = LIGHT_IS_DIRECTIONAL ? mix(ATTENUATION,1.0,0.6*soft) : ATTENUATION;
 	DIFFUSE_LIGHT += ALBEDO*LIGHT_COLOR*reach*(0.025+0.19*band);

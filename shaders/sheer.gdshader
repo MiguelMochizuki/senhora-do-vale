@@ -10,7 +10,10 @@ uniform int fabric;
 uniform float drawn; // 1 for features drawn on a face: even light, no outline
 uniform vec3 motion; // gait phase, intensity, turning
 
+varying float woven; // 1 where tools/cloth.py wove the garment
+
 void vertex() {
+	woven = step(0.5,UV2.y);
 	float h = max(-VERTEX.y, 0.0);
 	float phase = motion.x - 4.0*h;
 	if (fabric == 1) {
@@ -31,22 +34,26 @@ void vertex() {
 }
 
 void fragment() {
-	if (!FRONT_FACING) { NORMAL = -NORMAL; }
 	if (drawn > 0.5) { NORMAL = VIEW; }
-	float edge = abs(dot(NORMAL,VIEW));
+	float edge = min(1.0,abs(dot(NORMAL,VIEW)));
 	float ink = 1.0-smoothstep(0.10,0.23,edge);
 	vec3 base = pigment.rgb;
 	if (fabric == 1 || fabric == 4) {
 		float fold = dot(NORMAL,normalize(vec3(-0.82,0.0,0.57)));
 		base *= 0.84 + 0.48*smoothstep(0.14,0.23,fold) + 0.25*smoothstep(0.85,0.92,fold);
 	}
-	ALBEDO = mix(base,vec3(0.026,0.012,0.02),ink*0.88);
+	ALBEDO = mix(base,vec3(0.026,0.012,0.02),ink*0.88*(1.0-woven));
 	// Broad painted light and cool half-tone stay legible in shaded rooms.
 	float key = dot(NORMAL,normalize(vec3(-0.56,0.55,0.63)));
 	float plane = smoothstep(0.22,0.28,key);
 	float accent = smoothstep(0.76,0.82,key);
 	EMISSION = ALBEDO*(vec3(0.09,0.09,0.13)+vec3(0.22,0.185,0.14)*plane+0.10*accent);
 	ALPHA = clamp(sheer + 0.45*ink*step(0.3,sheer), 0.0, 1.0);
+	if (woven > 0.5) {
+		// Gauze gathers colour where it is seen edge-on, and catches the light.
+		EMISSION = base*(vec3(0.16,0.16,0.20)+vec3(0.34,0.31,0.27)*smoothstep(-0.4,0.95,key));
+		ALPHA = clamp(sheer*(0.55+1.1*pow(1.0-edge,1.4)),0.0,0.92);
+	}
 	EMISSION += metal*vec3(0.49,0.38,0.23)*smoothstep(0.9,0.94,key);
 }
 
