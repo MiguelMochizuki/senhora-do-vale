@@ -35,10 +35,7 @@ static func pose(actor: Node3D, tone: String) -> void:
 		"irônico":
 			# The palm turns up beside the hip, then a late eyebrow lift.
 			reach(actor, 1, Vector3(0.24, 1.17 + 0.06 * beat, 0.30), Vector3(0.2, 1.5 * beat, 0.3), progress)
-			if actor.visage:
-				actor.visage.lift = beat * progress
-			else:
-				actor.brows[1].position.y += 0.012 * beat
+			actor.raise_brow(beat * progress)
 			tilt = Vector3(-0.05, 0.13 * beat, 0.13)
 	actor.head.rotation += tilt * progress
 
@@ -46,8 +43,9 @@ static func pose(actor: Node3D, tone: String) -> void:
 # Two-bone IK toward an actor-space wrist target, blended over the current pose.
 # The elbow is steered down and outward so the forearm never folds into the body.
 ## Brings hand [param i] to [param target], in the actor's space, blended over
-## the current pose by [param weight].
-static func reach(actor: Node3D, i: int, target: Vector3, wrist: Vector3, weight: float) -> void:
+## the current pose by [param weight]. [param elbow_to], if given, is where
+## the elbow points; otherwise it avoids the clothes.
+static func reach(actor: Node3D, i: int, target: Vector3, wrist: Vector3, weight: float, elbow_to := Vector3.ZERO) -> void:
 	if weight <= 0.0:
 		return
 	var arm: Node3D = actor.arms[i]
@@ -60,13 +58,15 @@ static func reach(actor: Node3D, i: int, target: Vector3, wrist: Vector3, weight
 	var angle := atan2(LOWER * sin(flex), UPPER + LOWER * cos(flex))
 	var side := float(i * 2 - 1)
 	var pole := Vector3(side * 1.0, -1.0, -0.1)
+	if elbow_to:
+		pole = Vector3(side * elbow_to.x, elbow_to.y, elbow_to.z)
 	var start := -(pole - along * pole.dot(along)).normalized()
 	var y := -along
 	# The elbow may swing about the shoulder-wrist line: keep the swing that
 	# leaves the arm farthest outside the body hull, preferring small swings.
 	var basis := Basis()
 	var best := INF
-	for swing: float in [0.0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.2]:
+	for swing: float in [0.0] if elbow_to else [0.0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.2]:
 		var away := start.rotated(along, swing * side)
 		var candidate := Basis(y.cross(away), y, away).orthonormalized() * Basis(Vector3.RIGHT, angle)
 		var elbow: Vector3 = arm.position + candidate * (Vector3.DOWN * UPPER)

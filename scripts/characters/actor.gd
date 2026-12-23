@@ -13,10 +13,8 @@ const BOOT := "33222a"
 ## them by material name.
 static var people: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/characters/people.json"))
 
-var eyes: Array[Node3D] = []
-var brows: Array[Node3D] = []
-var lips: Array[Node3D] = []
-var opening: Node3D
+## What moves the face, whoever it belongs to: face.gd, painted, or mask.gd.
+var _mask: RefCounted
 var talking := false
 var feeling := "neutral"
 var mood_weight := Vector3.ZERO
@@ -41,6 +39,9 @@ var sprint := 0.0
 var bank := 0.0
 var speech := 0.0
 var phrase := 0.0
+## What the body does besides the words, and how fast it is walked about.
+var acting := preload("res://scripts/characters/acting.gd").new()
+var stroll := 0.0
 var tone := ""
 var footing := preload("res://scripts/characters/footing.gd").new()
 var limbs := preload("res://scripts/characters/limb_rig.gd").new()
@@ -70,6 +71,9 @@ var seated := 0.0
 const SEAT := 0.32
 
 var resting := false
+## How far into the seat, and how long sitting down takes; 0 is at once.
+var sat := 0.0
+var sat_time := 0.0
 ## In a fight, places the weapon arm after the walk cycle (see fighter.gd).
 var stance := Callable()
 
@@ -398,6 +402,8 @@ func footfall(force: float) -> void:
 ## feet, cloth and hair that depend on them.
 func animate(speed: float, delta: float, airborne: bool = false, vertical: float = 0.0, turn: float = 0.0) -> void:
 	clock += delta
+	speed = maxf(speed, stroll)
+	sat = move_toward(sat, float(resting), delta / sat_time if sat_time > 0 else 1.0)
 	var blend := 1.0 - exp(-delta * 12)
 	if in_air and not airborne:
 		impact = 1.0
@@ -444,7 +450,7 @@ func animate(speed: float, delta: float, airborne: bool = false, vertical: float
 		var cycle := stride + PI * i
 		var back := maxf(0, cos(cycle)) * weight
 		var lead := sin(cycle) * weight
-		var emphasis := smoothstep(0.06, 0.55, phrase) * (1.0 - smoothstep(1.15, 1.98, phrase))
+		var emphasis := _emphasis()
 		# The speaking hand is placed by IK below (Delivery.reach), clear of the collar.
 		var gesture := 0.0
 		var reach: float = look.get("reach", 1.0)
@@ -466,18 +472,21 @@ func animate(speed: float, delta: float, airborne: bool = false, vertical: float
 			legs[i].rotation = Vector3(-0.62 * seated, 0, sign_side * 0.44 * seated)
 			knees[i].rotation.x = 0.82 * seated
 			feet[i].rotation = Vector3(-0.2 * seated, 0, 0)
-	if resting:
+	if sat > 0.0:
+		var into := smoothstep(0.0, 1.0, sat)
 		for i in 2:
 			var out := float(i * 2 - 1)
-			legs[i].position.y = 0.811
-			legs[i].rotation = Vector3(-1.32, 0, out * 0.12)
-			knees[i].rotation.x = 1.32
-			feet[i].rotation = Vector3.ZERO
+			legs[i].position.y = lerpf(legs[i].position.y, 0.811, into)
+			legs[i].rotation = legs[i].rotation.lerp(Vector3(-1.32, 0, out * 0.12), into)
+			knees[i].rotation.x = lerpf(knees[i].rotation.x, 1.32, into)
+			feet[i].rotation = feet[i].rotation.lerp(Vector3.ZERO, into)
 	elif seated <= 0:
 		footing.update(self, speed, delta)
-	if tone.is_empty() and speech > 0.0:
+	if tone.is_empty():
+		acting.update(self, delta)
+	if tone.is_empty() and speech > 0.0 and acting.name == "" and acting.weight <= 0.0:
 		# An open hand in front of the chest, below the brooch, on each phrase.
-		var emphasis := smoothstep(0.06, 0.55, phrase) * (1.0 - smoothstep(1.15, 1.98, phrase))
+		var emphasis := _emphasis()
 		var i := int(name == "Eleonora")
 		var side := float(i * 2 - 1)
 		var lift := 0.025 * pow(maxf(0, sin(phrase * 4.2)), 2)
@@ -501,7 +510,7 @@ func animate(speed: float, delta: float, airborne: bool = false, vertical: float
 			body.update(self, minf(delta, 1.0 / 30.0))
 
 	for fall in _falls if is_inside_tree() else []:
-		fall.update(self, shape, global_position.y + (SEAT if resting else 0.0), delta)
+		fall.update(self, shape, global_position.y + SEAT * sat, delta)
 	limbs.sync(self)
 
 
@@ -589,11 +598,13 @@ func _basic_head() -> void:
 ## Primitive eyes, brows, lips and ears. [param custom] means that a sculpted
 ## head lies under them.
 func _features_mesh(lady: bool, knight: bool, custom: bool) -> void:
-	opening = _ball(head, Vector3(0, -0.082, 0.136), Vector3(0.064, 0.008, 0.009), "482021")
+	var plain := preload("res://scripts/characters/mask.gd").new()
+	_mask = plain
+	plain.opening = _ball(head, Vector3(0, -0.082, 0.136), Vector3(0.064, 0.008, 0.009), "482021")
 	for s: int in [-1, 1]:
 		var eye := Node3D.new()
 		head.add_child(eye)
-		eyes.append(eye)
+		plain.eyes.append(eye)
 		eye.position = Vector3(s * 0.051, 0.008, 0.128)
 		if custom:
 			eye.position.z = 0.119
@@ -606,8 +617,8 @@ func _features_mesh(lady: bool, knight: bool, custom: bool) -> void:
 		_ball(eye, Vector3(0, 0.01, 0.007), Vector3(0.066, 0.007, 0.011), "321814")
 		var brow := _ball(head, Vector3(s * 0.053, 0.039, 0.128), Vector3(0.073, 0.015, 0.017), hair)
 		brow.rotation.y = s * 0.35
-		brows.append(brow)
-		lips.append(_ball(head, Vector3(s * 0.018, -0.078, 0.135), Vector3(0.047, 0.014, 0.015), "994840"))
+		plain.brows.append(brow)
+		plain.lips.append(_ball(head, Vector3(s * 0.018, -0.078, 0.135), Vector3(0.047, 0.014, 0.015), "994840"))
 		_ball(head, Vector3(s * 0.124, -0.018, 0), Vector3(0.041, 0.084, 0.048), skin)
 		if lady and not custom:
 			_locks(s)
@@ -616,10 +627,10 @@ func _features_mesh(lady: bool, knight: bool, custom: bool) -> void:
 			_ball(head, Vector3(s * 0.114, 0.061, 0.022), Vector3(0.05, 0.164, 0.088), hair)
 	if not lady and not custom:
 		_ball(head, Vector3(0, -0.134, 0.079), Vector3(0.173 if knight else 0.086, 0.112, 0.105), hair)
-	lips.append(_ball(head, Vector3(0, -0.089, 0.132), Vector3(0.062, 0.016, 0.016), "be6454"))
+	plain.lips.append(_ball(head, Vector3(0, -0.089, 0.132), Vector3(0.062, 0.016, 0.016), "be6454"))
 
 
-## Eleonora's face, painted and moved by face.gd. Null for everyone else.
+## Eleonora's face, the only one the player can sculpt. Null for everyone else.
 var visage: RefCounted
 
 
@@ -629,6 +640,7 @@ func _painted_features(portrait: Node3D) -> bool:
 	if not visage.cover(portrait):
 		visage = null
 		return false
+	_mask = visage
 	visage.sculpt(preload("res://scripts/characters/features.gd").official())
 	for side: float in [-1.0, 1.0]:
 		_ball(head, Vector3(side * 0.110, -0.014, -0.006), Vector3(0.028, 0.062, 0.038), skin).rotation.z = -side * 0.12
@@ -658,8 +670,21 @@ func _locks(side: int) -> void:
 			_hanging[Vector2i(side, row)].append(lock)
 
 
+## Lifts one brow for a moment, from 0 to 1.
+func raise_brow(amount: float) -> void:
+	_mask.lift = amount
+
+
+## The feeling on the face, by the names of face.gd.
 func expression(mood: String) -> void:
 	feeling = mood
+
+
+## How far the speaking hand is raised, from 0 to 1. A long line raises it
+## again, a little less each time.
+func _emphasis() -> float:
+	var beat := fmod(phrase, 2.9)
+	return smoothstep(0.06, 0.55, beat) * (1.0 - smoothstep(1.15, 1.98, beat)) / (1.0 + 0.35 * floorf(phrase / 2.9))
 
 
 ## Starts or ends the movement of the lips and the hands.
@@ -676,22 +701,7 @@ func _features(delta: float) -> void:
 	var target := Vector3(float(feeling == "desconfiada"), float(feeling == "feliz"), float(feeling == "raiva"))
 	mood_weight = mood_weight.lerp(target, 1.0 - exp(-9.0 * delta))
 	var doubt := mood_weight.x
-	var joy := mood_weight.y
-	var anger := mood_weight.z
 	var syllable := maxf(0, 0.5 + 0.37 * sin(phrase * 24.6) + 0.26 * sin(phrase * 16.1))
 	var gap := speech * syllable * 0.012 * smoothstep(0.04, 0.17, absf(sin(phrase * 3.3)))
 	head.rotation.z = doubt * 0.095
-	if visage:
-		visage.move(feeling, clock, delta, gap / 0.012)
-		return
-	opening.scale.y = 0.007 + gap
-	opening.position.y = -0.082 - gap * 0.44
-	lips[2].position.y = -0.089 - gap
-	var blink := clampf(absf(fmod(clock, 3.7) - 3.58) * 12, 0.04, 1)
-	for i in 2:
-		var side := 2 * i - 1
-		brows[i].rotation.z = side * (0.12 + 0.32 * anger + 0.2 * doubt - 0.17 * joy)
-		brows[i].position.y = 0.038 + side * doubt * 0.012 + joy * 0.006 - anger * 0.011
-		eyes[i].scale.y = blink * (1 - 0.25 * anger - 0.16 * joy - 0.25 * doubt)
-		lips[i].rotation.z = side * (0.4 * joy - 0.27 * anger - 0.09)
-		lips[i].position.y = -0.078 + joy * 0.005 - anger * 0.003
+	_mask.move(feeling, clock, delta, gap / 0.012)
