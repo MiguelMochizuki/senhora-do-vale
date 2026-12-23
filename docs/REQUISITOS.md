@@ -145,6 +145,7 @@ Referência: `ELEONORA_LOOKS.md`. Direção de beleza: Bebel.
 | RNF17 | Licença de cada material registrada em `ASSET_LICENSES.md` | Atendido |
 | RNF18 | Toda documentação em Markdown; PDF recebido vira Markdown | Atendido |
 | RNF19 | Documentos com a história avisam a Bebel no topo | Atendido |
+| RNF20 | Código modular: missão e personagem novos entram sem mexer no que já existe | Testado, para as missões, por `mission_test.gd` |
 
 ## Como manter
 

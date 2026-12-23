@@ -14,6 +14,15 @@ Projeto privado. O que o jogo precisa fazer está em
   quando o arquivo que o cita muda de pasta.
 - O `.uid` anda sempre com o seu `.gd`.
 
+## Modularidade
+
+- Nenhum arquivo de `core` ou `persistence` cita uma missão pelo nome. Pergunte a `missions/catalog.gd`.
+- O que duas missões fazem igual vai para `missions/mission.gd`. O que só uma faz fica nela.
+- Diferença entre personagens é dado, em `data/characters/people.json`, e não um `if` com o nome.
+- Só crie uma abstração quando houver dois usos de verdade.
+
+O porquê e o passo a passo para incluir uma missão estão em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## Fim de linha
 
 Todo arquivo de texto usa LF, no Windows e no Linux. O `.gitattributes` garante isso sem depender da configuração de cada computador.

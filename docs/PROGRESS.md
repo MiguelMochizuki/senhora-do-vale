@@ -251,3 +251,11 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - **Análise feita.** Cinco projetos abertos comparados com o nosso em REFERENCIAS_GODOT.md. Os clones ficam fora deste repositório.
 - **Implementado e testado.** Colisão da capa e do cabelo reescrita para todos os personagens: de 5,0 a 9,2 ms para 2,6 a 3,8 ms por passo, com o mesmo movimento (diferença máxima de 0,014 mm). Medidas em REFERENCIAS_GODOT.md.
 - **Planejado.** Nove melhorias de controle, som, furtividade e acesso, tiradas das mesmas referências. A primeira é trocar teclas fixas por ações, que abre o remapeamento e o controle de videogame.
+
+## Modularidade (22/12/2026, noite)
+
+- **Implementado e testado.** `main.gd` caiu de 942 para cerca de 310 linhas. Jogadora, câmera, configurações, leitura e Missão 1 têm cada uma o seu arquivo.
+- **Implementado e testado.** Toda missão segue `mission.gd` e entra no jogo por uma linha em `catalog.gd`. A gravação e a lista de partidas também perguntam ao catálogo. `mission_test.gd` impede a volta atrás.
+- **Implementado e testado.** Cores, tamanho, roupa e rosto de cada personagem saíram do código para `data/characters/people.json`. As peças, posições e cores de 26 personagens, antes e depois, são idênticas.
+- Nada muda para quem joga, e os saves antigos continuam valendo.
+- Regras em CONTRIBUTING.md; o desenho e o que ficou de fora, em ARCHITECTURE.md.

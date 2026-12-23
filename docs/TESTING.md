@@ -85,6 +85,14 @@ Confere 12 ossos nos membros, tecido com pesos em Eleonora, Mindinho e Royce, de
 
 Simula 900 s em passos de 0,1 s. Confere que ninguém fica preso por 3 s, que nenhum trajeto passa de 60 s, que cada parada recebe pelo menos três visitas e que o portão passa mais de 120 s vigiado e mais de 120 s livre. Confere também a percepção local (vê à frente, não vê às costas nem através da parede) e que esperar a troca da guarda termina antes de 240 s. O teste espera um caminho real antes de simular, porque a região entra no mapa uma sincronização depois do próprio mapa.
 
+## Contrato das missões
+
+mission_test.gd confere que toda missão do catálogo segue mission.gd, que cada história recusa dados estragados do save e que main.gd, a gravação e a lista de partidas não citam nenhuma missão pelo nome.
+
+```powershell
+& $g --headless --script tests/mission_test.gd
+```
+
 ## Livro de diálogos na Missão 1
 
 duel_test.gd percorre todos os caminhos do grafo da Missão 1 (25.062 caminhos com estados repetidos podados) e confere: toda fala referenciada existe no livro; nenhum ponto sem opção; todo caminho termina em plena, vigiada ou recusa; Verdade leva a Exposição a 100; Ameaça só com o corredor; as leituras de Mindinho disparam; cada alavanca leva à permissão plena; a fuga leva Mya ou não; as cenas laterais e as despedidas terminam; a trava de romance barra menores, Mindinho e Ramsay. acceptance.gd joga pela interface, página a página, os caminhos de recusa, Royce, baú, segunda subida, despedidas com Harry, permissão plena com contraproposta, vigiada e fuga com Mya. game_test.gd confere que toda página de texto de leitura cabe na tela com o texto grande.

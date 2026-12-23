@@ -67,13 +67,13 @@ Também vale oferecer câmera vertical invertida, que o GDQuest, a Cogito e a Th
 | Aspecto | Eles | Nós |
 |---|---|---|
 | Pastas por assunto | Todos | Igual |
-| Tamanho dos arquivos | tps-demo: maior com 460 linhas. GDQuest: maior com 296 | `main.gd` tem 942; `castle.gd`, 840; `actor.gd`, 809 |
-| Configurações | tps-demo: um arquivo próprio, com valores iniciais e aplicação num lugar só | Dentro de `main.gd` |
+| Tamanho dos arquivos | tps-demo: maior com 460 linhas. GDQuest: maior com 296 | `main.gd` tinha 942 e agora tem cerca de 310; `castle.gd`, 821 |
+| Configurações | tps-demo: um arquivo próprio, com valores iniciais e aplicação num lugar só | Igual, desde a refatoração: `settings.gd` |
 | Regras escritas de código | Thrive: guia de estilo, revisão e testes | CONTRIBUTING.md, TESTING.md e duas ferramentas de conferência |
 | Testes automáticos | Thrive: sim | 36 partes em paralelo, com viagens inteiras jogadas |
 | Formatação conferida antes do commit | Thrive: sozinha | Manual |
 
-Duas melhorias saem daqui: tirar as configurações de `main.gd` para um arquivo próprio, junto com as predefinições gráficas, e rodar `format_code.py` e `check_docs.py` sozinhos antes de cada commit.
+A separação das configurações já foi feita, e as regras estão em ARCHITECTURE.md. Falta rodar `format_code.py` e `check_docs.py` sozinhos antes de cada commit.
 
 ## O que não copiar
 
