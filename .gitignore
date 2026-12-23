@@ -1,4 +1,5 @@
 .godot/
+.godot-engine/
 refs/
 build/*
 !build/.gdignore
