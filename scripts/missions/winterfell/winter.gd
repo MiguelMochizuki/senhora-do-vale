@@ -18,6 +18,10 @@ const SPOTS := {HALL: Vector3(0, 0, -16), KENNELS: Vector3(11, 0, -6), KITCHEN: 
 const TARGET := {"chegada": HALL, "solar": HALL, "galeria": GALLERY, "canil": KENNELS, "cozinha": KITCHEN, "bosque": WOOD,
 	"guarda": WALL, "pedra": ROOM, "presa": ROOM}
 const MEMORIES := {"arco": KENNELS, "torta": KITCHEN, "robb": WOOD, "portao": WOOD}
+## Stages in which what she does in the yard can give her away.
+const WATCHED := ["canil", "cozinha", "bosque", "escolha", "guarda"]
+const GOLD := Color("ffd98a")
+const RED := Color("ff6a52")
 const READINGS := {GALLERY: "L1", KITCHEN: "L2", ROOM: "L3", HALL: "L4", WALL: "L5"}
 
 var story := Story.new()
@@ -27,7 +31,8 @@ var patrol: Node3D
 var household := preload("res://scripts/ai/winter_house.gd").new()
 var observer := ""
 var watch := false
-var exposure := 0.0
+## Role to the mark over his head.
+var signs := {}
 var quiet := 0.0
 var loaded := false
 
@@ -85,6 +90,10 @@ func place_cast() -> void:
 		add_child(cast.Criada)
 		add_child(household)
 		household.setup(get_child(0).walls, cast, w)
+		game.steps.heard.connect(_overheard)
+		for role: String in household.WATCH:
+			signs[role] = _sign(cast[role])
+	household.calm()
 	for role: String in household.POSTS:
 		household.restore(role)
 	var place: String = {"chegada": HALL, "cozinha": KITCHEN, "bosque": WOOD, "escolha": WOOD, "guarda": WALL}.get(w.stage, KENNELS)
@@ -102,15 +111,32 @@ func place_cast() -> void:
 		trail.append(game.body.position)
 
 
-## The yard is snow; under the hall's roof there is stone, and a rug.
+## The mark that fills over a guard's head as he grows suspicious.
+func _sign(person: Node3D) -> Label3D:
+	var mark := Label3D.new()
+	mark.position.y = 2.25
+	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	mark.no_depth_test = true
+	mark.fixed_size = true
+	mark.pixel_size = 0.0011
+	mark.font_size = 44
+	mark.outline_size = 12
+	mark.hide()
+	person.add_child(mark)
+	return mark
+
+
+## Snow with a cross of worn slabs; the hall has boards and a rug
+## (tools/winter.py).
 func ground(at: Vector3) -> String:
 	if passage:
 		return passage.ground(at - Passage.ORIGIN)
 	if room:
 		return room.ground(at - Room.SITE)
-	if at.z < -10.2 and absf(at.x) < 7:
-		return "tapete" if absf(at.x) < 1.6 and at.z > -19.2 else "pedra"
-	return "neve"
+	if at.z < -10 and absf(at.x) < 7:
+		return "tapete" if absf(at.x) < 1.6 and at.z > -19.2 else "madeira"
+	var slabs := absf(at.x) < 2 or (absf(at.x) < 12 and (absf(at.z + 6) < 1 or absf(at.z - 8) < 1))
+	return "pedra" if slabs else "neve"
 
 
 func act() -> void:
@@ -219,13 +245,40 @@ func hud() -> void:
 		place = "Olhar em volta" if place else ""
 	var hint := Controls.text("{interact}   •   " + place if place else "{sneak}   Passo leve     {map}   Mapa     {journal}   Diário     {pause}   Pausa")
 	game.ui.hud.text = objective() + "\nOlhos dos Bolton   " + "◆".repeat(int(w.eyes)) + "◇".repeat(5 - int(w.eyes)) + "     Nome   %d" % w.name
-	game.ui.hud.text += "\n" + ("Sob vigilância   •   " + observer + "   •   Afaste-se ou caminhe devagar" if watch else hint)
+	game.ui.hud.text += "\n" + _wary(hint)
 	if not watch:
 		for id: String in MEMORIES:
 			if can_recall(id) and id not in w.memories:
 				game.ui.hud.text += "\nLembrança   •   " + Memory.TITLES[id] + "   /   " + MEMORIES[id]
 				break
 	game.ui.hud.text += warning()
+
+
+## Who suspects her, how much and from which side; [param hint] otherwise.
+func _wary(hint: String) -> String:
+	var role: String = household.wariest()
+	if watch:
+		return "Sob vigilância   •   " + observer + (_meter(observer) if role else "") + "   •   Afaste-se ou caminhe devagar"
+	if not role:
+		return hint
+	var to: Vector3 = cast[role].position - game.body.position
+	var turn := angle_difference(game.view.yaw, atan2(-to.x, -to.z))
+	var side: String = ["à frente", "à esquerda", "atrás", "à direita"][posmod(roundi(turn / (PI / 2)), 4)]
+	var doing: String = {"calmo": "desconfia", "atento": "desconfia", "procura": "procura"}[household.senses[role].mode]
+	return "%s %s, %s%s\n%s" % [role, doing, side, _meter(role), hint]
+
+
+func _meter(role: String) -> String:
+	var full := ceili(household.senses[role].level * 5)
+	return "   " + "▮".repeat(full) + "▯".repeat(5 - full)
+
+
+func _mark(role: String) -> void:
+	var sense: RefCounted = household.senses[role]
+	var mark: Label3D = signs[role]
+	mark.visible = sense.level > 0.04
+	mark.text = "?" if sense.mode == "procura" else ("!" if sense.level > 0.7 else "◆")
+	mark.modulate = Color(GOLD.lerp(RED, smoothstep(0.35, 0.9, sense.level)), clampf(sense.level * 4, 0.3, 1))
 
 
 ## One tick: the household, who sees her, and Theon behind her.
@@ -253,20 +306,45 @@ func step(dt: float) -> void:
 	w.clock += dt * (1 + 0.065 * w.eyes)
 	observer = "" if room else household.witness(game.body.position, w.eyes, Controls.held("sneak"), [game.body.get_rid()])
 	var seen := not observer.is_empty()
-	var distance: float = cast[observer].position.distance_to(game.body.position) if seen else INF
-	watch = seen and w.stage in ["canil", "cozinha", "bosque", "escolha", "guarda"]
-	if watch and (Controls.held("run") or distance < 2.3 or (w.stage == "guarda" and not Controls.held("sneak"))):
-		exposure += dt
+	var active: bool = w.stage in WATCHED and not room
+	watch = seen and active
+	_judge(dt, active)
+	if seen or household.wariest():
+		return
+	quiet += dt
+	if quiet > 28:
 		quiet = 0
-		if exposure > 1.25:
+		story.effect("eyes:-1")
+
+
+## How much what she does weighs for whoever sees her from [param distance],
+## from 0 to 1.
+func _conduct(distance: float) -> float:
+	if w.stage == "guarda":
+		# With Theon at her side there is no innocent walk.
+		return 1.0 if distance < 2.3 or not Controls.held("sneak") else 0.3
+	if Controls.held("run") and Controls.direction():
+		return 1.0
+	return 0.7 if distance < 2.3 else 0.0
+
+
+## Lets each guard judge what he sees now.
+func _judge(dt: float, active: bool) -> void:
+	for role: String in household.WATCH:
+		var sense: RefCounted = household.senses[role]
+		var distance: float = cast[role].position.distance_to(game.body.position)
+		var seen: bool = active and household.sees(role, game.body.position, w.eyes, Controls.held("sneak"), [game.body.get_rid()])
+		var near := lerpf(1.0, 0.35, clampf((distance - 2.0) / 4.0, 0, 1))
+		if sense.feel(dt, seen, game.body.position, _conduct(distance) * near * (1 + 0.08 * w.eyes)):
 			suspicion()
-	else:
-		exposure = maxf(0, exposure - dt)
-		if not seen:
-			quiet += dt
-			if quiet > 28:
-				quiet = 0
-				story.effect("eyes:-1")
+			if w.stage == "presa":
+				return
+		_mark(role)
+
+
+func _overheard(who: Node3D, floor_kind: String, force: float) -> void:
+	if who == game.hero and w.stage in WATCHED and not room and not passage:
+		household.hear(game.body.position, floor_kind, force)
 
 
 ## Theon walks where she walked, so he never cuts through a wall.
@@ -298,9 +376,8 @@ func follow_path(dt: float) -> void:
 	companion.animate(speed, dt, falling != 0, falling)
 
 
-## She was seen for too long. Five eyes mean capture.
+## A guard was certain. Five eyes mean capture.
 func suspicion() -> void:
-	exposure = 0
 	story.effect("eyes:1")
 	if w.eyes >= 5:
 		story.capture()
@@ -509,7 +586,7 @@ func enter_room(kind: String, restoring: bool = false) -> void:
 	add_child(room)
 	room.build(kind)
 	watch = false
-	exposure = 0
+	household.calm()
 	get_child(0).hide()
 	for role: String in cast:
 		cast[role].visible = false
@@ -560,7 +637,7 @@ func enter_passage(kind: String, restoring: bool = false) -> void:
 	add_child(passage)
 	passage.build(kind, w.get("unlocked", false))
 	watch = false
-	exposure = 0
+	household.calm()
 	falling = 0
 	get_child(0).hide()
 	for role: String in cast:
