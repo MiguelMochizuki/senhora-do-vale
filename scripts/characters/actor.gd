@@ -598,6 +598,7 @@ func _basic_head() -> void:
 ## Primitive eyes, brows, lips and ears. [param custom] means that a sculpted
 ## head lies under them.
 func _features_mesh(lady: bool, knight: bool, custom: bool) -> void:
+	var boy: bool = look.get("features", "") == "boy"
 	var plain := preload("res://scripts/characters/mask.gd").new()
 	_mask = plain
 	plain.opening = _ball(head, Vector3(0, -0.082, 0.136), Vector3(0.064, 0.008, 0.009), "482021")
@@ -622,10 +623,18 @@ func _features_mesh(lady: bool, knight: bool, custom: bool) -> void:
 		_ball(head, Vector3(s * 0.124, -0.018, 0), Vector3(0.041, 0.084, 0.048), skin)
 		if lady and not custom:
 			_locks(s)
+		elif boy:
+			# A fringe, and hair over the ears.
+			_ball(head, Vector3(s * 0.108, 0.05, 0.02), Vector3(0.07, 0.17, 0.13), hair)
+			_ball(head, Vector3(s * 0.052, 0.118, 0.096), Vector3(0.14, 0.075, 0.085), hair).rotation.z = -s * 0.3
+			eye.scale = Vector3.ONE * 1.16
 		elif not lady and not custom:
 			_ball(head, Vector3(s * 0.03, -0.062, 0.134), Vector3(0.08, 0.027, 0.025), hair).rotation.z = -s * 0.32
 			_ball(head, Vector3(s * 0.114, 0.061, 0.022), Vector3(0.05, 0.164, 0.088), hair)
-	if not lady and not custom:
+	if boy:
+		# A bigger head for his size.
+		head.scale *= 1.14
+	elif not lady and not custom:
 		_ball(head, Vector3(0, -0.134, 0.079), Vector3(0.173 if knight else 0.086, 0.112, 0.105), hair)
 	plain.lips.append(_ball(head, Vector3(0, -0.089, 0.132), Vector3(0.062, 0.016, 0.016), "be6454"))
 
@@ -656,13 +665,13 @@ func _locks(side: int) -> void:
 	for i in 11:
 		var a := 0.16 + i * 0.245
 		var pos := Vector3(side * sin(a) * 0.149, 0.165 - i * 0.014, cos(a) * 0.137 - 0.043)
-		_ball(head, pos, Vector3(0.066, 0.061, 0.079), hair if i % 2 else "653327").rotation.z = side * 0.67
+		_ball(head, pos, Vector3(0.066, 0.061, 0.079), hair if i % 2 else look.get("streak", "653327")).rotation.z = side * 0.67
 	_ball(head, Vector3(side * 0.078, 0.131, 0.084), Vector3(0.199, 0.091, 0.108), hair).rotation.z = -side * 0.57
 	for row in 4:
 		for k in 7:
 			var a := 1.28 + row * 0.54
 			var pos := Vector3(side * (0.16 * sin(a) + 0.016 * sin(k * 1.8 + row)), 0.06 - k * 0.08, cos(a) * 0.147 - 0.067 - k * 0.021)
-			var lock := _ball(head, pos, Vector3(0.091 - k * 0.006, 0.174, 0.111), "592c20" if row % 2 else hair)
+			var lock := _ball(head, pos, Vector3(0.091 - k * 0.006, 0.174, 0.111), look.get("streak", "592c20") if row % 2 else hair)
 			lock.rotation.z = side * cos(k * 1.8 + row) * 0.34
 			lock.rotation.x = 0.24
 			if not _hanging.has(Vector2i(side, row)):
