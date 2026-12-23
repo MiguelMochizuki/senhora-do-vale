@@ -354,3 +354,9 @@ A pedido de Miguel, os pares fixos deram lugar a uma tática (`combat/tactics.gd
 - Preparo e instalador do Windows testados. No Ubuntu, a partir de uma cópia limpa: preparo, quatro testes, instalação e abertura do jogo sem tela. No macOS nada foi testado.
 - A suíte inteira passou em 389 s antes da mudança de nome. Depois dela, a rodada local foi interrompida porque o computador estava ocupado com outro programa: uma partida simulada passou do limite de tempo, e os testes levavam de 2 a 9 vezes mais. Passaram os testes de partidas, contrato das missões, controles e percurso do Ninho. A suíte completa ficou a cargo do GitHub.
 - Repositório privado criado e conferido com um clone novo, idêntico ao local.
+
+## Livros em Markdown e páginas de leitura (23/12/2026)
+
+- As falas e os textos do jogo saem de [DIALOGOS](../historia/DIALOGOS.md) e [TEXTOS](../historia/TEXTOS.md). `book_test.py` confere que o livro e o jogo dizem o mesmo. Os PDFs saíram do histórico do Git.
+- Suíte inteira no Windows: passou em 551 s. No GitHub, 59 de 60: duas páginas de leitura passavam da tela com a letra do Linux.
+- As páginas de leitura agora são medidas com a letra em uso. `reader_test.gd` abre todas com três letras e dois tamanhos.
