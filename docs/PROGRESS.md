@@ -281,3 +281,8 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - **Implementado e testado.** Eles ouvem os passos conforme o chão, param para encarar, procuram no último lugar e voltam ao posto.
 - **Falta calibrar.** Os números saíram de simulação. Uma pessoa precisa jogar a Missão 3 para dizer se está justa.
 - Corrigido o chão de Winterfell no som dos passos: lajes no pátio e madeira no salão.
+
+## Círculos de interação (22/12/2026, noite)
+
+- **Implementado e testado.** Pedido de Miguel: círculos que aparecem quando ela se aproxima do que pode usar, nas cinco missões. Imagens conferidas em sala escura, neve, noite e salão claro.
+- O padrão de anel de longe e tecla de perto vem dos indicadores de proximidade do Roblox (https://devforum.roblox.com/t/proximity-prompt-indicators/3976368). Nenhum código foi copiado.

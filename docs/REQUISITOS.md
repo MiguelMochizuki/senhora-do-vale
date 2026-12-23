@@ -124,6 +124,7 @@ Referência: `ELEONORA_LOOKS.md`. Direção de beleza: Bebel.
 | RF8.4a | Som de passos e de cascos em sete chãos, conforme onde o pé pousa | Instante, lugar e volume testados; ninguém ouviu ainda |
 | RF8.5 | Música própria por missão | Planejado |
 | RF8.6 | Configurações de som, tela, texto, sensibilidade e suavização | Testado |
+| RF8.6a | Círculos sobre o que se pode usar: anel de longe, tecla e nome de perto; dá para desligar | Testado |
 | RF8.7 | Volumes separados e opções de legenda | Planejado |
 
 ## Requisitos não funcionais

@@ -227,3 +227,7 @@ steps_test confere os sons de cada chão, o ritmo ao andar, correr, pular e para
 ## Guardas
 
 guard_test mede em quantos segundos a sentinela denuncia Eleonora de perto, de longe, em pé e agachada. Confere também a audição, a procura, a volta ao posto, um lugar inalcançável e que Roose não sai do lugar. Com `--shots` e janela, as imagens vão para build/guardas_*.png.
+
+## Círculos
+
+marker_test confere o anel de longe, a tecla de perto, o que some atrás da câmera e sob uma página, a opção de desligar e um lugar em cada missão. Com `--shots` e janela, as imagens vão para build/circulo_*.png.

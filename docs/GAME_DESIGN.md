@@ -153,6 +153,14 @@ O afeto de Miguel começa em 10; o de Jon, em 0; o de Harry vem da viagem. Só a
 
 Quando Jon confia, o afeto dele sobe 10. Os números de afeto ainda esperam a revisão de Miguel.
 
+## Círculos de interação
+
+Valem nas cinco missões.
+
+- A 9 m surge um anel pequeno, inteiro a partir de 7 m. Ao alcance da ação, ele se abre na tecla com o nome do que ela faz.
+- Só um abre por vez: o mais próximo. Paredes escondem, e não aparece nenhum nas costas dela, em luta, em fuga ou com uma página aberta.
+- A tecla mostrada é a escolhida em Controles, no teclado ou no controle. Os círculos podem ser desligados em Configurações.
+
 ## Gravado, mas ainda sem efeito
 
 O jogo guarda estas escolhas e nenhuma cena as usa por enquanto: o favor de Walder, o respeito dos clãs, o aviso dos Bolton nas Gêmeas, a resposta a Mindinho na estrada e a atração por Miguel.

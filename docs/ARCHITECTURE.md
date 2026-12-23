@@ -110,3 +110,7 @@ O pé que pousa chama o grupo `steps` (`footing.gd`); o cavalo faz o mesmo com o
 ## Guardas de Winterfell
 
 `scripts/ai/watcher.gd` guarda o que um guarda pensa dela: suspeita, humor (`calmo`, `atento`, `procura`) e o último lugar. Não conhece cena, mapa nem missão, então serve para outros castelos. `winter_house.gd` diz o que ele vê e ouve e o leva até lá; `winter.gd` decide o que é suspeito em cada momento da história e mostra na tela. A suspeita não vai para o save; o posto para onde ele deve voltar, sim.
+
+## Onde ela pode agir
+
+Cada missão responde `marks()`: rótulo, lugar, alcance e altura do círculo. `nearby()`, em `mission.gd`, tira dali o que está ao alcance, e `scripts/ui/markers.gd` desenha tudo. Um lugar novo é uma linha em `marks()`; a missão não sabe como o círculo é.
