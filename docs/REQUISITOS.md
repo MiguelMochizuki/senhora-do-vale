@@ -141,7 +141,7 @@ Referência: `ELEONORA_LOOKS.md`. Direção de beleza: Bebel.
 | RNF8 | Godot 4.8 com GDScript tipado; modelos feitos no Blender por script | Atendido |
 | RNF9 | Diálogos e missões em JSON, separados do código | Atendido |
 | RNF10 | Rodar bem numa RTX 3050 Laptop com 16 GB | Parcial: cerca de 100 FPS no Ninho e 83 a 87 em Winterfell com a câmera parada; falta medir um percurso inteiro |
-| RNF11 | Windows 11 | Parcial: executável abre, joga e salva; falta uma partida inteira nele |
+| RNF11 | Windows 11 | Atendido: executável abre, joga e salva; uma partida inteira jogada nele |
 | RNF12 | Linux (Ubuntu) | Parcial: executável abre até o menu no Ubuntu 24.04; falta jogar |
 | RNF13 | Executáveis privados para os dois sistemas | Atendido: `bash tools/export.sh` gera os dois, com os avisos de licença |
 | RNF14 | Texto legível, com opção de letra maior | Testado |

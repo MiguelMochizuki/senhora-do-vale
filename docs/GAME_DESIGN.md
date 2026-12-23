@@ -142,7 +142,7 @@ O afeto de Miguel começa em 10; o de Jon, em 0; o de Harry vem da viagem. Só a
 
 | Cena | Condição |
 |---|---|
-| Cartas, na biblioteca | Miguel 20 |
+| Cartas, na biblioteca | Miguel 10, ou seja, não distante (o livro pedia 20) |
 | Estrela errante, na torre | Miguel 40, depois das cartas |
 | Confissão, na torre | Miguel 50, depois da estrela |
 | Perto do fogo, no gabinete | Jon confia, com confiança 50 |
@@ -151,7 +151,7 @@ O afeto de Miguel começa em 10; o de Jon, em 0; o de Harry vem da viagem. Só a
 | Carta de Harry | Harry no Vale, com afeto 15 |
 | Ciúme de Miguel | Atração por Jon 10 e afeto de Miguel 20 |
 
-Quando Jon confia, o afeto dele sobe 10. Os números de afeto ainda esperam a revisão de Miguel.
+Quem está no pátio sempre responde: se não há mais cena, com um gesto. Quando Jon confia, o afeto dele sobe 10. Os números de afeto ainda esperam a revisão de Miguel.
 
 ## Círculos de interação
 

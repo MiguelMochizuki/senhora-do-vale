@@ -292,3 +292,8 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - **Implementado e testado em parte.** Windows (207 MB) e Linux (180 MB), com controles, passos, guardas e círculos. No de Windows, fora da pasta do projeto e com perfil separado: ateliê, abertura, caminhada, círculos, gravação, fechar, reabrir e Continuar.
 - O de Linux foi gerado, mas não foi aberto desta vez.
 - Falta uma partida inteira no executável.
+
+## Miguel mudo no Castelo Negro (23/12/2026)
+
+- **Corrigido e testado.** Miguel jogou a partida até o fim no executável e não conseguiu falar com Miguel Vellar. O afeto estava em 15 e a primeira cena pedia 20: nada se abria e nada avisava.
+- As cartas agora abrem com 10. Quem está no pátio sempre responde.

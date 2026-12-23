@@ -231,3 +231,7 @@ guard_test mede em quantos segundos a sentinela denuncia Eleonora de perto, de l
 ## Círculos
 
 marker_test confere o anel de longe, a tecla de perto, o que some atrás da câmera e sob uma página, a opção de desligar e um lugar em cada missão. Com `--shots` e janela, as imagens vão para build/circulo_*.png.
+
+## Missão 5 em partes
+
+O grafo inteiro leva minutos num processo só. `--partida=0` a `--partida=9` percorrem uma chegada cada, e `--soma`, depois das dez, cobra todas as falas e todos os desfechos. `--viagem=6` fala com todos no pátio em 15 situações, com e sem cena por vir. A suíte faz tudo isso sozinha.

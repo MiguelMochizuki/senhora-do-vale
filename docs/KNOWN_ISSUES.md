@@ -10,7 +10,7 @@ O que falta, o que tem defeito e o que ninguém conferiu ainda.
 - Mapa textual e diário compartilhado com Tab. Faltam inventário independente, opções completas de áudio e legendas.
 - Controle de videogame provado só com botões simulados. Com ele, não há zoom da câmera, e a escolha livre de cor do ateliê é incômoda; as cores prontas funcionam.
 - A lixeira é local. Não há sincronização externa. Duplicar cria uma cópia independente. Salvamentos automáticos substituem o último progresso da partida ativa.
-- O executável de Linux abriu até o menu no Ubuntu 24.04 deste computador, sem placa de vídeo. Falta jogá-lo num Linux de verdade. O de Windows foi aberto fora da pasta do projeto, com abertura, conversa, caminhada e gravação feitas à mão; falta uma partida inteira.
+- O executável de Linux abriu até o menu no Ubuntu 24.04 deste computador, sem placa de vídeo. Falta jogá-lo num Linux de verdade. O de Windows foi aberto fora da pasta do projeto, com abertura, conversa, caminhada e gravação feitas à mão, e Miguel jogou nele uma partida até o fim.
 - Os executáveis não têm ícone próprio nem assinatura digital. O Windows pode avisar que o programa é desconhecido. A medição no Windows cobre câmeras fixas e não representa todos os percursos.
 - Os gestos por tom foram ajustados para a câmera de diálogo. Não há teste de colisão entre as mãos e o broche fora dessa pose.
 
