@@ -1,6 +1,6 @@
 > **Aviso: contém a história inteira. Bebel, se for você, pare aqui: o resto é surpresa.**
 
-<!-- Gerado por tools/pdf2md.py a partir de a_senhora_do_vale_textos.pdf. -->
+<!-- Fonte dos textos do jogo. Depois de mudar: python -X utf8 tools/texts.py -->
 
 # A Senhora do Vale
 
@@ -176,9 +176,7 @@ Lembrança · L4
 
 *Um banquete em Winterfell. Eleonora tem onze anos. O filho de um lorde de visita bebeu o primeiro vinho da vida e acha que a coragem é dele.*
 
-**FILHO DO LORDE** Greyjoy! Meu pai diz que você não é hóspede, é penhor.
-
-Quanto valem os penhores hoje?
+**FILHO DO LORDE** Greyjoy! Meu pai diz que você não é hóspede, é penhor. Quanto valem os penhores hoje?
 
 *Risos perto dele. Theon levanta a taça, já com a resposta brilhante na ponta da língua. Mas a mão aperta o metal e a resposta não vem. Só Eleonora repara.*
 
@@ -587,28 +585,28 @@ Livro · B5
 
 *Cantiga muito antiga do Vale, copiada à mão. Na margem, alguém escreveu: "Quem fala é uma mulher. Quem assina é um homem. Desconfie."*
 
-Ai, ventos da alta montanha, vistes vós quem me acompanha?
-
+Ai, ventos da alta montanha,  
+vistes vós quem me acompanha?  
 *E o vento não diz quando.*
 
-Ai, ventos da penedia, vistes vós quem me queria?
-
+Ai, ventos da penedia,  
+vistes vós quem me queria?  
 *E o vento não diz quando.*
 
-Vistes vós quem me acompanha, que foi pela neve estranha?
-
+Vistes vós quem me acompanha,  
+que foi pela neve estranha?  
 *E o vento não diz quando.*
 
-Vistes vós quem me queria, que foi pela neve fria?
-
+Vistes vós quem me queria,  
+que foi pela neve fria?  
 *E o vento não diz quando.*
 
-Que foi pela neve estranha e nem a lua o apanha?
-
+Que foi pela neve estranha  
+e nem a lua o apanha?  
 *E o vento não diz quando.*
 
-Que foi pela neve fria e prometeu que volvia?
-
+Que foi pela neve fria  
+e prometeu que volvia?  
 *E o vento não diz quando.*
 
 Livro · B6

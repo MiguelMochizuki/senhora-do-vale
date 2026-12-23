@@ -1,6 +1,6 @@
 > **Aviso: contém a história inteira. Bebel, se for você, pare aqui: o resto é surpresa.**
 
-<!-- Gerado por tools/pdf2md.py a partir de a_senhora_do_vale_dialogos.pdf. -->
+<!-- Fonte das falas do jogo. Depois de mudar: python -X utf8 tools/book.py -->
 
 # A Senhora do Vale
 
@@ -430,7 +430,9 @@ Nota: Esta é a pergunta mais perigosa da missão. Eleonora sabe que os corpos q
 
 **MINDINHO** Eu falo de crianças mortas e você defende o canil. Que coisa interessante de se defender. `1.4-012`
 
-**E. em silêncio** Desconfiança +10 · Exposição +20 *Eleonora não diz nada. Move uma peça branca. A mão esquerda, sempre firme, derruba um peão.* `1.4-013`
+**E. em silêncio** Desconfiança +10 · Exposição +20
+
+*Eleonora não diz nada. Move uma peça branca. A mão esquerda, sempre firme, derruba um peão.* `1.4-013`
 
 **MINDINHO** *(sem se virar)* Ouvi cair. Não precisa me dizer qual foi. `1.4-014`
 
@@ -746,7 +748,9 @@ Nota: Três missões secundárias, abertas só após a Recusa. Qualquer uma perm
 
 **ELEONORA** Você confiou que eu saberia a hora, pai. Ninguém mais confiou que eu soubesse nem isso. `1.9b-003`
 
-**B. segurar contra a vela** Carta guardada *A luz atravessa o papel e mostra só sombras de letras, uma sobre a outra.* `1.9b-004`
+**B. segurar contra a vela** Carta guardada
+
+*A luz atravessa o papel e mostra só sombras de letras, uma sobre a outra.* `1.9b-004`
 
 **ELEONORA** Petyr me ensinou a ler cartas sem abrir. É a primeira vez que tenho vergonha de saber. `1.9b-005`
 
@@ -778,7 +782,9 @@ Nota: A carta não pode ser aberta aqui. Só na cena 5.10. A força dela é esta
 
 **MORD** *(morde a moeda)* Bom vinho. De Dorne. Todo dia, até ele confessar. Depois, água. `1.9c-007`
 
-**B. contar moedas** Prova obtida *Ela se senta ao lado dele e separa as moedas em duas pilhas, com calma.* `1.9c-008`
+**B. contar moedas** Prova obtida
+
+*Ela se senta ao lado dele e separa as moedas em duas pilhas, com calma.* `1.9c-008`
 
 **ELEONORA** Estas são velhas. Estas quatro são novas, da mesma cunhagem com que o Senhor Protetor paga os guardas. Um carcereiro ganha em cobre, Mord. `1.9c-009`
 
@@ -1116,7 +1122,9 @@ Está preocupado. `2.2-019`
 
 **CAPITÃO DO VALE** Está muito escuro. Eu não vi ninguém. `2.2-024`
 
-**B. fugir pela passagem** Perseguição a cavalo *Ela não responde. Vira o cavalo para o lado onde não há trilha.* `2.2-025`
+**B. fugir pela passagem** Perseguição a cavalo
+
+*Ela não responde. Vira o cavalo para o lado onde não há trilha.* `2.2-025`
 
 **CAPITÃO DO VALE** *(longe)* Sete infernos. Ela está indo por onde as cabras rezam! `2.2-026`
 
@@ -1216,7 +1224,9 @@ Nota: Se a jogadora não estiver explorando à noite, perde a cena. Ela vê só 
 
 **BRUNE** Uma. `2.4-008`
 
-**B. soltar o corvo sem a carta** Mindinho fica cego e vira Inimigo declarado *Ela corta o cordão. O corvo parte sem nada na pata.* `2.4-009`
+**B. soltar o corvo sem a carta** Mindinho fica cego e vira Inimigo declarado
+
+*Ela corta o cordão. O corvo parte sem nada na pata.* `2.4-009`
 
 **ELEONORA** Diga a ele que o tempo estava ruim. `2.4-010`
 
@@ -1264,7 +1274,9 @@ Nota: Medidor local Compostura, de 0 a 100, começa em 50. Abaixo de 30: Vigilâ
 
 #### Escolha: Sentar-se
 
-**A. sentar em silêncio** Compostura +15 *Ela se senta. Ajeita a saia. Olha para Walder Frey como quem espera o segundo prato.* `2.5-003`
+**A. sentar em silêncio** Compostura +15
+
+*Ela se senta. Ajeita a saia. Olha para Walder Frey como quem espera o segundo prato.* `2.5-003`
 
 **WALDER** Heh. Nem piscou. `2.5-004`
 
@@ -1296,7 +1308,9 @@ Você sabe o que dizem do meu pão? `2.5-013`
 
 #### Escolha: O pão
 
-**A. comer e agradecer** Compostura +15 *Ela parte o pão, passa no sal, mastiga devagar. Engole.* `2.5-014`
+**A. comer e agradecer** Compostura +15
+
+*Ela parte o pão, passa no sal, mastiga devagar. Engole.* `2.5-014`
 
 **ELEONORA** Está bem assado. Dizem que falta sal no Norte. Vejo que não falta ao senhor. `2.5-015`
 
@@ -1314,7 +1328,9 @@ Você sabe o que dizem do meu pão? `2.5-013`
 
 *Uma moça Frey, perto da parede, baixa os olhos. Ela também estava lá naquela noite.* `2.5-020`
 
-**D. não conseguir** Compostura -25 *O pão chega à boca e a mão para. Por um momento, ela ouve música. Não há música tocando.* `2.5-021`
+**D. não conseguir** Compostura -25
+
+*O pão chega à boca e a mão para. Por um momento, ela ouve música. Não há música tocando.* `2.5-021`
 
 **WALDER** O gosto passa, menina. Eu já nem sinto. `2.5-022`
 
@@ -1560,15 +1576,21 @@ Vou me perder em alguns cantos. `3.1-002`
 
 **RAMSAY** Ele não está acostumado. Vai ficar pensando nisso a noite toda, coitado. O que será que ela quis dizer? `3.1-012`
 
-**B. não olhar** Vigilância −1 *Ela estende a taça sem virar o rosto, e continua falando com Roose. É a coisa mais difícil que já fez, e ninguém vê.* `3.1-013`
+**B. não olhar** Vigilância −1
+
+*Ela estende a taça sem virar o rosto, e continua falando com Roose. É a coisa mais difícil que já fez, e ninguém vê.* `3.1-013`
 
 **ELEONORA** Dizia, Lorde Bolton, que o inverno nos torna todos vizinhos. `3.1-014`
 
-**C. olhar um segundo a mais** Vigilância +1 · Nome +5 *Ela olha. Só um segundo. Ramsay coleciona segundos.* `3.1-015`
+**C. olhar um segundo a mais** Vigilância +1 · Nome +5
+
+*Ela olha. Só um segundo. Ramsay coleciona segundos.* `3.1-015`
 
 **RAMSAY** Bonito, não é? Eu que fiz. Quer dizer, eu que cuido. `3.1-016`
 
-**D. derrubar o vinho** Vigilância +0 · Nome +5 *A taça tomba, pela mão esquerda dela, antes que a jarra trêmula derrame primeiro.* `3.1-017`
+**D. derrubar o vinho** Vigilância +0 · Nome +5
+
+*A taça tomba, pela mão esquerda dela, antes que a jarra trêmula derrame primeiro.* `3.1-017`
 
 **ELEONORA** Que desastrada. Foi culpa minha. Sempre fui assim com esta mão. `3.1-018`
 
@@ -1800,7 +1822,9 @@ Nota: Medidor Nome começa em 0 e vai a 100. Regra da cena: quem empurra perde. 
 
 **THEON (FEDOR)** Não. Não, não, não tem ninguém. Esse não mora aqui. A senhora não disse. Por favor, a senhora não disse isso. `3.5-004`
 
-**B. falar com os cães** Nome +10 *Ela se agacha longe dele e estende a mão a uma cadela velha.* `3.5-005`
+**B. falar com os cães** Nome +10
+
+*Ela se agacha longe dele e estende a mão a uma cadela velha.* `3.5-005`
 
 **ELEONORA** Esta é filha da Ventania? Tem a mesma mancha. `3.5-006`
 
@@ -1816,7 +1840,9 @@ Nota: Medidor Nome começa em 0 e vai a 100. Regra da cena: quem empurra perde. 
 
 *Ele ouve o que disse. Leva a mão à boca.* `3.5-011`
 
-**D. tocar nele** Nome −15 *Ela estende a mão. Ele não foge. É pior: fica parado, os olhos fechados, esperando.* `3.5-012`
+**D. tocar nele** Nome −15
+
+*Ela estende a mão. Ele não foge. É pior: fica parado, os olhos fechados, esperando.* `3.5-012`
 
 *Ela recolhe a mão. Nunca esteve tão envergonhada de um gesto de carinho.* `3.5-013`
 
@@ -1838,7 +1864,9 @@ Nota: Medidor Nome começa em 0 e vai a 100. Regra da cena: quem empurra perde. 
 
 **THEON (FEDOR)** Todo mundo vem me buscar. Depois era ele. Era sempre ele, com outra voz. `3.5-019`
 
-**C. deixar algo** Nome +10 · Vigilância +0 *Ela deixa sobre a palha a luva de arqueira da mão esquerda, com a costura torta, e sai sem dizer nada.* `3.5-020`
+**C. deixar algo** Nome +10 · Vigilância +0
+
+*Ela deixa sobre a palha a luva de arqueira da mão esquerda, com a costura torta, e sai sem dizer nada.* `3.5-020`
 
 *Ele espera os passos sumirem. Põe um dedo sobre a costura. Um ponto, outro ponto. Conta sete. Eram sete.* `3.5-021`
 
@@ -1940,7 +1968,9 @@ Nome +20
 
 #### Escolha: Robb
 
-**A. calar-se** Nome +20 *Ela não fala. Senta-se no chão, ao lado dele, sem encostar. Ombro perto de ombro. Falta um.* `3.6c-009`
+**A. calar-se** Nome +20
+
+*Ela não fala. Senta-se no chão, ao lado dele, sem encostar. Ombro perto de ombro. Falta um.* `3.6c-009`
 
 **B. perdoar por Robb** Nome −10
 
@@ -2010,7 +2040,9 @@ Nota: A partir daqui o nome do personagem nas legendas muda de THEON (FEDOR) par
 
 #### Escolha: Na cozinha
 
-**A. sentar no chão e comer junto** Nome +10 *Ela se senta na pedra fria e come do mesmo pão. Ele observa a mão esquerda dela.* `3.7a-005`
+**A. sentar no chão e comer junto** Nome +10
+
+*Ela se senta na pedra fria e come do mesmo pão. Ele observa a mão esquerda dela.* `3.7a-005`
 
 **THEON (FEDOR)** Vai sujar o vestido. `3.7a-006`
 
@@ -2168,7 +2200,9 @@ Segue para 3.11
 
 #### Escolha: Na porta das criptas
 
-**A. estender a tocha** Nome +5 *Ela não o puxa. Entrega a tocha a ele.* `3.9-004`
+**A. estender a tocha** Nome +5
+
+*Ela não o puxa. Entrega a tocha a ele.* `3.9-004`
 
 **ELEONORA** Então vai na frente. Se eles perguntarem, diz que está me levando até a saída. Já fez isso uma vez. `3.9-005`
 
@@ -2234,7 +2268,9 @@ Não olha. `3.10-005`
 
 #### Escolha: Sem tempo
 
-**A. estender a mão e esperar** Nome +15, chance de salto *Ela sobe no parapeito, de costas para o vazio, e estende a mão esquerda. Não diz nada. As tochas chegam mais perto.* `3.10-012`
+**A. estender a mão e esperar** Nome +15, chance de salto
+
+*Ela sobe no parapeito, de costas para o vazio, e estende a mão esquerda. Não diz nada. As tochas chegam mais perto.* `3.10-012`
 
 *Ele olha para a mão. É a esquerda.* `3.10-013`
 
@@ -2250,7 +2286,9 @@ Nota: Só com Nome 35 ou mais. Abaixo disso, a mão fica no ar.
 
 **THEON (FEDOR)** Não diz isso. A gente fica esperando. `3.10-017`
 
-**C. ficar com ele** Captura: 3.12 *Ela desce do parapeito. Senta-se ao lado dele na pedra. Quando as tochas chegam, encontram duas pessoas em silêncio, como quem esperava o fim de uma festa.* `3.10-018`
+**C. ficar com ele** Captura: 3.12
+
+*Ela desce do parapeito. Senta-se ao lado dele na pedra. Quando as tochas chegam, encontram duas pessoas em silêncio, como quem esperava o fim de uma festa.* `3.10-018`
 
 ## 3.11 A escolha de Theon
 
@@ -2314,7 +2352,9 @@ Nota: Só com Nome 35 ou mais. Abaixo disso, a mão fica no ar.
 
 *Ele obedece na mesma hora. Ela salvou o corpo. E usou a voz do outro para isso.* `3.11-023`
 
-**C. atacar o guarda** Vigilância +2: alarme, Theon segue atrás *Ela derruba a lanterna com a mão esquerda. Escuro. Gritos. Uma mão gelada encontra a dela.* `3.11-024`
+**C. atacar o guarda** Vigilância +2: alarme, Theon segue atrás
+
+*Ela derruba a lanterna com a mão esquerda. Escuro. Gritos. Uma mão gelada encontra a dela.* `3.11-024`
 
 **THEON (FEDOR)** Por aqui. Por aqui, por aqui. `3.11-025`
 
@@ -2332,7 +2372,9 @@ Nota: Só com Nome 35 ou mais. Abaixo disso, a mão fica no ar.
 
 *Ele não responde. Mas inclina a cabeça para o lado.* `3.11-029`
 
-**B. arrastá-lo** Ele vem, em pânico. Nome vai a 0, Vigilância +2 *Ela o puxa pelo braço. Ele grita. Ela tapa a boca dele com a mão, e odeia a mão.* `3.11-030`
+**B. arrastá-lo** Ele vem, em pânico. Nome vai a 0, Vigilância +2
+
+*Ela o puxa pelo braço. Ele grita. Ela tapa a boca dele com a mão, e odeia a mão.* `3.11-030`
 
 **C. entregar-se** Captura: 3.12
 
@@ -2440,7 +2482,9 @@ Nome +5
 
 #### Escolha: A noite
 
-**A. deixar em silêncio** Nome +10 *Eles não falam. A lenha fala um pouco. Depois de muito tempo, ele chega um palmo mais perto do calor. Depois outro.* `4.2-001`
+**A. deixar em silêncio** Nome +10
+
+*Eles não falam. A lenha fala um pouco. Depois de muito tempo, ele chega um palmo mais perto do calor. Depois outro.* `4.2-001`
 
 **THEON** Você não perguntou nada. `4.2-002`
 
@@ -2870,7 +2914,9 @@ Nota: Medidor Confiança de Jon, de 0 a 100, começa em 40. Se Theon não está 
 
 **ELEONORA** Eu sei. Você nunca aprendeu a pedir. É uma das coisas de que eu senti saudade. `5.3-011`
 
-**B. sair** Jon +10 *Ela dá um passo para o lado. Theon fica sozinho no meio da sala. Não foge.* `5.3-012`
+**B. sair** Jon +10
+
+*Ela dá um passo para o lado. Theon fica sozinho no meio da sala. Não foge.* `5.3-012`
 
 **ELEONORA** Pronto. Agora é com você. Queria só que olhasse antes. `5.3-013`
 
@@ -3402,7 +3448,9 @@ Nota: Todas as cenas são opcionais e acontecem no Castelo Negro, salvo indicaç
 
 #### Escolha: A resposta a Miguel
 
-**A. declarar-se** Miguel: Amado *Ela pega a folha das mãos dele, dobra de novo e guarda na manga, do lado esquerdo.* `R.3-006`
+**A. declarar-se** Miguel: Amado
+
+*Ela pega a folha das mãos dele, dobra de novo e guarda na manga, do lado esquerdo.* `R.3-006`
 
 **ELEONORA** E por que elas não caem? `R.3-007`
 
@@ -3466,7 +3514,9 @@ Não quero mudar o que isso é. `R.3-018`
 
 #### Escolha: A mão
 
-**A. deixar ficar** Afeto de Jon +10 *Ninguém diz nada. O fogo baixa. Nenhum dos dois se levanta para cuidar dele, porque teria que soltar.* `R.4-005`
+**A. deixar ficar** Afeto de Jon +10
+
+*Ninguém diz nada. O fogo baixa. Nenhum dos dois se levanta para cuidar dele, porque teria que soltar.* `R.4-005`
 
 **B. perguntar** Afeto de Jon +10
 
@@ -3528,9 +3578,7 @@ Não quero mudar o que isso é. `R.3-018`
 
 ## R.6 Harry: a carta ou o portão
 
-**Se: Afeto de Harry a partir de 25. Se Harry foi na escolta, acontece no pátio.**
-
-**Se não, chega por carta.**
+**Se: Afeto de Harry a partir de 25. Se Harry foi na escolta, acontece no pátio. Se não, chega por carta.**
 
 *Harry tira as luvas, dedo por dedo, para ganhar tempo. A capa boa ficou com alguém na estrada.*
 
