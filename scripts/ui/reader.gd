@@ -3,6 +3,8 @@ extends RefCounted
 ## the card.
 
 const TEXTS := "res://data/items/textos.json"
+## Tallest text of a sheet, leaving room for the title and two buttons.
+const SHEET := 470.0
 
 var texts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEXTS))
 var ui: CanvasLayer
@@ -12,23 +14,18 @@ func _init(panel: CanvasLayer) -> void:
 	ui = panel
 
 
-## Splits a text into sheets that fit the card: rows are counted at about
-## 50 characters each, verse line by line, with a blank row between paragraphs.
+## Splits a text into sheets that fit the card, measured with the letters in
+## use: the serif is wider on some computers than on others.
 func pages(id: String) -> Array:
 	var entry: Dictionary = texts[id]
 	var result := []
 	var current := ""
-	var rows := 0
 	for paragraph: String in ([entry.note] if entry.note else []) + Array(entry.text.split("\n\n", false)):
-		var height := 1
-		for line: String in paragraph.split("\n"):
-			height += ceili(line.length() / 50.0)
-		if rows + height > 15 and current != "":
+		var longer: String = current + ("\n\n" if current else "") + paragraph
+		if current and ui.height_of(longer) > SHEET:
 			result.append(current)
-			current = ""
-			rows = 0
-		current += ("\n\n" if current else "") + paragraph
-		rows += height
+			longer = paragraph
+		current = longer
 	result.append(current)
 	return result
 

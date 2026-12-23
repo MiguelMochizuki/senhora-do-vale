@@ -174,6 +174,11 @@ func label(value: String, size_px: int, color: Color) -> Label:
 	return l
 
 
+## How tall [param text] stands in the column of a page.
+func height_of(text: String) -> float:
+	return serif.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, COLUMN, font_size).y
+
+
 ## Replaces the page. [param choices] maps each button to its Callable. A
 ## tab inside a button's text sets what follows at the right, as a value.
 func page(title: String, body: String, choices: Dictionary) -> void:

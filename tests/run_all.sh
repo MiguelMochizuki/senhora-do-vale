@@ -41,6 +41,7 @@ one vale 60 game_test; one vale+ler 0 game_test --read
   echo "one cena 60 stage_test"
   for i in vale estrada norte muro castelo; do echo "one presenca-$i 60 presence_test --parte=$i"; done
   echo "one rosto 0 face_test"
+  echo "one leitura 0 reader_test"
   echo "one atelie 0 face_room_test; one atelie+ler 0 face_room_test --read"
   echo "one movimento 30 motion"
   echo "one rig 30 rig_test"
