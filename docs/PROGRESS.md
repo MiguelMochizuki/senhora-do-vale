@@ -267,3 +267,10 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - As dicas na tela mudam conforme a jogadora usa teclado ou controle.
 - Esc ou B voltam das páginas, e uma tecla ainda apertada ao fechar uma página não faz mais Eleonora pular ou golpear.
 - Câmera vertical invertida nas Configurações.
+
+## Som dos passos (22/12/2026, noite)
+
+- **Implementado e testado.** Eleonora, companheiros, guardas e cavalos soam em mármore, passadeira, pedra, madeira, terra, neve e água. O som sai do lugar do pé, mais forte ao correr e ao pousar de um pulo.
+- Os sons são gerados no computador, como os demais, em segundo plano ao abrir o jogo.
+- **Falta ouvir.** Os testes medem instante, volume e diferença entre os chãos, e não se o som agrada.
+- As pernas do cavalo giram mais rápido que as de um cavalo real; os cascos têm ritmo próprio e não batem exatamente com elas.

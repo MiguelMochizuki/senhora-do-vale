@@ -41,6 +41,7 @@ O jogo segue os princípios SOLID onde eles resolvem um problema real. Não há 
 2. A história responde `valid(data)`, `summary(data)` e `stage(data)`, sem construir cenário.
 3. Inclua a linha em `catalog.gd`. A chave é também o nome da parte dela no save.
 4. A missão anterior chama `game.enter("<chave>")`.
+5. `ground(at)` diz o chão de cada ponto, para o som dos passos. Sem ela, é pedra.
 
 ### O que ficou como está
 
@@ -101,3 +102,7 @@ label.text = Controls.text("{interact}   •   Sair")
 ```
 
 Uma ação nova é uma linha em `ACTIONS`: nome na página, tecla, botão e onde vale. Duas ações só podem dividir uma tecla se nunca valem ao mesmo tempo, como interagir e golpear. As escolhas ficam em `prefs.cfg`, separadas das partidas.
+
+## Som dos passos
+
+O pé que pousa chama o grupo `steps` (`footing.gd`); o cavalo faz o mesmo com os cascos. Quem anda não sabe quem ouve. `scripts/core/steps.gd` pergunta à missão qual é o chão e toca o som naquele ponto. Um chão novo é uma linha em `GROUNDS`. Os guardas ainda não ouvem os passos.

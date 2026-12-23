@@ -44,12 +44,12 @@ Em ordem de ganho.
 
 ## O que a jogadora sente
 
-Segunda leitura, sobre controle, som, furtividade e acesso. O ponto 1 e a câmera invertida foram feitos em 22/12/2026; o resto, não. Cada ponto foi conferido no nosso código. A ordem é a sugerida.
+Segunda leitura, sobre controle, som, furtividade e acesso. Os pontos 1 e 2 e a câmera invertida foram feitos em 22/12/2026; o resto, não. Cada ponto foi conferido no nosso código. A ordem é a sugerida.
 
 | # | O que eles fazem | Como estamos | O que ganhamos | Esforço |
 |---|---|---|---|---|
 | 1 | **Ações em vez de teclas.** tps-demo, GDQuest e Cogito perguntam por "correr", e não por "Shift". A Cogito e a Thrive deixam trocar as teclas | **Feito.** Eram 62 usos de teclas fixas, em 9 arquivos | Remapear teclas (RF2.7), controle de videogame e avisos com a tecla certa | Médio |
-| 2 | **Som por superfície.** A Cogito escolhe o som do passo pelo chão. O tps-demo muda o eco conforme a sala | Não há som de passo ao andar, e tudo sai por um canal só | Neve, pedra e madeira soam diferentes; volumes separados (RF8.7) | Médio |
+| 2 | **Som por superfície.** A Cogito escolhe o som do passo pelo chão. O tps-demo muda o eco conforme a sala | **Passos feitos.** Tudo ainda sai por um canal só, sem eco por sala | Neve, pedra e madeira soam diferentes; volumes separados (RF8.7) | Médio |
 | 3 | **Suspeita que se vê crescer.** Na Cogito, um indicador enche antes de o guarda agir, mais devagar de longe | O aviso diz quem está olhando, mas não quanto falta. De longe e de perto, enche igual | A falha parece justa | Pequeno |
 | 4 | **Guarda que procura.** Na Cogito e na Skelerealms, ele vai até o último lugar em que a viu, olha em volta e desiste | O guarda segue a rotina como se nada fosse | Winterfell mais viva e tensa | Médio |
 | 5 | **Ouvir.** Na Cogito, correr faz barulho, e o barulho atrai | Só a visão conta, mais um círculo curto em volta do guarda | Sentido para o passo leve | Pequeno, junto com o 4 |

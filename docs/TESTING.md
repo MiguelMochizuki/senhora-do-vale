@@ -219,3 +219,7 @@ O primeiro confere espaços e linhas em branco; sem `--check`, corrige. O segund
 ## Controles
 
 controls_test confere a tabela de teclas, a troca, a gravação e a página de controles. Um controle simulado anda, escolhe, abre o guarda-roupa e o ateliê e resolve as quatro lembranças. Com `--shots` e janela, as imagens vão para build/controles_*.png. Não substitui um teste com um controle de verdade.
+
+## Passos
+
+steps_test confere os sons de cada chão, o ritmo ao andar, correr, pular e parar, os cascos e o chão de todos os lugares. Com `--wav`, grava build/passos.wav com todos os chãos em sequência, para ouvir. Com janela, mede o volume que sai da caixa de som.
