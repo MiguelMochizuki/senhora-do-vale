@@ -31,6 +31,8 @@ void fragment() {
 	float x = flat_lock ? s*UV2.x*100.0 : UV.x*42.0;
 	x += 1.1*sin(t*5.0+id);
 	float px = 1700.0*abs(VERTEX.z)/(PROJECTION_MATRIX[1][1]*VIEWPORT_SIZE.y);
+	// Seen at a slant, a lock shows more hairs in each pixel.
+	px = max(px, flat_lock ? 0.9*fwidth(x) : 0.0);
 	// A lock narrows towards its end, and its hairs gather there.
 	px /= UV2.y > 0.5 ? 1.0-0.85*t*t*t : 1.0;
 	float near = 1.0-smoothstep(0.20, 0.75, px);

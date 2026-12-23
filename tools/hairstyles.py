@@ -16,6 +16,11 @@ GLINT = None  # the shader lights the hair
 PEARL, SILVER, ROSE, LEAF = "f3ead8", "d9dde4", "e9b9b4", "8fa58a"
 WINE, GOLD, WOOD, GREY = "5a1f2b", "d8ad5c", "8a6238", "8b9099"
 VEIL = "Tule_eef3fb"
+SKIN = "dfa88c"
+# The style "folha", in metres and radians: see tools/hair_likeness.py.
+LOOK = {
+    "crown": .010, "corner": .006, "side": .008, "ripple": .0070, "beat": 12.0, "lock": .012, "waves": 28,
+    "back_wave": 1.0, "brow": .0, "rolls": 8, "roll": .015, "roll_out": .006, "stray": 8, "curl": .012, "curl_beat": 17.0}
 # The first eight follow the user's own sheet (docs/ELEONORA_LOOKS.md).
 STYLES = ("vale", "alta", "rede", "sela", "norte", "ninguem", "recolhida", "catorze",
           "ondas", "coroa", "coque", "rabo", "folha")
@@ -386,61 +391,99 @@ def build(style, strand, grid, mesh, rng, chestnut, face):
                        lambda t: .0062*sin(pi*min(1, .2+.8*t))**.6+.0004, SILVER, 10)
     elif style == "folha":
         # Bebel's sheet of expressions: a middle parting, the front drawn back
-        # in soft waves over the temples and caught behind the ears, a few
-        # curls by the face and the rest loose down her back.
-        loose(MIDDLE, count=38, front=0, wavy=1.5, round_to=1.30, volume=.004)
+        # in soft waves over the temples and caught behind the ears, a waved
+        # lock before each ear and the rest loose down her back. LOOK holds
+        # the measures taken from the sheet.
+        k = LOOK
+
+        def swell(d):
+            """Height of the hair over the skull: low at the crown, full above
+            the temples, as the outline of the sheet."""
+            return k["crown"]+k["corner"]*2*abs(d.x)*max(0, d.y)+k["side"]*abs(d.x)
+
+        def above(p, lift):
+            """A point over her scalp, which her forehead overtakes in front."""
+            q = dome(way(p), lift)
+            return on_face(q.x, q.y, lift) if q.z > .06 else q
+
+        loose(MIDDLE, count=38, front=0, wavy=k["back_wave"], round_to=1.30, volume=.001)
         for s in (-1, 1):
-            for i in range(17):
+            # Skin shows in the parting.
+            strand("Down", lambda t: above(along([(0, .108, .104)]+MIDDLE[1:], .80*t), .0032), lambda t: .0062-.0035*min(1, 3*t), SKIN, 40, flat=(1, .30))
+            for y in (.128, .112, .096, .080, .064, .048, .032, .016):
+                # Under the waves, the temple is covered back to the ear.
+                comb((s*(.090+.30*(.100-y)), y, .066), (s*.150, y-.050, -.060), .0185, .013, tip=.8)
+            for i in range(int(k["waves"])):
                 # From the parting, over the side of the head, back and down.
-                f = i/16
-                start = along(MIDDLE, .10+.56*(1-f))
-                a = way((s*.004, start.y, start.z))
-                b = way((s*(.120-.050*(1-f)), .045*(1-f), -.120-.030*(1-f)))
-                side = way((s*.150, .100+.045*(1-f), .012))
-                phase = rng.uniform(-.5, .5)
+                f = i/(int(k["waves"])-1)
+                start = along(MIDDLE, .04+.66*(1-f))
+                a = way((s*.0032, start.y, start.z))
+                b = way((s*(.122-.045*(1-f)), .030*(1-f)-.012, -.105-.045*(1-f)))
+                side = way((s*.150, .085+.060*(1-f), .020-.030*(1-f)))
+                phase, high = rng.uniform(-.9, .9), rng.uniform(-.002, .003)
+                beat = k["beat"]*rng.uniform(.85, 1.15)
 
                 def wave(t):
                     d = slerp(slerp(a, side, t), slerp(side, b, t), t)
-                    p = dome(d, .012+.015*sin(pi*min(1, t*1.05))**.8+.0045*sin(16*t+phase)*min(1, 4*t))
-                    p.y += .0050*sin(16*t+phase+1.3)*min(1, 3*t)
+                    root = sin(pi/2*min(1, 4*t))
+                    p = dome(d, (k["crown"]-.005)*(1-root)+(swell(d)+high+k["ripple"]*.6*sin(beat*t+phase))*root)
+                    p.y += k["ripple"]*sin(beat*t+phase+1.3)*min(1, 3*t)
                     return p
-                strand("Comb", wave, lambda t: .0150*(.72+.28*min(1, 4*t))*(1-.45*t**3), dyes[(i*2+1) % 4], 34, flat=(1.60, .38))
-            for i in range(6):
+                strand("Comb", wave, lambda t: k["lock"]*(.55+.45*min(1, 4*t))*(1-.45*t**3), dyes[rng.randrange(5)], 40, flat=(1.60, .40))
+            for i in range(10):
                 # The front ones arch over the brow and the temple first.
-                o = .0125*i
-                line = [dome(way(along(MIDDLE, .05*i)), .012)]
-                for x, y, lift in ((.012, .131, .008), (.040, .118, .009), (.068, .096, .010), (.090, .068, .011), (.106, .036, .011)):
-                    line.append(on_face(s*(x+.25*o), y+o*(1.0 if y > .05 else .6), lift+.12*o)-Vector((0, 0, .70*o)))
-                for x, y, z in ((.134, .012, .012), (.146, .000, -.040), (.134, -.012, -.095), (.090, -.018, -.150)):
+                o = .0075*i
+                line = [above(along([(0, .113, .102)]+MIDDLE[1:], .028*i)+Vector((s*.0048, 0, 0)), .0040)]
+                for x, y, lift in ((.016, .1220, .0045), (.038, .1170, .0060), (.069, .099, .0070), (.090, .066, .0080), (.102, .032, .0085)):
+                    line.append(on_face(s*(x+.25*o), y+k["brow"]+o*(1.0 if y > .05 else .6), lift+.14*o)-Vector((0, 0, .60*o)))
+                for x, y, z in ((.120, .008, .012), (.134, -.006, -.035), (.126, -.018, -.085), (.090, -.022, -.140)):
                     line.append(Vector((s*(x+.05*o), y+.8*o, z-.2*o)))
-                phase = rng.uniform(-.5, .5)
-                strand("Comb", lambda t: along(line, t)+Vector((0, .0035*sin(20*t+phase)*min(1, 3*t), .0020*sin(20*t+phase+1)*min(1, 3*t))),
-                       lambda t: .0150*(.60+.40*min(1, 4*t))*(1-.50*t**3), dyes[(i*2+1) % 4], 46, flat=(1.35, .45))
-        outer = combed()
-        for s in (-1, 1):
-            # Thin locks wave over the sides and make the soft outline there.
-            for k in range(20):
-                f = k/19
-                phase = rng.random()*tau
-                begin = way((s*(.050+.055*f), .165-.085*f, .040+.018*f))
-                middle = way((s*.156, .130-.085*f, -.020+.015*f))
-                end = way((s*.120, .050-.075*f, -.110+.020*f))
+                if i == 0:
+                    edge = line
+                phase, beat = rng.uniform(-.9, .9), rng.uniform(15, 21)
+                strand("Comb", lambda t: along(line, t)+Vector((0, .6*k["ripple"]*sin(beat*t+phase)*min(1, 3*t), .3*k["ripple"]*sin(beat*t+phase+1)*min(1, 3*t))),
+                       lambda t: .0098*(.75+.25*min(1, 4*t))*(1-.50*t**3), dyes[rng.randrange(5)], 46, flat=(1.70, .34))
+            for i in range(5):
+                # Fine hairs soften the edge along the brow.
+                drift, end = rng.uniform(-.004, .003), rng.uniform(.45, .75)
+                strand("Comb", lambda t: along(edge, .06+end*t)+Vector((0, drift*sin(pi*t)-.002, .0015)), lambda t: .0011*sin(pi*min(1, .1+.9*t))+.0002, dyes[2], 30, flat=(1, 1))
+            rolls = int(k["rolls"])
+            for i in range(rolls):
+                # Soft rolls, one above another, make the scalloped outline
+                # from the crown to the ear.
+                f = (i+rng.uniform(.25, .75))/rolls
+                y = .172-.190*f
+                d = way((s*.150, y, -.030+.020*f))
+                front = way((s*(.085+.030*sin(pi*f)), y+.022, .055-.030*(1-f)))
+                back = way((s*.105, y-.028, -.115))
+                out = k["roll_out"]*rng.uniform(.6, 1.3)
+                phase = rng.uniform(-1, 1)
 
-                def ripple(t):
-                    d = slerp(slerp(begin, middle, t), slerp(middle, end, t), t)
-                    return outer(d, .001+.004*sin(13*t+phase)*sin(pi*t))+Vector((0, .0055*sin(13*t+phase+1.2)*sin(pi*t), 0))
-                strand("Curl", ripple, lambda t: .0060*sin(pi*min(1, .12+.88*t))**.6+.0004, dyes[(k*3+1) % 4], 30, flat=(1.5, .45))
-            for k in range(9):
-                # Stray loops outside it.
-                h = .165-.021*k
-                phase = rng.random()*tau
-                begin = way((s*(.070+.075*sin(pi*(k+1)/11)), h, .015-.012*k))
-                end = way((s*.150, h-.055, -.020-.012*k))
-                strand("Curl", lambda t: outer(slerp(begin, end, t), .003+.014*sin(pi*t))+Vector((0, .003*sin(9*t+phase), 0)),
-                       lambda t: .0017*sin(pi*min(1, .1+.9*t))+.0003, dyes[2+k % 2], 18)
-            tendril(s, (.112, .072, .062), .40, .0062, .016)
-            tendril(s, (.119, .050, .044), .31, .0050, .020)
-            tendril(s, (.108, .088, .070), .20, .0032, .012)
+                def roll(t):
+                    q = slerp(slerp(front, d, t), slerp(d, back, t), t)
+                    p = dome(q, swell(q)-.016*max(0, 1-3.5*t)-.006*t+(.004+out)*sin(pi*t)+.0015*sin(11*t+phase))
+                    p.y += .0045*sin(9*t+phase)*sin(pi*t)
+                    return p
+                strand("Curl", roll, lambda t: k["roll"]*sin(pi*min(1, .10+.88*t))**.7+.0004, dyes[rng.randrange(1, 5)], 34, flat=(1.25, .62))
+                for n in range(int(k["stray"])):
+                    # Single hairs loop out of the outline and back into it.
+                    top, tall = y+rng.uniform(.004, .022), rng.uniform(.020, .042)
+                    away, deep = rng.uniform(.010, .018), rng.uniform(-.045, .015)
+
+                    def loop(t):
+                        q = way((s*.150, top-tall*t, deep-.030*t))
+                        return dome(q, swell(q)+k["roll"]*.30+away*sin(pi*t)**.8-.003)
+                    strand("Curl", loop, lambda t: .0012*sin(pi*min(1, .1+.9*t))+.0002, dyes[2+n % 2], 22)
+            for n, (start, drop, sway, thick) in enumerate((((.094, .058, .062), .235, 1.0, .0040), ((.098, .050, .055), .200, .8, .0024),
+                                                           ((.104, .040, .046), .260, 1.2, .0018), ((.120, .010, .010), .170, .9, .0022))):
+                # Before the ear, one waved lock with thinner ones around it.
+                phase = .5*s+.45*n+rng.uniform(-.3, .3)
+                turns = k["curl_beat"]*rng.uniform(.88, 1.12)
+
+                def fall(t):
+                    x = start[0]+(.012 if n < 3 else .016)*min(1, 3*t)+.022*t+k["curl"]*sway*sqrt(t)*sin(turns*t+phase)
+                    return Vector((s*x, start[1]-drop*t, start[2]+.012*min(1, 4*t)+.030*t*t+.6*k["curl"]*sway*sqrt(t)*sin(turns*t+phase+1.5)))
+                strand("Tail", fall, lambda t: thick*(.5+.5*min(1, 5*t))*(1-.8*t**3)+.0002, dyes[1+n % 3], 48, hold=.45, flat=(1.3, .7))
     elif style == "alta":
         gather_to_ring()
         braid("Crown", ring, .0250, .0195, 13, 220)
