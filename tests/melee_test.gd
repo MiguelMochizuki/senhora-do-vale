@@ -74,10 +74,43 @@ func run() -> void:
 	check(game.mission.ambush() == "", "escolta grande afasta os salteadores")
 	game.mission.r.stop = "fosso"
 	check(game.mission.ambush() == "desertores", "desertores depois do Fosso")
+	await ground()
 	await setup(["Mya"])
 	game.menu()
 	check(not game.hero.stance.is_valid() and game.hero.rotation.x == 0, "menu no meio da luta")
 	finish()
+
+
+## Beside the inn: nobody walks through its walls or stands in front of the
+## camera, the fight stays where it began, and they change opponents.
+func ground() -> void:
+	await setup(["Mya", "Royce"])
+	game.mission.r.chase = "salteadores"
+	game.mission.arrive("estalagem")
+	pick("Lutar")
+	var fight: Node = game.mission.fight
+	fight.rng.seed = 1
+	fight.hero.armor = 100000.0
+	var inside := 0
+	var far := 0.0
+	var hidden := 0
+	var aims := {}
+	for i in 60 * 20:
+		for foe: Fighter in fight.foes:
+			foe.health = Fighter.FULL
+		await physics_frame
+		for who: Fighter in fight.foes + fight.allies:
+			var at: Vector3 = who.actor.global_position
+			inside += int(at.x > 3.0 and at.z < -8.5 and at.z > -17.5)
+			far = minf(far, at.z)
+			aims[[who, who.aim]] = true
+			var line: Vector3 = Vector3(sin(game.view.yaw), 0, cos(game.view.yaw))
+			var offset: Vector3 = (at - game.body.global_position) * Vector3(1, 0, 1)
+			hidden += int(offset.dot(line) > 0.8 and offset.dot(line) < game.view.zoom and (offset - line * offset.dot(line)).length() < 0.4)
+	check(inside == 0, "alguém atravessou a estalagem: %d quadros" % inside)
+	check(hidden < 60, "gente entre a câmera e ela: %d quadros" % hidden)
+	check(aims.size() > 8, "ninguém troca de alvo: %d pares" % aims.size())
+	check(far > -9.0, "a luta escorregou pelo campo até %.1f m" % far)
 
 
 ## The damage rule: never linear, never zero, and an open foe pays more.
