@@ -105,4 +105,8 @@ Uma ação nova é uma linha em `ACTIONS`: nome na página, tecla, botão e onde
 
 ## Som dos passos
 
-O pé que pousa chama o grupo `steps` (`footing.gd`); o cavalo faz o mesmo com os cascos. Quem anda não sabe quem ouve. `scripts/core/steps.gd` pergunta à missão qual é o chão e toca o som naquele ponto. Um chão novo é uma linha em `GROUNDS`. Os guardas ainda não ouvem os passos.
+O pé que pousa chama o grupo `steps` (`footing.gd`); o cavalo faz o mesmo com os cascos. Quem anda não sabe quem ouve. `scripts/core/steps.gd` pergunta à missão qual é o chão e toca o som naquele ponto. Um chão novo é uma linha em `GROUNDS`. Em Winterfell, os guardas ouvem o mesmo sinal.
+
+## Guardas de Winterfell
+
+`scripts/ai/watcher.gd` guarda o que um guarda pensa dela: suspeita, humor (`calmo`, `atento`, `procura`) e o último lugar. Não conhece cena, mapa nem missão, então serve para outros castelos. `winter_house.gd` diz o que ele vê e ouve e o leva até lá; `winter.gd` decide o que é suspeito em cada momento da história e mostra na tela. A suspeita não vai para o save; o posto para onde ele deve voltar, sim.

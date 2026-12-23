@@ -36,7 +36,7 @@ O que falta, o que tem defeito e o que ninguém conferiu ainda.
 - Cozinha, canil e quarto das crianças são salas em que se anda; o solar de Eddard Stark só aparece nas conversas com Roose. O Grande Salão continua sendo a fachada no pátio.
 - As rotinas não entram nas salas: lá dentro ninguém vigia Eleonora. A vigilância acontece na porta.
 - Os quatro desafios de lembrança são ilustrados. Flashbacks com modelos jovens em 3D, rotinas completas do castelo, dublagem e teste humano seguem pendentes. Uma sentinela faz a ronda.
-- Personagens do Norte têm retratos e cores próprios, mas compartilham bases de roupas. Os números de Nome foram simulados (ver PROGRESS.md) e mantidos; os de vigilância ainda não foram recalibrados. Nenhum dos dois foi jogado por uma pessoa.
+- Personagens do Norte têm retratos e cores próprios, mas compartilham bases de roupas. Os números de Nome foram simulados (ver PROGRESS.md) e mantidos; os de vigilância e de suspeita saíram de simulação e ainda não foram calibrados. Nenhum dos dois foi jogado por uma pessoa.
 - No encerramento de winter_test.gd com --shots, OpenGL relata duas texturas de 349524 bytes ainda alocadas. Não há crescimento durante a partida: 160 entradas em salas e 4 trocas de região mantiveram 12,7 MB.
 
 ## A Estrada (22/12/2026)

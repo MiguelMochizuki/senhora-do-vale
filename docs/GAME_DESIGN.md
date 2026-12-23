@@ -71,8 +71,11 @@ As paradas dependem das escolhas da Missão 1:
 Vão de 0 a 5 e passam de uma missão para outra. Um corvo de Lothor não interceptado soma 1 na chegada.
 
 - Guardas, Ramsay e Roose enxergam a 6 m, mais 0,45 m por olho. Agachada, a distância cai para 73%. Paredes escondem, e pelas costas eles só percebem quem está muito perto.
-- Ser vista só pesa se ela correr ou chegar a menos de 2,3 m. Depois de 1,25 s assim, sobe 1 olho. Na fuga, basta estar em pé.
-- Cada 28 s sem ser vista tira 1 olho. Algumas respostas também sobem ou descem o medidor.
+- Cada um tem a sua suspeita, que aparece na tela e enche sobre a cabeça dele. Andar à vista não pesa. Pesa correr ou chegar a menos de 2,3 m; na fuga, basta estar em pé, e agachada enche mais devagar.
+- De perto enche em cerca de 1 s, e a 6 m em mais de 2 s. Cheia, sobe 1 olho, e aquele guarda leva 3 s para poder denunciar de novo.
+- Eles ouvem. Correr na neve se ouve a 7 m, na pedra a 9 m e na madeira a 10 m; andar chega a pouco mais da metade, e o passo leve a cerca de um quarto. O som só desperta suspeita: sozinho, nunca sobe olho.
+- Com a suspeita em um terço, ele para e encara. Se a perde de vista com ela pela metade, vai até o último lugar em que a viu ou ouviu, olha em volta por 4 s e volta ao posto. Roose nunca sai do lugar.
+- Cada 28 s sem ser vista nem procurada tira 1 olho. Algumas respostas também sobem ou descem o medidor.
 - Quanto mais olhos, mais rápidas as rondas. Com 3 ou mais, o canil fica vigiado até ela falar com o menino ou com a lavadeira, e Roose nega a audiência a quem não fez favor nem descobriu o que ele quer.
 - Com 5, ela vira hóspede: presa no quarto antigo, foge pela terceira pedra e os olhos caem 3.
 

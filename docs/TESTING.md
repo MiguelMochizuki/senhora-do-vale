@@ -223,3 +223,7 @@ controls_test confere a tabela de teclas, a troca, a gravação e a página de c
 ## Passos
 
 steps_test confere os sons de cada chão, o ritmo ao andar, correr, pular e parar, os cascos e o chão de todos os lugares. Com `--wav`, grava build/passos.wav com todos os chãos em sequência, para ouvir. Com janela, mede o volume que sai da caixa de som.
+
+## Guardas
+
+guard_test mede em quantos segundos a sentinela denuncia Eleonora de perto, de longe, em pé e agachada. Confere também a audição, a procura, a volta ao posto, um lugar inalcançável e que Roose não sai do lugar. Com `--shots` e janela, as imagens vão para build/guardas_*.png.

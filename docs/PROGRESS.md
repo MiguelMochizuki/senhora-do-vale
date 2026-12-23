@@ -274,3 +274,10 @@ Suíte completa sem falhas em 22/12, com perfis isolados. Depois do último ajus
 - Os sons são gerados no computador, como os demais, em segundo plano ao abrir o jogo.
 - **Falta ouvir.** Os testes medem instante, volume e diferença entre os chãos, e não se o som agrada.
 - As pernas do cavalo giram mais rápido que as de um cavalo real; os cascos têm ritmo próprio e não batem exatamente com elas.
+
+## Guardas de Winterfell (22/12/2026, noite)
+
+- **Implementado e testado.** Cada guarda tem a própria suspeita, que se vê na tela e sobre a cabeça dele. Ela enche mais devagar de longe e esvazia com o tempo.
+- **Implementado e testado.** Eles ouvem os passos conforme o chão, param para encarar, procuram no último lugar e voltam ao posto.
+- **Falta calibrar.** Os números saíram de simulação. Uma pessoa precisa jogar a Missão 3 para dizer se está justa.
+- Corrigido o chão de Winterfell no som dos passos: lajes no pátio e madeira no salão.

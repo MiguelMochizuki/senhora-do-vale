@@ -64,6 +64,8 @@ Nenhuma missão foi jogada do começo ao fim por uma pessoa. Dificuldade e ritmo
 | RF4.1 | Moradores e guardas seguem rotinas por navegação | Testado |
 | RF4.2 | Guardas só sabem o que viram ou ouviram | Testado |
 | RF4.3 | Medidor de vigilância de 0 a 5, que passa de uma missão para outra | Testado |
+| RF4.3a | Suspeita de cada guarda à vista, que enche conforme a distância e o comportamento | Testado; números sem partida humana |
+| RF4.3b | Guardas ouvem os passos, procuram no último lugar e voltam ao posto | Testado; números sem partida humana |
 | RF4.4 | Rotinas também dentro das salas | Planejado |
 
 ### RF5. Combate e perseguição

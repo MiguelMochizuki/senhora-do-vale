@@ -44,7 +44,7 @@ Em ordem de ganho.
 
 ## O que a jogadora sente
 
-Segunda leitura, sobre controle, som, furtividade e acesso. Os pontos 1 e 2 e a câmera invertida foram feitos em 22/12/2026; o resto, não. Cada ponto foi conferido no nosso código. A ordem é a sugerida.
+Segunda leitura, sobre controle, som, furtividade e acesso. Os pontos 1 a 5 e a câmera invertida foram feitos em 22/12/2026; o resto, não. Cada ponto foi conferido no nosso código. A ordem é a sugerida.
 
 | # | O que eles fazem | Como estamos | O que ganhamos | Esforço |
 |---|---|---|---|---|
@@ -60,7 +60,7 @@ Segunda leitura, sobre controle, som, furtividade e acesso. Os pontos 1 e 2 e a 
 
 Também vale oferecer câmera vertical invertida, que o GDQuest, a Cogito e a Thrive têm e nós não.
 
-**O 1 está feito**, e apertar ou segurar ficou fácil. Os pontos 3, 4 e 5 mexem na dificuldade de Winterfell e pedem gente jogando para acertar os números.
+**O 1 está feito**, e apertar ou segurar ficou fácil. Os pontos 3, 4 e 5 também, mas mexeram na dificuldade de Winterfell: os números pedem gente jogando.
 
 ## Organização
 
