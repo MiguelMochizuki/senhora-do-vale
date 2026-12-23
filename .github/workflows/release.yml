@@ -1,0 +1,36 @@
+# A tag vX.Y.Z: the tests again, the game for the three systems and a release
+# that only the members of this private repository can see.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  release:
+    name: Executáveis
+    needs: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: python3 -X utf8 tools/version.py --check "$GITHUB_REF_NAME"
+      - name: O repositório precisa ser privado
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = true
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: echo "GODOT=$(bash tools/setup/setup.sh --templates | tail -1)" >> "$GITHUB_ENV"
+      - run: PACK=1 bash tools/export.sh windows linux macos
+      - run: |
+          python3 -X utf8 tools/version.py --notes > build/notes.md
+          gh release create "$GITHUB_REF_NAME" build/release/*.zip --title "Senhora do Vale ${GITHUB_REF_NAME#v}" --notes-file build/notes.md --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}

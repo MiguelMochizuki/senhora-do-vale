@@ -1,4 +1,4 @@
-# Runs every test, five at a time, each with a profile of its own so that
+# Runs every test, five at a time (JOBS), each with a profile of its own so that
 # nobody's saved games are touched. From five to eight minutes.
 #   bash tests/run_all.sh
 # Reports go to build/tests/. Set GODOT to use another executable.
@@ -12,7 +12,7 @@ one() {
   local name=$1 fps=$2 script=$3 pace="" started=$SECONDS code; shift 3
   export APPDATA="$OUT/${name%%+*}" XDG_DATA_HOME="$OUT/${name%%+*}"; mkdir -p "$APPDATA"
   [ "$fps" != 0 ] && pace="--fixed-fps $fps"
-  timeout 400 "$GODOT" --headless $pace --script "tests/$script.gd" -- "$@" > "$OUT/$name.txt" 2>&1; code=$?
+  timeout "${LIMIT:-400}" "$GODOT" --headless $pace --script "tests/$script.gd" -- "$@" > "$OUT/$name.txt" 2>&1; code=$?
   echo "$name | saída $code | $((SECONDS-started)) s"
   grep -E "FALHA|SCRIPT ERROR" "$OUT/$name.txt" | sort | uniq -c | head -8
   [ $code = 0 ] || echo "$name" >> "$OUT/falhas"
@@ -46,7 +46,7 @@ one vale 60 game_test; one vale+ler 0 game_test --read
   echo "one rig 30 rig_test"
   echo "one rotina 0 routine_test; one partidas 0 library_test; one lembrancas 0 memory_test"
   echo "one guardas 60 guard_test; one circulos 60 marker_test; one winterfell 60 winter_test; one caminhada 60 winter_walk"
-} | xargs -P 5 -d '\n' -I{} bash -c "{}"
+} | xargs -P "${JOBS:-5}" -d '\n' -I{} bash -c "{}"
 one castelo-soma 60 castle_test --soma
 
 if [ -s "$OUT/falhas" ]; then echo "FALHOU: $(tr '\n' ' ' < "$OUT/falhas")"; exit 1; fi

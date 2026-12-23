@@ -1,0 +1,54 @@
+# Every push to main and every pull request: style, documents and the suite.
+name: Testes
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "*.md"]
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  style:
+    name: Padrão e documentos
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -X utf8 tools/format_code.py --check
+      - run: python3 -X utf8 tools/check_docs.py
+      - run: python3 -X utf8 -m unittest tests/version_test.py
+      - run: shellcheck tools/setup/setup.sh tools/install/install.sh tools/export.sh tools/release.sh
+
+  suite:
+    name: Suíte do jogo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: |
+            .godot-engine
+            .godot
+          key: godot-4.8-${{ hashFiles('assets/**', 'project.godot') }}
+          restore-keys: godot-4.8-
+      - run: echo "GODOT=$(bash tools/setup/setup.sh | tail -1)" >> "$GITHUB_ENV"
+      - run: bash tests/run_all.sh
+        env:
+          JOBS: 2
+          LIMIT: 1200
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: relatorios
+          path: build/tests/*.txt
+          retention-days: 7
