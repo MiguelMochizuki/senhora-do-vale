@@ -21,7 +21,7 @@ SKIN = "dfa88c"
 LOOK = {
     "crown": .010, "corner": .006, "side": .008, "ripple": .0070, "beat": 12.0, "lock": .012, "waves": 28,
     "back_wave": 1.0, "brow": .0, "rolls": 8, "roll": .015, "roll_out": .006, "stray": 8, "curl": .012, "curl_beat": 17.0}
-# The first eight follow the user's own sheet (docs/ELEONORA_LOOKS.md).
+# The first eight follow the user's own sheet (docs/arte/ELEONORA_LOOKS.md).
 STYLES = ("vale", "alta", "rede", "sela", "norte", "ninguem", "recolhida", "catorze",
           "ondas", "coroa", "coque", "rabo", "folha")
 LOOSE = dict(lanes=11, rows=6, spread=2.25, top=.0)

@@ -6,7 +6,7 @@ Each picture has the sheet's neutral on the left and hers on the right, with
 the eyes in the same place. Face, dress and background are painted out, so
 only the hair counts. Three networks that know pictures in general compare
 what is left; the mean weighs each by its number of parameters. "contorno" is
-how much of the two outlines is common to both. docs/LIKENESS.md says where
+how much of the two outlines is common to both. docs/arte/LIKENESS.md says where
 the .onnx files come from."""
 import hashlib
 import os

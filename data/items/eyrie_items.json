@@ -1,5 +1,5 @@
 {
- "about": "Textos de docs/a_senhora_do_vale_textos.pdf que podem ser achados no Ninho da Águia (Missão 1). Os demais aparecem nas missões seguintes: lembranças L1 a L5 em Winterfell, páginas da infância e livros do Norte depois. D10 e D12 ficam longe do caderno, como pede o texto.",
+ "about": "Textos de docs/historia/a_senhora_do_vale_textos.pdf que podem ser achados no Ninho da Águia (Missão 1). Os demais aparecem nas missões seguintes: lembranças L1 a L5 em Winterfell, páginas da infância e livros do Norte depois. D10 e D12 ficam longe do caderno, como pede o texto.",
  "places": {
   "Caderno azul": {"at": [-4.4, 0, 10.9], "texts": ["D0", "D8", "D9", "D11", "D13", "D14"]},
   "Baú": {"at": [-3.7, 0, 12.6], "texts": ["B9", "B11"]},

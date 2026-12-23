@@ -1,6 +1,6 @@
 """Turns the dialogue book into data/dialogues/livro.json.
 
-Run: python -I tools/book.py docs/a_senhora_do_vale_dialogos.pdf data/dialogues/livro.json
+Run: python -I tools/book.py docs/historia/a_senhora_do_vale_dialogos.pdf data/dialogues/livro.json
 
 The book's identifiers are kept (scene-NNN, e.g. 1.2-004). The PDF marks roles
 by font: SemiBold for scene titles, speakers and option labels, Italic for

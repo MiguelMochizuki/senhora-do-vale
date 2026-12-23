@@ -1,4 +1,4 @@
-"""Sews Eleonora's other outfits, after docs/ELEONORA_LOOKS.md.
+"""Sews Eleonora's other outfits, after docs/arte/ELEONORA_LOOKS.md.
 
 Run: blender --background --factory-startup --python-exit-code 1 --python tools/wardrobe.py -- ID...
 

@@ -7,7 +7,7 @@ Compares a picture of build/lado.png's kind, the sheet's neutral on the left
 and hers on the right, with three face embeddings of different families and
 with 68 points of the face. The mean of the three weighs each by its number of
 parameters. Only drawn, fictional faces: never photographs of people.
-Everything runs on this computer. docs/LIKENESS.md says where the two .onnx
+Everything runs on this computer. docs/arte/LIKENESS.md says where the two .onnx
 files come from; they go to build/modelos or to the folder in FACE_MODELS.
 
 The other expressions of the sheet are measured too. They are the same drawn

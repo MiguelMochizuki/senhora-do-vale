@@ -1,6 +1,6 @@
 """Turns the book of memories, diary and letters into data/items/textos.json.
 
-Run: python -I tools/texts.py docs/a_senhora_do_vale_textos.pdf data/items/textos.json
+Run: python -I tools/texts.py docs/historia/a_senhora_do_vale_textos.pdf data/items/textos.json
 
 Entries are keyed by the book's codes (L1..L5, D0..D14, B1..B11). Each has its
 kind, title, the italic note under the title and the body. Paragraphs are
