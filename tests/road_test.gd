@@ -148,7 +148,7 @@ func snap(id: String) -> void:
 
 ## Fight until it ends. Returns "won", "lost" or "" on timeout.
 func duel(style: String, seconds: float = 80.0) -> String:
-	var fight: Node = game.road.fight
+	var fight: Node = game.mission.fight
 	var down := {KEY_E: false, KEY_Q: false, KEY_W: false}
 	var seen := {}
 	for i in int(seconds * 60):
@@ -183,7 +183,7 @@ func duel(style: String, seconds: float = 80.0) -> String:
 
 ## Plays the chase with the keyboard, steering around boulders.
 func gallop() -> bool:
-	var road: Node = game.road
+	var road: Node = game.mission
 	press(KEY_W, true)
 	press(KEY_SHIFT, true)
 	var steer := KEY_NONE
@@ -232,12 +232,16 @@ func battle(stop: String) -> void:
 	check(false, "luta sem vitória em " + stop)
 
 
+func riding() -> bool:
+	return game.mission.heading() == "A Estrada"
+
+
 ## Lives one stop: greets, talks, fights if it must, and leaves.
 func at_stop(stop: String) -> void:
-	var road: Node = game.road
+	var road: Node = game.mission
 	check(road.r.stop == stop, "chegou a " + stop + " (está em " + road.r.stop + ")")
 	await talk()
-	if not game.road:
+	if not riding():
 		return
 	if road.host and not road.r.talked:
 		game.body.position = road.host.position + Vector3(0, 0, 1.6)
@@ -283,36 +287,36 @@ func at_stop(stop: String) -> void:
 ## Plays a whole trip. [param reload_at] is the stop where the save is reopened.
 func journey(result: String, escort: Array, banner: bool, answers: Array, reload_at: String = "") -> Dictionary:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SLOT))
-	game.close_north()
+	game.close_mission()
 	game.restore(State.fresh())
 	game.save_path = SLOT
 	game.playing = true
 	game.state.result = result
 	if result == "recusa":
 		game.state["mya_na_fuga"] = "Mya" in escort
-	game.leave(escort, banner)
+	game.eyrie.leave(escort, banner)
 	prefer = answers.duplicate()
 	check(pick("Seguir viagem"), "seguir viagem")
 	await physics_frame
-	check(game.road != null, "estrada aberta")
+	check(riding(), "estrada aberta")
 	var guard := 0
-	while game.road and guard < 12:
+	while riding() and guard < 12:
 		guard += 1
-		var stop: String = game.road.r.stop
+		var stop: String = game.mission.r.stop
 		if stop == reload_at:
 			await talk()
-			game.road.checkpoint()
+			game.mission.checkpoint()
 			var saved: Dictionary = State.read(SLOT)
 			check(saved.has("road") and saved.road.stop == stop, "salvo em " + stop)
 			game.reload_game()
 			await physics_frame
-			check(game.road and game.road.r.stop == stop, "recarregou em " + stop)
+			check(riding() and game.mission.r.stop == stop, "recarregou em " + stop)
 			reload_at = ""
 		await at_stop(stop)
 		if stop == "estrada":
 			await talk()
 			break
-	check(game.north != null, "Winterfell depois da estrada")
+	check(game.mission.heading() == "Winterfell", "Winterfell depois da estrada")
 	await physics_frame
 	return game.state
 
@@ -321,7 +325,7 @@ func run() -> void:
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game.set_process_input(false)
-	game.timing = false
+	game.eyrie.timing = false
 	lines = game.duel.book.lines
 	# One trip per process with --viagem=1..3; without it, the graph and all three.
 	var only := 0

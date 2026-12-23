@@ -7,10 +7,10 @@ const FLOW := "user://winter_flow.json"
 
 ## Leave by the door before heading anywhere in the courtyard.
 func go(key: Key, to: float) -> void:
-	if game.north.room:
-		await stride(KEY_S, game.north.Room.DOOR - 0.5)
-		game.north.key(KEY_E)
-		check(not game.north.room, "Sair pela porta")
+	if game.mission.room:
+		await stride(KEY_S, game.mission.Room.DOOR - 0.5)
+		game.mission.key(KEY_E)
+		check(not game.mission.room, "Sair pela porta")
 		await physics_frame
 	await stride(key, to)
 
@@ -18,7 +18,7 @@ func go(key: Key, to: float) -> void:
 func stride(key: Key, to: float) -> void:
 	var axis := "x" if key in [KEY_A, KEY_D] else "z"
 	# The mouse: she looks north, so the keys are compass points.
-	game.yaw = 0.0
+	game.view.yaw = 0.0
 	press(key, true)
 	for i in 850:
 		await physics_frame
@@ -33,17 +33,17 @@ func stride(key: Key, to: float) -> void:
 func act(label: String, answers: Array = []) -> void:
 	for i in 2400:
 		await physics_frame
-		if not game.north.watch or game.north.nearby() == "Grande Salão":
+		if not game.mission.watch or game.mission.nearby() == "Grande Salão":
 			break
-	if not game.north.room:
-		game.north.key(KEY_E)
-	if game.north.room:
+	if not game.mission.room:
+		game.mission.key(KEY_E)
+	if game.mission.room:
 		await physics_frame
 		if game.body.position.z > 0.5:
 			await stride(KEY_W, -0.4)
-		game.north.key(KEY_E)
+		game.mission.key(KEY_E)
 	if not pick(label):
-		printerr(game.body.position, " ", game.north.w.stage)
+		printerr(game.body.position, " ", game.mission.w.stage)
 		quit(1)
 		await process_frame
 	if not label.begins_with("Lembrança"):
@@ -55,7 +55,7 @@ func click_at(x: float, y: float) -> void:
 	button.button_index = MOUSE_BUTTON_LEFT
 	button.position = Vector2(x, y)
 	button.pressed = true
-	game.north.mini._input(button)
+	game.mission.mini._input(button)
 
 
 ## Plays a memory with the real controls.
@@ -65,7 +65,7 @@ func play_memory(title: String, id: String) -> void:
 		"arco":
 			for i in 130:
 				await process_frame
-				if absf(game.north.mini.pointer() - 640) < 20:
+				if absf(game.mission.mini.pointer() - 640) < 20:
 					break
 			press(KEY_SPACE, true)
 			press(KEY_SPACE, false)
@@ -79,7 +79,7 @@ func play_memory(title: String, id: String) -> void:
 				press(key, false)
 	for i in 42:
 		await process_frame
-	check(id in game.north.w.memories, "Lembrança " + id)
+	check(id in game.mission.w.memories, "Lembrança " + id)
 	through(["Deixar Robb falar por si"] if id == "robb" else [])
 
 
@@ -87,7 +87,7 @@ func run() -> void:
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game.save_path = FLOW
-	game.timing = false
+	game.eyrie.timing = false
 	if "--read" in OS.get_cmdline_user_args():
 		var saved := State.read(FLOW)
 		game.reload_game()
@@ -115,9 +115,9 @@ func run() -> void:
 	else:
 		game.playing = true
 		game.state.result = "plena"
-		game.leave(["Mya"], true)
+		game.eyrie.leave(["Mya"], true)
 		pick("Seguir viagem")
-		game.leave_road()
+		game.enter("winter")
 		press(KEY_SHIFT, true)
 		await go(KEY_W, -15)
 		press(KEY_SHIFT, false)
@@ -134,7 +134,7 @@ func run() -> void:
 		game.pause_game()
 		pick("Salvar")
 		check(State.read(FLOW).winter.name == 42, "Nome sem luva")
-		print("Parte 1 | Nome ", game.north.w.name)
+		print("Parte 1 | Nome ", game.mission.w.name)
 	game.queue_free()
 	for i in 5:
 		await process_frame

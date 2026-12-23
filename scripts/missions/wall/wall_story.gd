@@ -73,3 +73,33 @@ func effect(action: String) -> void:
 
 func publish() -> void:
 	pass
+
+
+# --- saved games ----------------------------------------------------------
+
+
+## Whether Mission 4's part of a save makes sense. It needs Winterfell left
+## behind.
+static func valid(data: Dictionary) -> bool:
+	var r: Variant = data.wall
+	if not data.has("winter") or not data.winter.exit or not r is Dictionary or not r.has_all(["stop", "talked", "route", "passed", "falls", "bits", "caught"]):
+		return false
+	if typeof(r.talked) != TYPE_BOOL or typeof(r.caught) != TYPE_BOOL or not r.passed is Array:
+		return false
+	for field in ["falls", "bits"]:
+		if typeof(r[field]) not in [TYPE_FLOAT, TYPE_INT]:
+			return false
+	var stops: Array = PLACES.keys()
+	for id: Variant in r.passed:
+		if id not in stops:
+			return false
+	return (r.stop in stops or r.stop == "fim") and r.route in ["", "velocidade", "cautela", "pao"]
+
+
+static func summary(data: Dictionary) -> String:
+	var fate: String = {"ficou": "Ficou em Winterfell", "partiu": "Partiu para as Ilhas de Ferro"}.get(data.get("theon_final", ""), "Ao lado de Eleonora")
+	return "Rumo à Muralha   •   %s\nTheon   •   %s\nNome   %d / 100" % [PLACES.get(data.wall.stop, "Vila Toupeira"), fate, int(data.get("theon_nome", 0))]
+
+
+static func stage(_data: Dictionary) -> String:
+	return "Rumo à Muralha"

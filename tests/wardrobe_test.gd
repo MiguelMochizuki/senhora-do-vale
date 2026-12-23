@@ -77,18 +77,18 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	check(not is_instance_valid(room), "espelho fechado")
-	check(game._worn == ["banquete", "coque"], "vestida")
+	check(game.body.worn == ["banquete", "coque"], "vestida")
 	game.save_game()
 	game.restore(game.State.fresh())
-	check(game._worn == ["costume", "vale"], "novo jogo volta ao azul")
+	check(game.body.worn == ["costume", "vale"], "novo jogo volta ao azul")
 	game.reload_game()
-	check(game._worn == ["banquete", "coque"], "save lembra a roupa")
+	check(game.body.worn == ["banquete", "coque"], "save lembra a roupa")
 	game.open_wardrobe()
 	await physics_frame
 	game.dressing.wear_dress("luto")
 	game.dressing.leave()
 	await process_frame
-	check(game._worn == ["banquete", "coque"], "voltar não troca")
+	check(game.body.worn == ["banquete", "coque"], "voltar não troca")
 	game.free()
 	print("guarda-roupa: ", failures, " falhas")
 	quit(1 if failures else 0)

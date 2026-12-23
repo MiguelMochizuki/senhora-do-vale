@@ -21,7 +21,7 @@ func run() -> void:
 	var game: Node = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game.set_physics_process(false)
-	var house: Node3D = game.household
+	var house: Node3D = game.eyrie.household
 	# The region joins the map one synchronization after the map itself; the
 	# simulation below never yields a frame, so wait for a real path first.
 	var map: RID = house.get_world_3d().navigation_map

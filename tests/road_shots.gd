@@ -25,12 +25,12 @@ func run() -> void:
 	game.playing = true
 	game.state.result = "vigiada"
 	game.state["harry_na_escolta"] = true
-	game.leave(["Mya"], true)
-	game.enter_road()
+	game.eyrie.leave(["Mya"], true)
+	game.enter("road")
 	for id: String in ["portoes", "montanhas", "estalagem", "corvo", "gemeas", "gargalo", "fosso", "estrada"]:
-		game.road.r.talked = false
+		game.mission.r.talked = false
 		game.state.banner = id != "gargalo"
-		game.road.arrive(id)
+		game.mission.arrive(id)
 		game.resume()
 		for i in 30:
 			await physics_frame
@@ -39,26 +39,26 @@ func run() -> void:
 		for i in 90:
 			await process_frame
 		print("%-10s %.1f FPS" % [id, 90e6 / (Time.get_ticks_usec() - from)])
-		if game.road.host:
-			game.body.position = game.road.host.position + Vector3(0, 0, 1.7)
+		if game.mission.host:
+			game.body.position = game.mission.host.position + Vector3(0, 0, 1.7)
 			await physics_frame
-			game.road.key(KEY_E)
+			game.mission.key(KEY_E)
 			for i in 6:
-				if game.duel.line(game.road.story.graph[id][0] + "-001").who and game.director.performer == game.road.host:
+				if game.duel.line(game.mission.story.graph[id][0] + "-001").who and game.director.performer == game.mission.host:
 					break
-				game.road.advance()
+				game.mission.advance()
 			await shot(id + "_fala")
-	game.road.r.stop = "montanhas"
-	game.road.r.talked = true
-	game.road.r.chase = "corvos"
-	game.road.arrive("montanhas")
+	game.mission.r.stop = "montanhas"
+	game.mission.r.talked = true
+	game.mission.r.chase = "corvos"
+	game.mission.arrive("montanhas")
 	game.resume()
-	for rider in game.road.hunters:
+	for rider in game.mission.hunters:
 		rider.position.z -= 18
-	game.yaw = 0.7
+	game.view.yaw = 0.7
 	await shot("fuga")
-	game.pitch = -0.1
-	game.yaw = PI
+	game.view.pitch = -0.1
+	game.view.yaw = PI
 	await shot("fuga_atras")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://road-shots.json"))
 	quit()

@@ -48,7 +48,7 @@ func through(answers: Array = []) -> void:
 	for step in 55:
 		if not game.ui.card.visible or game.state.winter.exit:
 			return
-		var opts: Dictionary = game.north.story.choices
+		var opts: Dictionary = game.mission.story.choices
 		if opts.size():
 			if not pick(answers.pop_front() if answers else opts.keys()[0]):
 				return
@@ -67,7 +67,7 @@ func shot(label: String) -> void:
 
 ## Stands at a place, without the walk, and acts there.
 func at(label: String, action: String) -> void:
-	var level: Node = game.north
+	var level: Node = game.mission
 	level.watch = false
 	if level.room and level.room.kind != label:
 		game.body.position = level.Room.SITE + Vector3(0, 0, level.Room.DOOR)
@@ -89,7 +89,7 @@ func run() -> void:
 	game.save_path = PATH
 	root.add_child(game)
 	game.set_process_input(false)
-	game.timing = false
+	game.eyrie.timing = false
 	lines = game.duel.book.lines
 	var story := Story.new()
 	for row: Array in story.graph.values():
@@ -99,17 +99,17 @@ func run() -> void:
 	game.playing = true
 	game.state.result = "vigiada"
 	game.state["luva_arqueira"] = true
-	game.leave(["Mya"], true)
+	game.eyrie.leave(["Mya"], true)
 	check(pick("Seguir viagem"), "estrada")
-	game.leave_road()
+	game.enter("winter")
 	await physics_frame
 	check(game.state.winter.eyes == 1, "corvo")
 	await shot("norte")
-	for place in game.north.READINGS:
-		var page: String = game.north.READINGS[place]
-		at(place, "Ler   •   " + game.texts[page].title)
+	for place in game.mission.READINGS:
+		var page: String = game.mission.READINGS[place]
+		at(place, "Ler   •   " + game.reader.texts[page].title)
 		check(page in game.state.lidos, "Livro " + page)
-		game.north.resume()
+		game.mission.resume()
 	at("Grande Salão", "A taça")
 	pick("Continuar")
 	await shot("roose")
@@ -133,17 +133,17 @@ func run() -> void:
 	game.menu()
 	game.reload_game()
 	check(game.state.winter == saved.winter, "carregar no Norte")
-	game.north.w["eyes"] = 4
-	game.north.suspicion()
+	game.mission.w["eyes"] = 4
+	game.mission.suspicion()
 	through()
 	check(game.state.winter.stage == "pedra", "captura")
 	at("Quarto das crianças", "Terceira pedra")
 	through()
 	check(game.state.winter.stage == "cozinha" and game.state.winter.eyes == 2, "fuga da prisão")
 	await cross_passage("pedra")
-	game.north.recall("arco")
+	game.mission.recall("arco")
 	await shot("arco")
-	game.north.mini.finish(true)
+	game.mission.mini.finish(true)
 	through()
 	at("Cozinha", "O pão")
 	through(["Partilhar o pão"])
@@ -162,7 +162,7 @@ func run() -> void:
 		if route == "fragil": w["name"] = 40
 		if route == "ficou": w["name"] = 0
 		check(w.stage == "guarda", "sentinela")
-		if game.north.passage:
+		if game.mission.passage:
 			await cross_passage(w.route)
 		at("Muralha", "O último portão")
 		through()
@@ -174,7 +174,7 @@ func run() -> void:
 	check(game.state.winter.exit == "ficou", "retomada final")
 	game.menu()
 	game.start()
-	check(not game.north and game.vale.is_inside_tree(), "volta ao Vale")
+	check(game.mission == game.eyrie and game.eyrie.vale.is_inside_tree(), "volta ao Vale")
 	await physics_frame
 	print("Winterfell | falhas ", failures)
 	game.queue_free()
@@ -204,7 +204,7 @@ func travel(key: Key, axis: String, value: float) -> void:
 
 ## Crosses a hidden passage on foot.
 func cross_passage(kind: String) -> void:
-	var level: Node = game.north
+	var level: Node = game.mission
 	check(level.passage != null and level.passage.kind == kind, "Entrada " + kind)
 	await physics_frame
 	await shot("via_" + kind)

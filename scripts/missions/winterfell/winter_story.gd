@@ -3,6 +3,8 @@ extends RefCounted
 ## Boltons' eyes and what is left behind on leaving.
 
 const GRAPH := "res://data/dialogues/winter.json"
+const TITLES := {"chegada": "A taça", "solar": "Uma aliança", "galeria": "A maçã", "canil": "A cadela velha",
+	"cozinha": "O pão", "bosque": "A árvore-coração", "escolha": "A saída", "guarda": "O último portão", "pedra": "A terceira pedra", "presa": "Hóspede"}
 
 var graph: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GRAPH))
 var queue: Array = []
@@ -101,3 +103,32 @@ func publish() -> void:
 	world["theon_final"] = w.exit
 	world["roose"] = "aliado_politico" if w.route == "barganha" else "inimigo"
 	world["custo_roose"] = w.cost
+
+
+# --- saved games ----------------------------------------------------------
+
+
+## Whether Winterfell's part of a save makes sense.
+static func valid(data: Dictionary) -> bool:
+	var w: Variant = data.winter
+	if not data.departed or not w is Dictionary or not w.has_all(["stage", "eyes", "name", "exit", "route", "memories", "cost", "clock", "captures"]):
+		return false
+	for field in ["eyes", "name", "clock", "captures"]:
+		if typeof(w[field]) not in [TYPE_FLOAT, TYPE_INT]:
+			return false
+	if w.eyes < 0 or w.eyes > 5 or w.name < 0 or w.name > 100 or not w.memories is Array:
+		return false
+	for id in w.memories:
+		if id not in ["arco", "robb", "torta", "portao"]:
+			return false
+	return w.stage in ["chegada", "solar", "galeria", "canil", "cozinha", "bosque", "escolha", "guarda", "presa", "pedra"] and w.exit in ["", "redimido", "fragil", "ficou"] and w.route in ["", "barganha", "criptas", "muralha"] and w.cost in ["", "trigo", "paz", "promessa"]
+
+
+static func summary(data: Dictionary) -> String:
+	var w: Dictionary = data.winter
+	var place: String = w.exit if w.exit else TITLES.get(w.stage, "Winterfell")
+	return "Winterfell   •   %s\nNome   %d / 100   •   Olhos   %d / 5\nEscolta   •   %s" % [place, w.name, w.eyes, ", ".join(data.escort) if data.escort else "Sem companhia"]
+
+
+static func stage(data: Dictionary) -> String:
+	return "Winterfell" if data.winter.get("exit", "") == "" else "Saída de Winterfell"

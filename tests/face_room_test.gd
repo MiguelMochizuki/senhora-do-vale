@@ -265,7 +265,7 @@ func journeys() -> void:
 	check(not game.playing, "a história espera")
 	game.face_room.leave()
 	await process_frame
-	check(game.playing and game.dreaming and game._worn[1] == game.FIRST_HAIR, "Começar abre a história")
+	check(game.playing and game.eyrie.dreaming and game.body.worn[1] == game.FIRST_HAIR, "Começar abre a história")
 	check(is_equal_approx(painted(game.hero, "eye_size"), 1.1), "a história começa com o rosto escolhido")
 	game.resume()
 	game.save_path = ONE
@@ -296,7 +296,7 @@ func journeys() -> void:
 	check(game.State.save(old, TWO), "partida antiga")
 	game.save_path = TWO
 	game.reload_game()
-	check(game.her_face() == Features.official() and painted(game.hero, "iris") != Color("2e8b3c"), "partida antiga com o rosto oficial")
+	check(game.body.face(game.state) == Features.official() and painted(game.hero, "iris") != Color("2e8b3c"), "partida antiga com o rosto oficial")
 	game.open_face_room()
 	await physics_frame
 	game.face_room._sliders.nose_lift.value = -6.0

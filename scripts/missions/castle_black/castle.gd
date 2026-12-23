@@ -1,4 +1,4 @@
-extends Node3D
+extends "res://scripts/missions/mission.gd"
 ## Mission 5: Castle Black. Takes the road's place in main.gd, as wall.gd
 ## does. One evening: Miguel on the steps, Jon behind his desk, then the
 ## yard is hers until she sits by the fire. Lines are the book's; see
@@ -8,7 +8,6 @@ const Actor = preload("res://scripts/characters/actor.gd")
 const Wolf = preload("res://scripts/characters/wolf.gd")
 const Land = preload("res://scripts/missions/castle_black/castle_land.gd")
 const Story = preload("res://scripts/missions/castle_black/castle_story.gd")
-const State = preload("res://scripts/persistence/world_state.gd")
 const YARDS := ["patio", "castelo"]
 ## Rooms she can walk into during the free evening.
 const VISITS := {"biblioteca": "Biblioteca", "torre": "O alto da torre", "gabinete": "Gabinete de Jon", "alto": "O alto da Muralha"}
@@ -16,8 +15,6 @@ const BARKS := ["F.5-001", "F.5-002", "F.5-004"]
 ## The book's own openings for the other two fires.
 const FIRES := {"junto": "A mesma fogueira. Três pessoas em volta dela. Uma quarta, fora do círculo de luz.",
 	"so": "A mesma fogueira. Eleonora e Miguel."}
-
-var game: Node
 
 ## Where heads may be, across the screen, beside the text panel.
 const FREE := Vector2(0.62, 0.92)
@@ -33,7 +30,6 @@ var subtitle := ""
 var subtitle_left := 0.0
 var clock := 0.0
 var fight = null
-var saving := true
 var loaded := false
 ## The place built now: a stop, or a room visited in the evening.
 var place := ""
@@ -109,7 +105,7 @@ func clear() -> void:
 	game.hero.stance = Callable()
 	game.hero.position = Vector3.ZERO
 	game.body.velocity = Vector3.ZERO
-	game.zoom = 4.0
+	game.view.zoom = 4.0
 
 
 func person(role: String, at: Vector3, turn: float = 0.0, sit: bool = false) -> Node3D:
@@ -156,7 +152,7 @@ func enter(id: String, restoring: bool = false) -> void:
 	var hero: Node3D = game.hero
 	var scene: String = story.offered(id) if r.stop == "castelo" else ""
 	land.build("aurora" if scene == "confissao" else id)
-	game.yaw = 0.0
+	game.view.yaw = 0.0
 	var roof: Vector3 = Land.TOWER + Vector3(0, Land.ROOF, 0)
 	var top := Vector3(0, Land.WALL_TOP + 0.25, Land.WALL_Z - 4)
 	match id:
@@ -170,7 +166,7 @@ func enter(id: String, restoring: bool = false) -> void:
 			crowd()
 		"castelo":
 			put(hero, Vector3(4.2, 0, -10.5), -PI / 2)
-			game.yaw = PI / 2
+			game.view.yaw = PI / 2
 			if miguel_at() == "castelo":
 				person("Miguel", Vector3(-4.6, 0, -7.8), 0.5)
 			if story.theon_here():
@@ -234,7 +230,7 @@ func enter(id: String, restoring: bool = false) -> void:
 	if restoring and game.state.has("castle_pos"):
 		var p: Array = game.state.castle_pos
 		game.body.position = Vector3(p[0], p[1], p[2])
-		game.yaw = game.state.yaw
+		game.view.yaw = game.state.yaw
 	game.state.erase("castle_pos")
 
 
@@ -537,15 +533,10 @@ func nearby() -> String:
 	return spot[0] if spot else ""
 
 
-func key(code: Key) -> void:
-	match code:
-		KEY_ESCAPE: pause()
-		KEY_E:
-			var spot := near()
-			if spot:
-				spot[2].call()
-		KEY_M: map_page()
-		KEY_J, KEY_TAB: journal()
+func act() -> void:
+	var spot := near()
+	if spot:
+		spot[2].call()
 
 
 ## Turns two people to each other and starts their scene.
@@ -609,7 +600,7 @@ func wide() -> void:
 	if view.is_empty():
 		game.follow()
 		return
-	var camera: Camera3D = game.camera
+	var camera: Camera3D = game.view
 	camera.position = view[0]
 	camera.look_at(view[1])
 	camera.fov = 70.0
@@ -670,15 +661,12 @@ func advance() -> void:
 			wide()
 			if speaker:
 				speaker.speak(true)
-		var text: String = ("(" + said.dir + ") " if said.dir else "") + said.text
+		var text := spoken_text(said)
 		game.ui.page(said.name if said.name else title(), text, {"Continuar": advance})
 		return
 	if story.choices:
 		wide()
-		var actions := {}
-		for label: String in story.choices:
-			actions[label] = choose.bind(label)
-		game.ui.page("Eleonora", "Escolha uma resposta.", actions)
+		offer(story.choices.keys(), choose)
 		return
 	game.director.reset()
 	after(story.scene)
@@ -751,8 +739,8 @@ func ending() -> void:
 	land.build("torre")
 	var roof: Vector3 = Land.TOWER + Vector3(0, Land.ROOF, 0)
 	game.body.position = roof + Vector3(-1.2, 0, 2.0)
-	game.camera.position = Vector3(-3, 3.2, 13)
-	game.camera.look_at(Vector3(-5, 11, -20))
+	game.view.position = Vector3(-3, 3.2, 13)
+	game.view.look_at(Vector3(-5, 11, -20))
 	game.ui.page("Fim do Ato I", story.fates() + ("" if saving else "\n\nFalha ao salvar."), {"Créditos": game.credits, "Menu principal": game.menu})
 
 
@@ -778,14 +766,12 @@ func hud() -> void:
 	var text := objective() + "\n" + ("E   •   " + action if action else "M   Quem está onde     J   Diário     Esc   Pausa")
 	if subtitle_left > 0:
 		text += "\n\n" + subtitle
-	if not saving:
-		text += "\nFalha ao salvar. Tente novamente pelo menu."
+	text += warning()
 	game.ui.hud.text = text
 
 
-func pause() -> void:
-	game.ui.page("Castelo Negro", objective(), {"Retomar": game.resume, "Salvar": game.save_game, "Carregar": game.load_page,
-		"Guarda-roupa": game.open_wardrobe, "Configurações": game.settings, "Menu principal": game.menu})
+func heading() -> String:
+	return "Castelo Negro"
 
 
 ## Where everyone is tonight.
@@ -831,10 +817,4 @@ func journal() -> void:
 
 ## Saves the place she is in.
 func checkpoint() -> void:
-	var p: Vector3 = game.body.position
-	game.state.pos = [p.x, p.y, p.z]
-	game.state.yaw = game.yaw
-	if place in YARDS or r.place:
-		game.state["castle_pos"] = [p.x, p.y, p.z]
-	saving = State.save(game.state, game.save_path)
-	game.state.erase("castle_pos")
+	keep_place("castle_pos", place in YARDS or r.place != "")

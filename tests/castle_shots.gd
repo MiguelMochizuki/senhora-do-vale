@@ -11,15 +11,15 @@ func shot(id: String, frames: int = 24) -> void:
 
 
 func place(stop: String, room: String = "") -> void:
-	game.road.r.stop = stop
-	game.road.r.place = room
-	game.road.enter(room if room else stop)
+	game.mission.r.stop = stop
+	game.mission.r.place = room
+	game.mission.enter(room if room else stop)
 	game.resume()
 
 
 ## The seated framing, with a page over it as in the game.
 func framed(id: String) -> void:
-	game.road.wide()
+	game.mission.wide()
 	game.ui.page(id, "...", {"Continuar": game.resume})
 	await shot(id, 30)
 
@@ -30,13 +30,13 @@ func run() -> void:
 	game.set_process_input(false)
 	lines = game.duel.book.lines
 	await physics_frame
-	game.close_north()
+	game.close_mission()
 	var world := arrived("redimido", 90, "theon", {"carta": true, "escort": ["Harry"], "afeto_harry": 25})
 	game.restore(world)
 	game.save_path = NIGHT
 	game.playing = true
-	game.enter_castle()
-	var road: Node = game.road
+	game.enter("castle")
+	var road: Node = game.mission
 	if "--fps" in OS.get_cmdline_user_args():
 		game.state["jon"] = "confia"
 		for room: Array in [["patio", ""], ["gabinete", ""], ["castelo", ""], ["castelo", "biblioteca"], ["castelo", "torre"], ["castelo", "alto"], ["fogueira", ""]]:
@@ -49,8 +49,8 @@ func run() -> void:
 		return
 	game.resume()
 	await shot("a1_chegada")
-	game.yaw = -0.9
-	game.pitch = -0.1
+	game.view.yaw = -0.9
+	game.view.pitch = -0.1
 	await shot("a2_lado")
 	road.converse("patio")
 	for i in 3:
@@ -69,7 +69,7 @@ func run() -> void:
 	game.state["afeto_miguel"] = 60
 	place("castelo")
 	await shot("c1_noite")
-	game.yaw = -2.4
+	game.view.yaw = -2.4
 	await shot("c2_patio")
 	place("castelo", "biblioteca")
 	await framed("d1_biblioteca")

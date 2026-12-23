@@ -234,3 +234,33 @@ func fates() -> String:
 		if FATES[key][1].has(value):
 			rows.append(FATES[key][0] + "   •   " + FATES[key][1][value])
 	return "\n".join(rows)
+
+
+# --- saved games ----------------------------------------------------------
+
+
+## Whether Castle Black's part of a save makes sense. It needs Mission 4
+## finished.
+static func valid(data: Dictionary) -> bool:
+	var c: Variant = data.castle
+	if not data.has("wall") or data.wall.stop != "fim" or not c is Dictionary or not c.has_all(["stop", "talked", "place", "trust", "used", "done"]):
+		return false
+	if typeof(c.talked) != TYPE_BOOL or typeof(c.trust) not in [TYPE_FLOAT, TYPE_INT] or not c.used is Array or not c.done is Array:
+		return false
+	for who in ["miguel", "jon", "harry"]:
+		if typeof(data.get("afeto_" + who)) not in [TYPE_FLOAT, TYPE_INT]:
+			return false
+	# After the audience Jon has always decided something.
+	if c.stop in ["castelo", "fogueira", "alto", "corvo", "quarto", "fim"] and data.get("jon", "") not in ["confia", "tolera", "rompe"]:
+		return false
+	return c.stop in ["patio", "escada", "gabinete", "castelo", "fogueira", "alto", "corvo", "quarto", "fim"] and c.place in ["", "biblioteca", "torre", "gabinete", "alto"] and data.get("coracao_eleonora", "x") in ["", "miguel", "jon", "harry", "ninguem"]
+
+
+static func summary(data: Dictionary) -> String:
+	if data.castle.stop == "fim":
+		return "Fim do Ato I   •   Castelo Negro\nO coração de Eleonora   •   " + FATES.coracao_eleonora[1].get(data.get("coracao_eleonora", ""), "Ninguém")
+	return "Castelo Negro   •   " + PLACES5[data.castle.stop] + "\nNome   %d / 100" % int(data.get("theon_nome", 0))
+
+
+static func stage(_data: Dictionary) -> String:
+	return "Castelo Negro"

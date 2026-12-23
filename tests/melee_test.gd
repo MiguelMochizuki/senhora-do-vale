@@ -9,17 +9,17 @@ const Fighter = preload("res://scripts/combat/fighter.gd")
 
 ## Starts the road with this escort, ready to fight.
 func setup(escort: Array) -> void:
-	game.close_north()
+	game.close_mission()
 	game.restore(State.fresh())
 	game.save_path = SLOT
 	game.playing = true
 	game.state.result = "plena"
-	game.leave(escort, true)
-	game.enter_road()
-	game.road.r.talked = true
-	game.road.r.chase = "corvos"
+	game.eyrie.leave(escort, true)
+	game.enter("road")
+	game.mission.r.talked = true
+	game.mission.r.chase = "corvos"
 	game.state["desafio_frio"] = true
-	game.road.arrive("montanhas")
+	game.mission.arrive("montanhas")
 	check(pick("Lutar"), "começar a luta")
 	await physics_frame
 
@@ -41,8 +41,8 @@ func run() -> void:
 		print("fotos ", await duel("cuidadosa"))
 		for pair in [["estalagem", "salteadores"], ["fosso", "desertores"]]:
 			await setup(["Mya"])
-			game.road.r.chase = pair[1]
-			game.road.arrive(pair[0])
+			game.mission.r.chase = pair[1]
+			game.mission.arrive(pair[0])
 			pick("Lutar")
 			for i in 200:
 				await physics_frame
@@ -51,29 +51,29 @@ func run() -> void:
 		quit()
 		return
 	check(await duel("parada") == "lost", "parada perde")
-	check(int(game.road.r.falls) == 1 and State.read(SLOT).road.chase == "corvos", "derrota não encerra a missão")
+	check(int(game.mission.r.falls) == 1 and State.read(SLOT).road.chase == "corvos", "derrota não encerra a missão")
 	pick("Lutar de novo")
 	check(pick("Lutar"), "nova luta")
-	check(game.road.fight.hero.armor > Melee.HER_ARMOR, "mais proteção depois da derrota")
+	check(game.mission.fight.hero.armor > Melee.HER_ARMOR, "mais proteção depois da derrota")
 	formula()
 	check(await duel("cuidadosa") == "won", "cuidadosa vence")
-	check("corvos" in game.road.r.won and game.state.get("clas_respeito", false), "respeito dos clãs")
+	check("corvos" in game.mission.r.won and game.state.get("clas_respeito", false), "respeito dos clãs")
 	check(not game.hero.stance.is_valid() and game.hero.rotation.x == 0, "espada guardada")
 	pick("Seguir viagem")
-	check(pick("Cavalgar") and game.road.r.stop == "estalagem" and game.road.mounted, "segue viagem")
-	check(game.shoulder == 0.0, "câmera volta ao centro")
+	check(pick("Cavalgar") and game.mission.r.stop == "estalagem" and game.mission.mounted, "segue viagem")
+	check(game.view.shoulder == 0.0, "câmera volta ao centro")
 	# The two ambushes, and who scares them off.
-	game.road.r.talked = true
-	game.road.travel()
-	check(game.road.r.chase == "salteadores" and State.read(SLOT).road.chase == "salteadores", "emboscada depois da estalagem")
+	game.mission.r.talked = true
+	game.mission.travel()
+	check(game.mission.r.chase == "salteadores" and State.read(SLOT).road.chase == "salteadores", "emboscada depois da estalagem")
 	pick("Lutar")
 	check(await duel("cuidadosa") == "won", "vence os salteadores")
-	check(pick("Seguir viagem") and pick("Cavalgar") and game.road.r.stop != "estalagem", "sai da estalagem")
+	check(pick("Seguir viagem") and pick("Cavalgar") and game.mission.r.stop != "estalagem", "sai da estalagem")
 	await setup(["Mya", "Lothor", "Harry"])
-	game.road.r.stop = "estalagem"
-	check(game.road.ambush() == "", "escolta grande afasta os salteadores")
-	game.road.r.stop = "fosso"
-	check(game.road.ambush() == "desertores", "desertores depois do Fosso")
+	game.mission.r.stop = "estalagem"
+	check(game.mission.ambush() == "", "escolta grande afasta os salteadores")
+	game.mission.r.stop = "fosso"
+	check(game.mission.ambush() == "desertores", "desertores depois do Fosso")
 	await setup(["Mya"])
 	game.menu()
 	check(not game.hero.stance.is_valid() and game.hero.rotation.x == 0, "menu no meio da luta")
@@ -99,9 +99,9 @@ func rounds(style: String) -> void:
 			var time := 0
 			for round in 5:
 				await setup(escort)
-				game.road.fight.rng.seed = round + 1
+				game.mission.fight.rng.seed = round + 1
 				var from := Engine.get_physics_frames()
-				var fight: Node = game.road.fight
+				var fight: Node = game.mission.fight
 				tally[await duel(style)] += 1
 				left += maxi(0, fight.hero.health)
 				time += Engine.get_physics_frames() - from

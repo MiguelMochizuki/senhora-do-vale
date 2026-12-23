@@ -1,0 +1,137 @@
+extends Node3D
+## What the game asks of every mission, and what they all do alike.
+##
+## The game knows only this contract, never which mission is open. A new one
+## extends this file, overrides what differs and enters catalog.gd.
+
+const State = preload("res://scripts/persistence/world_state.gd")
+
+var game: Node
+## False when the last save failed.
+var saving := true
+
+
+## Builds the mission from game.state, new or saved.
+func begin(owner_game: Node) -> void:
+	game = owner_game
+
+
+## The page is about to close and the player has control again.
+func resumed() -> void:
+	pass
+
+
+# --- each frame -----------------------------------------------------------
+
+
+## The world, which goes on even while a page is open.
+func step(_dt: float) -> void:
+	pass
+
+
+## Eleonora while a page is open.
+func rest(dt: float) -> void:
+	game.hero.animate(0, dt)
+
+
+## Eleonora while the player has control.
+func drive(dt: float) -> void:
+	game.move_player(dt)
+
+
+## Writes the text over the picture.
+func hud() -> void:
+	pass
+
+
+## Whether Ctrl makes her walk softly here.
+func may_sneak() -> bool:
+	return false
+
+
+func may_jump() -> bool:
+	return true
+
+
+# --- keys and pages -------------------------------------------------------
+
+
+## The name of the mission on its own pages.
+func heading() -> String:
+	return ""
+
+
+## What to do next.
+func objective() -> String:
+	return ""
+
+
+## What E does here.
+func act() -> void:
+	pass
+
+
+## Whether the map and the diary must wait.
+func busy() -> bool:
+	return false
+
+
+func key(code: Key) -> void:
+	match code:
+		KEY_ESCAPE: pause()
+		KEY_E: act()
+		KEY_M:
+			if not busy(): map_page()
+		KEY_J, KEY_TAB:
+			if not busy(): journal()
+
+
+func pause() -> void:
+	game.ui.page(heading(), objective(), {"Retomar": game.resume, "Salvar": game.save_game, "Carregar": game.load_page,
+		"Guarda-roupa": game.open_wardrobe, "Configurações": game.settings.page, "Menu principal": game.menu})
+
+
+func map_page() -> void:
+	pass
+
+
+func journal() -> void:
+	pass
+
+
+## The answers she can give; [param reply] receives the one chosen.
+func offer(labels: Array, reply: Callable) -> void:
+	var actions := {}
+	for label: String in labels:
+		actions[label] = reply.bind(label)
+	game.ui.page("Eleonora", "Escolha uma resposta.", actions)
+
+
+## A line of the book with its stage direction.
+func spoken_text(line: Dictionary) -> String:
+	return ("(" + line.dir + ") " if line.dir else "") + line.text
+
+
+# --- saving ---------------------------------------------------------------
+
+
+func checkpoint() -> void:
+	keep_place()
+
+
+## Saves with where she stands. A mission that must not reopen anywhere
+## names a [param spot], written only when she is [param settled].
+func keep_place(spot: String = "", settled: bool = true) -> void:
+	var p: Vector3 = game.body.position
+	game.state.pos = [p.x, p.y, p.z]
+	game.state.yaw = game.view.yaw
+	if spot and settled:
+		game.state[spot] = [p.x, p.y, p.z]
+	saving = State.save(game.state, game.save_path)
+	if spot:
+		game.state.erase(spot)
+
+
+## What the HUD adds when the last save failed.
+func warning() -> String:
+	return "" if saving else "\nFalha ao salvar. Tente novamente pelo menu."

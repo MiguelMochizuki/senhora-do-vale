@@ -1,4 +1,4 @@
-extends Node3D
+extends "res://scripts/missions/mission.gd"
 ## Mission 2: the road. A sequence of playable stops joined by short travel
 ## cards (AGENTS 3.6). At each stop she rides in, dismounts to speak with
 ## whoever holds the place, and rides on. A chase through a gorge follows
@@ -8,7 +8,6 @@ const Actor = preload("res://scripts/characters/actor.gd")
 const Horse = preload("res://scripts/characters/horse.gd")
 const Land = preload("res://scripts/missions/road/road_land.gd")
 const Story = preload("res://scripts/missions/road/road_story.gd")
-const State = preload("res://scripts/persistence/world_state.gd")
 const Melee = preload("res://scripts/combat/melee.gd")
 ## Who holds each stop, as an actor role and a display name.
 const HOSTS := {"montanhas": ["Shella", "Shella"], "estalagem": ["Criada", "Estalajadeira"], "gemeas": ["Walder", "Walder Frey"],
@@ -29,7 +28,6 @@ const SPEAKERS := {"MYA": "Mya", "HARRY": "Harry", "BRUNE": "Lothor"}
 const RIDE := 7.5
 const GALLOP := 11.5
 
-var game: Node
 var story := Story.new()
 var r: Dictionary
 var land: Node3D
@@ -44,7 +42,6 @@ var hunters: Array[Node3D] = []
 var fight: Melee
 var hunter_speed := 0.0
 var lead := 0.0
-var saving := true
 var loaded := false
 
 
@@ -115,7 +112,7 @@ func arrive(id: String, restoring: bool = false) -> void:
 	var start: Vector3 = Land.START
 	game.body.position = start
 	game.body.velocity = Vector3.ZERO
-	game.yaw = 0.0
+	game.view.yaw = 0.0
 	game.hero.rotation.y = PI
 	if restoring and not chase_now and not fight_now:
 		var p: Array = game.state.road_pos
@@ -184,7 +181,7 @@ func sit_party() -> void:
 func mount(on: bool) -> void:
 	mounted = on
 	game.hero.seated = 1.0 if on else 0.0
-	game.zoom = 6.0 if on else 4.0
+	game.view.zoom = 6.0 if on else 4.0
 	steed.visible = kind() != "gemeas"
 	game.hero.position = Vector3.ZERO
 	if on:
@@ -264,7 +261,7 @@ func drive(dt: float) -> void:
 	var body: CharacterBody3D = game.body
 	var turn_input := float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
 	var push := float(Input.is_key_pressed(KEY_W)) - float(Input.is_key_pressed(KEY_S))
-	var dir := Vector3(turn_input, 0, -push).normalized().rotated(Vector3.UP, game.yaw)
+	var dir := Vector3(turn_input, 0, -push).normalized().rotated(Vector3.UP, game.view.yaw)
 	var speed := GALLOP if Input.is_key_pressed(KEY_SHIFT) else RIDE
 	if push < 0:
 		speed = 2.2
@@ -299,26 +296,24 @@ func nearby() -> String:
 	return ""
 
 
-## Every key of the mission, on foot, riding or fighting.
+func act() -> void:
+	var place := nearby()
+	if place.begins_with("Falar"):
+		if mounted:
+			mount(false)
+		# The horse waits behind her, out of the talk.
+		steed.position = game.body.position + Vector3(2.4, 0, 4.5)
+		steed.rotation.y = PI
+		converse(r.stop)
+	elif place:
+		travel()
+
+
+## The common keys, and F for the horse.
 func key(code: Key) -> void:
-	match code:
-		KEY_ESCAPE: pause()
-		KEY_E:
-			var place := nearby()
-			if place.begins_with("Falar"):
-				if mounted:
-					mount(false)
-				# The horse waits behind her, out of the talk.
-				steed.position = game.body.position + Vector3(2.4, 0, 4.5)
-				steed.rotation.y = PI
-				converse(r.stop)
-			elif place:
-				travel()
-		KEY_F:
-			if not chasing and not fight and r.stop != "gemeas":
-				mount(not mounted)
-		KEY_M: map_page()
-		KEY_J, KEY_TAB: journal()
+	if code == KEY_F and not chasing and not fight and r.stop != "gemeas":
+		mount(not mounted)
+	super(code)
 
 
 func converse(id: String) -> void:
@@ -351,14 +346,11 @@ func advance() -> void:
 		else:
 			game.director.reset()
 			game.follow()
-		var text: String = ("(" + line.dir + ") " if line.dir else "") + line.text
+		var text := spoken_text(line)
 		game.ui.page(line.name if line.name else Story.TITLES[story.scene], text, {"Continuar": advance})
 		return
 	if story.choices:
-		var actions := {}
-		for label: String in story.choices:
-			actions[label] = choose.bind(label)
-		game.ui.page("Eleonora", "Escolha uma resposta.", actions)
+		offer(story.choices.keys(), choose)
 		return
 	game.director.reset()
 	r.talked = true
@@ -404,7 +396,7 @@ func finish() -> void:
 	r.stop = "fim"
 	story.publish()
 	loaded = false
-	game.leave_road.call_deferred()
+	game.enter.call_deferred("winter")
 
 
 # --- chase ----------------------------------------------------------------
@@ -414,7 +406,7 @@ func finish() -> void:
 func start_chase() -> void:
 	chasing = true
 	mount(true)
-	game.yaw = 0.0
+	game.view.yaw = 0.0
 	lead = 30.0 if "Mya" in party else 21.0
 	hunter_speed = 8.0
 	var colours := ["2c4a6e", "3a3436", "2c4a6e"]
@@ -551,14 +543,12 @@ func hud() -> void:
 		text += "\nShift   Galope     A / D   Desviar"
 	else:
 		text += "\n" + ("E   •   " + place if place else ("" if r.stop == "gemeas" else ("F   Desmontar     " if mounted else "F   Montar     ")) + "M   Mapa     J   Diário     Esc   Pausa")
-	if not saving:
-		text += "\nFalha ao salvar. Tente novamente pelo menu."
+	text += warning()
 	game.ui.hud.text = text
 
 
-func pause() -> void:
-	game.ui.page("A Estrada", objective(), {"Retomar": game.resume, "Salvar": game.save_game, "Carregar": game.load_page,
-		"Guarda-roupa": game.open_wardrobe, "Configurações": game.settings, "Menu principal": game.menu})
+func heading() -> String:
+	return "A Estrada"
 
 
 func map_page() -> void:
@@ -591,10 +581,4 @@ func journal() -> void:
 
 ## Saves. During a chase or fight, the last safe place is kept.
 func checkpoint() -> void:
-	var p: Vector3 = game.body.position
-	game.state.pos = [p.x, p.y, p.z]
-	game.state.yaw = game.yaw
-	if not chasing and not fight:
-		game.state["road_pos"] = [p.x, p.y, p.z]
-	saving = State.save(game.state, game.save_path)
-	game.state.erase("road_pos")
+	keep_place("road_pos", not chasing and not fight)

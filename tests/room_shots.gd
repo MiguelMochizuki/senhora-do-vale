@@ -22,14 +22,14 @@ func run() -> void:
 	game.save_path = "user://room-shots.json"
 	game.playing = true
 	game.state.result = "plena"
-	game.leave(["Mya"], true)
-	game.enter_north()
+	game.eyrie.leave(["Mya"], true)
+	game.enter("winter")
 	await shot("patio")
 	game.body.position = Vector3(5, 0, 2)
-	game.yaw = 2.2
+	game.view.yaw = 2.2
 	game.follow()
 	await shot("neve")
-	var level: Node = game.north
+	var level: Node = game.mission
 	for pair in [["Canil", "canil"], ["Cozinha", "cozinha"], ["Quarto das crianças", "pedra"]]:
 		level.w["stage"] = pair[1]
 		level.enter_room(pair[0])
@@ -61,8 +61,8 @@ func run() -> void:
 			await process_frame
 		print("Visitas ", (turn + 1) * 40, " | texturas ", Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, " MB, nós ", Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 	for turn in 4:
-		game.close_north()
-		game.enter_north()
+		game.close_mission()
+		game.enter("winter")
 		for i in 10:
 			await process_frame
 		print("Trocas ", turn + 1, " | texturas ", Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, " MB, nós ", Performance.get_monitor(Performance.OBJECT_NODE_COUNT))

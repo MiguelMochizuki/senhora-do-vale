@@ -41,10 +41,10 @@ var sounds := {}
 func begin(owner_game: Node, count: int, friends: Array, ease: int, role: String = "Corvo", foe_name: String = "Corvo de Pedra") -> void:
 	game = owner_game
 	title = foe_name
-	game.shoulder = 0.35
-	game.zoom = 4.6
-	game.pitch = -0.24
-	game.yaw = LEAN
+	game.view.shoulder = 0.35
+	game.view.zoom = 4.6
+	game.view.pitch = -0.24
+	game.view.yaw = LEAN
 	rng.randomize()
 	add_child(speaker)
 	hero = Fighter.new(game.hero, false)
@@ -111,7 +111,7 @@ func command(dt: float) -> void:
 	var ward := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_key_pressed(KEY_Q)
 	var side := fresh("step", Input.is_key_pressed(KEY_SPACE))
 	target = nearest(body.position)
-	var dir := Vector3(float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)), 0, float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))).normalized().rotated(Vector3.UP, game.yaw - LEAN)
+	var dir := Vector3(float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)), 0, float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))).normalized().rotated(Vector3.UP, game.view.yaw - LEAN)
 	if side and hero.state in ["guard", "ward", "recover"] and hero.breath >= 20:
 		hero.breath -= 20
 		hero.enter("dodge", 0.36)
@@ -145,7 +145,7 @@ func command(dt: float) -> void:
 		face(game.hero, target.actor.global_position, dt * 9)
 		# The camera leans toward the fight; the mouse still leads.
 		var to: Vector3 = target.actor.global_position - body.position
-		game.yaw = lerp_angle(game.yaw, atan2(-to.x, -to.z) + LEAN, minf(dt * 1.4, 1))
+		game.view.yaw = lerp_angle(game.view.yaw, atan2(-to.x, -to.z) + LEAN, minf(dt * 1.4, 1))
 	if hero.biting():
 		hero.landed = true
 		for foe: Fighter in foes:
@@ -441,7 +441,7 @@ func hud() -> String:
 
 ## Gives the bodies back as they were.
 func leave() -> void:
-	game.shoulder = 0.0
+	game.view.shoulder = 0.0
 	hero.leave()
 	game.hero.rotation.x = 0
 	for friend: Fighter in allies:

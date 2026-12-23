@@ -146,20 +146,20 @@ func walk_to(to: Vector3, label: String, seconds: float = 40) -> bool:
 			let_go()
 			await pages()
 			continue
-		if game.road.nearby().begins_with(label):
+		if game.mission.nearby().begins_with(label):
 			let_go()
 			return true
-		game.yaw = 0.0
+		game.view.yaw = 0.0
 		steer(to)
 	let_go()
-	check(false, "chegar a " + label + " em " + game.road.r.stop + " " + str(game.body.position))
+	check(false, "chegar a " + label + " em " + game.mission.r.stop + " " + str(game.body.position))
 	return false
 
 
 ## Flees as a player would: rests Theon before he drops, helps him up,
 ## keeps to the creek when that is the plan.
 func flee(style: String = "atenta") -> String:
-	var road: Node = game.road
+	var road: Node = game.mission
 	var rest := false
 	for i in 60 * 90:
 		await physics_frame
@@ -172,7 +172,7 @@ func flee(style: String = "atenta") -> String:
 		if style == "parada":
 			continue
 		var p: Vector3 = game.body.position
-		game.yaw = 0.0
+		game.view.yaw = 0.0
 		if road.fallen and style == "atenta":
 			steer(road.theon.position)
 			if road.nearby():
@@ -196,11 +196,11 @@ func flee(style: String = "atenta") -> String:
 
 
 func set_out(world: Dictionary, answers: Array) -> void:
-	game.close_north()
+	game.close_mission()
 	game.restore(world)
 	game.save_path = TRIP
 	game.playing = true
-	game.enter_wall()
+	game.enter("wall")
 	prefer = answers.duplicate()
 
 
@@ -215,20 +215,20 @@ func cross(label: String, from: String) -> void:
 
 
 func reopen() -> void:
-	game.road.checkpoint()
+	game.mission.checkpoint()
 	var before: Dictionary = State.read(TRIP)
-	check(not before.is_empty(), "save válido em " + game.road.r.stop)
-	var stop: String = game.road.r.stop
+	check(not before.is_empty(), "save válido em " + game.mission.r.stop)
+	var stop: String = game.mission.r.stop
 	var at: Vector3 = game.body.position
 	game.reload_game()
-	check(game.road and game.road.r.stop == stop and game.body.position.distance_to(at) < 0.5, "reabrir em " + stop)
+	check(game.mission and game.mission.r.stop == stop and game.body.position.distance_to(at) < 0.5, "reabrir em " + stop)
 
 
 ## The whole way; returns the final world.
 func trip(world: Dictionary, answers: Array, caught: bool = false) -> Dictionary:
 	set_out(world, answers)
 	await pages()
-	var road: Node = game.road
+	var road: Node = game.mission
 	if road.story.together():
 		check(road.hunting, "fuga começa")
 		var end := await flee("parada" if caught else "atenta")
@@ -250,7 +250,7 @@ func trip(world: Dictionary, answers: Array, caught: bool = false) -> Dictionary
 		if stop == "fim" or offers("Menu principal"):
 			break
 		reopen()
-		road = game.road
+		road = game.mission
 		await pages()
 		match stop:
 			"fogueira", "segredo":
@@ -274,7 +274,7 @@ func trip(world: Dictionary, answers: Array, caught: bool = false) -> Dictionary
 				if await walk_to(road.Land.TABLE + Vector3(0, 0, 2.4), "Sentar-se"):
 					road.key(KEY_E)
 				await pages()
-	check(offers("Menu principal") and game.road.r.stop == "fim", "desfecho")
+	check(offers("Menu principal") and game.mission.r.stop == "fim", "desfecho")
 	var saved := State.read(TRIP)
 	check(not saved.is_empty() and saved.wall.stop == "fim", "desfecho salvo")
 	game.reload_game()
@@ -286,7 +286,7 @@ func run() -> void:
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game.set_process_input(false)
-	game.timing = false
+	game.eyrie.timing = false
 	lines = game.duel.book.lines
 	await physics_frame
 	var only := -1
@@ -313,7 +313,7 @@ func run() -> void:
 		for style in ["atenta", "descuidada"]:
 			set_out(seeded("fragil", 45), ["Correr"])
 			await pages()
-			print("Correr, ", style, " | ", await flee(style), ", distância ", snappedf(game.road.lead() if game.road.theon else 0.0, 0.1), ", caiu ", game.road.fallen)
+			print("Correr, ", style, " | ", await flee(style), ", distância ", snappedf(game.mission.lead() if game.mission.theon else 0.0, 0.1), ", caiu ", game.mission.fallen)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TRIP))
 	print("Rumo à Muralha | falhas ", failures)
 	quit(int(failures > 0))

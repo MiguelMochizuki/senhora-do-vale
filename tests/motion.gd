@@ -43,9 +43,9 @@ func run() -> void:
 		match frame:
 			0:
 				game.body.position = Vector3(0, 0, 6)
-				game.yaw = 0
-				game.pitch = -0.11
-				game.zoom = 3.2
+				game.view.yaw = 0
+				game.view.pitch = -0.11
+				game.view.zoom = 3.2
 			12: key(KEY_W, true)
 			47: key(KEY_SHIFT, true)
 			57: key(KEY_SPACE, true)
@@ -53,13 +53,13 @@ func run() -> void:
 			93: key(KEY_SHIFT, false)
 			129: key(KEY_W, false)
 			144:
-				check(game.nearest() == "Mindinho", "Percurso " + str(game.body.position))
-				game.interact("Mindinho")
+				check(game.eyrie.nearest() == "Mindinho", "Percurso " + str(game.body.position))
+				game.eyrie.interact("Mindinho")
 			216:
-				game.timing = false
-				game.beat_lines = []
-				game.advance()
-			232: game.pick(0)
+				game.eyrie.timing = false
+				game.eyrie.beat_lines = []
+				game.eyrie.advance()
+			232: game.eyrie.pick(0)
 		await process_frame
 		peak = maxf(peak, game.body.position.y)
 		landing = maxf(landing, actor.impact)

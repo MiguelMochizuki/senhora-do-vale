@@ -183,13 +183,13 @@ func romance() -> void:
 
 
 func reopen() -> void:
-	game.road.checkpoint()
-	var stop: String = game.road.r.stop
-	var spot: String = game.road.place
+	game.mission.checkpoint()
+	var stop: String = game.mission.r.stop
+	var spot: String = game.mission.place
 	var at: Vector3 = game.body.position
 	check(not State.read(NIGHT).is_empty(), "save válido em " + spot)
 	game.reload_game()
-	check(game.road and game.road.r.stop == stop and game.road.place == spot and game.body.position.distance_to(at) < 0.6, "reabrir em " + spot)
+	check(game.mission and game.mission.r.stop == stop and game.mission.place == spot and game.body.position.distance_to(at) < 0.6, "reabrir em " + spot)
 	await pages()
 
 
@@ -199,12 +199,12 @@ func go(label: String, by: Array) -> bool:
 		if i < by.size() - 1:
 			for tick in 60 * 20:
 				await physics_frame
-				game.yaw = 0.0
+				game.view.yaw = 0.0
 				if (game.body.position - by[i]).length() < 1.2:
 					break
 				steer(by[i], true)
 		elif await walk_to(by[i], label, 25):
-			game.road.key(KEY_E)
+			game.mission.key(KEY_E)
 			await pages()
 			return true
 	return false
@@ -212,23 +212,23 @@ func go(label: String, by: Array) -> bool:
 
 ## Plays one evening with the keyboard, reopening the save on the way.
 func spend(world: Dictionary, answers: Array, plan: Array) -> Dictionary:
-	game.close_north()
+	game.close_mission()
 	game.restore(world)
 	game.save_path = NIGHT
 	game.playing = true
-	game.enter_castle()
+	game.enter("castle")
 	prefer = answers.duplicate()
 	await pages()
 	await reopen()
 	var hub := Vector3(-3.4, 0, -6.5)
 	if await go("Falar com Miguel", [Vector3(-3, 0, 0), Vector3(-5.6, 0, -10)]):
-		check(game.road.r.talked, "conversa com Miguel")
+		check(game.mission.r.talked, "conversa com Miguel")
 	await reopen()
 	await go("Subir à torre do Senhor", [Vector3(0, 0, -9), Vector3(5.5, 0, -12)])
-	check(game.road.r.stop == "castelo" and game.state.has("jon"), "audiência " + str(game.road.r.stop))
+	check(game.mission.r.stop == "castelo" and game.state.has("jon"), "audiência " + str(game.mission.r.stop))
 	for errand: Array in plan:
 		await reopen()
-		var L = game.road.Land
+		var L = game.mission.Land
 		var routes := {"Descer à biblioteca": [hub, Vector3(-7, 0, 2), L.BOOKS_DOOR], "Subir à torre do meistre": [hub, L.TOWER_DOOR],
 			"Subir à Muralha": [Vector3(0, 0, -12), L.CAGE], "Procurar Jon": [Vector3(2, 0, -11), L.JON_DOOR],
 			"Falar com Miguel": [hub, Vector3(-4.6, 0, -7.4)], "Falar com Harry": [Vector3(3, 0, -8), Vector3(3, 0, 3), Vector3(6.2, 0, 6.2)],
@@ -238,25 +238,25 @@ func spend(world: Dictionary, answers: Array, plan: Array) -> Dictionary:
 		if errand.size() > 1:
 			await reopen()
 			var spot := []
-			for found: Array in game.road.spots():
+			for found: Array in game.mission.spots():
 				if found[0].begins_with(errand[1]):
 					spot = found
-			check(not spot.is_empty(), "oferta " + errand[1] + " em " + game.road.place)
+			check(not spot.is_empty(), "oferta " + errand[1] + " em " + game.mission.place)
 			if spot:
 				await go(errand[1], [spot[1]])
-			for found: Array in game.road.spots():
+			for found: Array in game.mission.spots():
 				if found[0] == "Sair" or found[0].begins_with("Voltar") or found[0].begins_with("Descer"):
 					spot = found
 			await go(spot[0], [spot[1]])
-			check(game.road.place == "castelo", "voltar ao pátio de " + errand[0])
+			check(game.mission.place == "castelo", "voltar ao pátio de " + errand[0])
 	prefer.append("Sentar-se")
 	await go("Sentar-se à fogueira", [Vector3(-3, 0, -2.5), Vector3(0, 0, -2.4)])
-	check(game.road.r.stop == "fim" and offers("Créditos"), "fim do ato " + str(game.road.r.stop))
+	check(game.mission.r.stop == "fim" and offers("Créditos"), "fim do ato " + str(game.mission.r.stop))
 	var saved := State.read(NIGHT)
 	check(not saved.is_empty() and saved.castle.stop == "fim" and saved.get("ato1", false), "ato salvo")
 	game.reload_game()
 	check(offers("Créditos"), "reabrir o fim")
-	print(game.road.story.fates().replace("\n", " | "))
+	print(game.mission.story.fates().replace("\n", " | "))
 	return saved
 
 
@@ -264,7 +264,7 @@ func run() -> void:
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game.set_process_input(false)
-	game.timing = false
+	game.eyrie.timing = false
 	lines = game.duel.book.lines
 	await physics_frame
 	var only := -1

@@ -1,0 +1,436 @@
+extends "res://scripts/missions/mission.gd"
+## Mission 1, O Tordo: the Eyrie, its household, the duel with Mindinho and
+## the farewell at the Gates of the Moon. It is also the picture behind the
+## menu, so the game keeps it, asleep, while a later mission is open.
+
+const Actor = preload("res://scripts/characters/actor.gd")
+const Vale = preload("res://scripts/missions/eyrie/vale.gd")
+const Story = preload("res://scripts/missions/eyrie/eyrie_story.gd")
+const POINTS := {"Mindinho": Vector3(0, 0, -13), "Yohn Royce": Vector3(-9, 0, 0), "Porta da Lua": Vector3(9, 0, 0), "Portões da Lua": Vector3(0, 0, 15),
+	"Baú": Vector3(-3.7, 0, 12.6), "Celas do céu": Vector3(9, 0, -5.5)}
+const FAREWELLS := {"robin": "Falar com Robin", "harry": "Falar com Harrold Hardyng", "mya": "Falar com Mya Stone", "lothor": "Falar com Ser Lothor"}
+const ITEMS := "res://data/items/eyrie_items.json"
+
+## Interaction points: the fixed ones above and the readable places.
+var points := POINTS.duplicate()
+var places: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ITEMS)).places
+var vale := Vale.new()
+var household := preload("res://scripts/ai/household.gd").new()
+var actors: Array[Node3D] = []
+var departure: Tween
+var companions: Array[Node3D] = []
+## The open conversation: lines still to show, the options at its end.
+var beat_lines: Array = []
+var beat_options: Array = []
+var beat_done := false
+var talk_title := ""
+var after_talk: Callable
+## Who the camera holds during narration; none while she dreams.
+var host: Node3D
+var dreaming := false
+var asked_at := 0
+## Mindinho reads hesitation and haste. Tests turn the clock off.
+var timing := true
+var subtitle := ""
+var subtitle_left := 0.0
+
+
+func begin(owner_game: Node) -> void:
+	super(owner_game)
+	for place: String in places:
+		var at: Array = places[place].at
+		points[place] = Vector3(at[0], at[1], at[2])
+	add_child(vale)
+	for role: String in ["Mindinho", "Royce", "Mord"]:
+		_receive(role)
+	add_child(household)
+	household.setup(vale, game.body)
+
+
+## Brings in one of the three she talks to, who cannot be walked through.
+func _receive(role: String) -> void:
+	var npc := Actor.new("Guarda" if role == "Mord" else role)
+	npc.name = role
+	npc.position = POINTS[{"Mindinho": "Mindinho", "Royce": "Yohn Royce", "Mord": "Celas do céu"}[role]]
+	if role == "Royce":
+		npc.rotation.y = PI / 2
+	elif role == "Mord":
+		npc.rotation.y = -PI / 2
+	add_child(npc)
+	var obstacle := StaticBody3D.new()
+	var collider := CollisionShape3D.new()
+	collider.shape = CapsuleShape3D.new()
+	collider.shape.radius = 0.3
+	collider.shape.height = 1.8
+	collider.position.y = 0.9
+	obstacle.add_child(collider)
+	npc.add_child(obstacle)
+	actors.append(npc)
+
+
+## The dream that opens a new journey.
+func open_dream() -> void:
+	game.director.winter()
+	dreaming = true
+	converse("sonho", "Winterfell   /   Sonho")
+
+
+## Continues a saved journey that is still in the Eyrie.
+func reopen() -> void:
+	if game.state.departed:
+		ending()
+	elif game.state.result == "oferta":
+		# Saves from before the dialogue book stopped at the counteroffer.
+		game.state.result = ""
+		converse("contraproposta", "O Tordo")
+	else:
+		game.resume()
+
+
+func resumed() -> void:
+	dreaming = false
+
+
+# --- each frame -----------------------------------------------------------
+
+
+## The household lives, and someone may say a line as she passes.
+func step(dt: float) -> void:
+	household.step(dt, game.body)
+	subtitle_left -= dt
+	if not game.ui.card.visible and subtitle_left <= 0:
+		var said := household.bark(game.body)
+		if said:
+			var entry: Dictionary = game.duel.line(said)
+			subtitle = entry.name + "   ·   " + entry.text
+			subtitle_left = 6.0
+	for npc in actors:
+		npc.ambient_motion(0, dt)
+
+
+## Still while she talks, walking in the farewell scene.
+func rest(dt: float) -> void:
+	var pace := 1.575 if departure and departure.is_running() else 0.0
+	game.hero.animate(pace, dt)
+	for companion in companions:
+		companion.animate(pace, dt)
+
+
+func hud() -> void:
+	var place := nearest()
+	var compass := ["N", "L", "S", "O"][posmod(roundi(-game.view.yaw / (PI / 2)), 4)] as String
+	game.ui.hud.text = compass + "   ◆   " + objective() + "\n" + ("E   •   " + place if place else "WASD   Andar     M   Mapa     J   Diário     Esc   Pausa") + ("\n\n" + subtitle if subtitle_left > 0 else "")
+
+
+# --- the place ------------------------------------------------------------
+
+
+func heading() -> String:
+	return "Ninho da Águia"
+
+
+func objective() -> String:
+	return Story.objective(game.state)
+
+
+func key(code: Key) -> void:
+	if not game.state.departed:
+		super(code)
+
+
+func act() -> void:
+	interact(nearest())
+
+
+func map_page() -> void:
+	game.ui.page("Mapa", "Norte   •   Mindinho\nOeste   •   Royce, e o meu quarto com o baú\nLeste   •   Porta da Lua e celas do céu\nSul   •   Portões da Lua", {"Voltar": game.resume})
+
+
+## The point of interest within reach, or "".
+func nearest() -> String:
+	var found := ""
+	var best := 2.6
+	for key: String in points:
+		var distance: float = game.body.position.distance_to(points[key])
+		if distance < best:
+			found = key
+			best = distance
+	return found
+
+
+## What happens at a place of the Eyrie.
+func interact(place: String) -> void:
+	if place in places and place != "Baú":
+		gather(place)
+		return
+	match place:
+		"Porta da Lua":
+			game.state.ouviu_corredor = true
+			game.ui.page(place, "Reconheço o eco. Na noite em que minha mãe caiu, alguém disse meu nome neste corredor. Posso arriscar uma ameaça.", {"Guardar a lembrança": game.resume})
+		"Yohn Royce":
+			if game.state.result == "recusa" and not game.state.get("royce", false):
+				converse("royce", "Portões da Lua   /   Pátio de armas")
+			else:
+				game.director.portrait(actors[1], "desconfiada")
+				game.ui.page(place, "“Um conselho serve para lembrar ao Protetor quem ele serve.”", {"Voltar": game.resume})
+		"Baú":
+			if game.state.get("luva_arqueira", false):
+				gather(place)
+			else:
+				converse("bau", "Meu quarto   /   O baú", gather.bind("Baú"))
+		"Celas do céu":
+			converse("mord" if game.state.result == "recusa" and not game.state.get("prova_marillion", false) else "mord_antes", "Celas do céu")
+		"Mindinho":
+			game.hero.global_position = POINTS["Mindinho"] + Vector3(0, 0, 2.35)
+			game.hero.rotation.y = PI
+			if game.state.result == "":
+				converse("duelo", "O Tordo")
+			elif game.state.result == "recusa":
+				converse("segunda_subida" if Story.lever(game.state) else "sem_alavanca", "O Tordo   /   A segunda subida")
+			else:
+				game.ui.page(place, objective(), {"Voltar": game.resume})
+		"Portões da Lua":
+			match game.state.result:
+				"recusa":
+					if household.gate_watched(game.body):
+						game.ui.page(place, "O guarda do portão não tira os olhos de mim. Depois da troca da guarda, ninguém verá uma mulher sozinha.", {"Esperar a troca da guarda": wait_for_shift, "Voltar": game.resume})
+					else:
+						var choices := {}
+						if "robin" not in game.state.get("despedidas", []):
+							choices["Ver Robin à janela, na véspera"] = farewell.bind("robin")
+						choices["Fugir à noite"] = converse.bind("fuga", "Portões da Lua   /   A fuga", flee)
+						choices["Voltar"] = game.resume
+						game.ui.page(place, "O posto está vazio. Ninguém verá uma mulher sozinha. Ao amanhecer, ele saberá.", choices)
+				"plena", "vigiada": escort()
+				_: game.ui.page(place, objective(), {"Voltar": game.resume})
+
+
+func wait_for_shift() -> void:
+	household.wait_for_shift(game.body)
+	interact("Portões da Lua")
+
+
+func flee() -> void:
+	leave([], false)
+
+
+# --- reading --------------------------------------------------------------
+
+
+## Reading (the texts of the second book): what lies at a place joins her
+## journal, and each text can be read there or later from J.
+func gather(place: String) -> void:
+	var read: Array = game.state.get("lidos", [])
+	var found := []
+	for id: String in places[place].texts:
+		if id not in read:
+			read.append(id)
+			found.append(id)
+	game.state["lidos"] = read
+	var choices := {}
+	for id: String in places[place].texts:
+		choices["Ler   •   " + game.reader.texts[id].title] = game.reader.show.bind(id, 0, gather.bind(place))
+	choices["Guardar"] = game.resume
+	game.ui.page(place, "Guardo comigo." if found else "Já li o que há aqui.", choices)
+
+
+func journal() -> void:
+	game.ui.page("Diário", Story.notes(game.state), {"Páginas do caderno": journal_texts.bind("diario"), "Livros e canções": journal_texts.bind("livro"), "Voltar": game.resume})
+
+
+## The texts of one kind that she has already read.
+func journal_texts(kind: String) -> void:
+	var choices := {}
+	for id: String in game.reader.texts:
+		if game.reader.texts[id].kind == kind and id in game.state.get("lidos", []):
+			choices[game.reader.texts[id].title] = game.reader.show.bind(id, 0, journal_texts.bind(kind))
+	choices["Voltar"] = journal
+	game.ui.page("Diário" if kind == "diario" else "Livros", "" if choices.size() > 1 else "Nada ainda.", choices)
+
+
+# --- talking --------------------------------------------------------------
+
+
+## Opens a conversation of the book at a node of tordo.json.
+func converse(node: String, title: String, done: Callable = game.resume) -> void:
+	talk_title = title
+	after_talk = done
+	var hosts := {"royce": actors[1], "mord": actors[2], "mord_antes": actors[2], "sonho": null}
+	host = hosts[node] if node in hosts else (actors[0] if node in ["duelo", "segunda_subida", "sem_alavanca", "contraproposta"] else game.hero)
+	play(game.duel.open(game.state, node))
+
+
+## Shows a beat of conversation from duel.gd.
+func play(beat: Dictionary) -> void:
+	beat_lines = beat.lines.duplicate()
+	beat_options = beat.options
+	beat_done = beat.done
+	advance()
+
+
+## The next line, or the options when the lines are over.
+func advance() -> void:
+	if beat_lines.is_empty():
+		if beat_options.is_empty():
+			finish_talk()
+		else:
+			beat_lines.append({"who": "", "name": "", "dir": "", "text": "…"})
+			advance()
+		return
+	var entry: Dictionary = beat_lines.pop_front()
+	if entry.has("event"):
+		if entry.event == "acordar":
+			dreaming = false
+			game.director.reset()
+			talk_title = "Ninho da Águia   /   Antes do amanhecer"
+		advance()
+		return
+	if entry.has("pause"):
+		game.director.portrait(actors[0], "desconfiada", false)
+		game.ui.page("Mindinho", "Ele suspende a mão sobre o tabuleiro.", {})
+		await get_tree().create_timer(0.85).timeout
+		advance()
+		return
+	perform(entry)
+	var caption: String = entry.name if entry.who else talk_title
+	var text: String = ("(%s) " % entry.dir if entry.dir else "") + entry.text
+	if beat_lines.is_empty() and not beat_options.is_empty():
+		var choices := {}
+		for i in beat_options.size():
+			choices[beat_options[i].text] = pick.bind(i)
+		asked_at = Time.get_ticks_msec()
+		game.ui.page(caption, text, choices)
+	else:
+		game.ui.page(caption, text, {"Continuar": advance})
+
+
+## Ends the conversation and runs what was waiting for it.
+func finish_talk() -> void:
+	if not beat_options.is_empty():
+		return
+	game.director.reset()
+	var done := after_talk
+	after_talk = game.resume
+	done.call()
+
+
+## Plano e contraplano: the camera finds whoever speaks.
+func perform(entry: Dictionary) -> void:
+	if dreaming:
+		return
+	var meters: Dictionary = game.state.get("duel", {})
+	match entry.who:
+		"MINDINHO":
+			var mood := "desconfiada"
+			if meters and meters.desconfianca > 55:
+				mood = "raiva"
+			elif meters and meters.desconfianca < 20:
+				mood = "feliz"
+			game.director.portrait(actors[0], mood)
+		"ELEONORA": game.director.portrait(game.hero, game.duel.feeling(entry))
+		"ROYCE": game.director.portrait(actors[1], "desconfiada")
+		"MORD": game.director.portrait(actors[2], "desconfiada")
+		"":
+			# Narration: whoever spoke falls quiet and the camera rests on the host.
+			if host:
+				game.director.portrait(host, "neutral", false)
+			else:
+				game.director.reset()
+
+
+## Answers with an option, after she has made its gesture.
+func pick(index: int) -> void:
+	if not game.hero.tone.is_empty() or index >= beat_options.size():
+		return
+	var tone: String = beat_options[index].tone
+	var elapsed := (Time.get_ticks_msec() - asked_at) / 1000.0 if timing else -1.0
+	var beat: Dictionary = game.duel.choose(game.state, index, elapsed)
+	if beat.is_empty():
+		return
+	beat_options = []
+	if tone in Actor.Delivery.LENGTH and not beat.lines.is_empty() and beat.lines[0].get("who", "") == "ELEONORA":
+		var said: Dictionary = beat.lines.pop_front()
+		game.director.portrait(game.hero, Actor.Delivery.MOOD[tone])
+		game.hero.tone = tone
+		game.ui.page("Eleonora", said.text, {})
+		await get_tree().create_timer(Actor.Delivery.LENGTH[tone]).timeout
+	play(beat)
+
+
+# --- leaving --------------------------------------------------------------
+
+
+## A goodbye before leaving; each can be said once.
+func farewell(who: String) -> void:
+	var said: Array = game.state.get("despedidas", [])
+	said.append(who)
+	game.state["despedidas"] = said
+	converse(who, "Portões da Lua   /   As despedidas", interact.bind("Portões da Lua"))
+
+
+## The choice of who rides with her.
+func escort() -> void:
+	var choices := {}
+	for who: String in FAREWELLS:
+		if who not in game.state.get("despedidas", []) and (who != "lothor" or game.state.result == "vigiada"):
+			choices[FAREWELLS[who]] = farewell.bind(who)
+	var going := []
+	if game.state.result == "vigiada":
+		going.append("Lothor vai por ordem do Protetor.")
+	if game.state.get("royce_escolta", false):
+		going.append("Dois homens de Royce vão comigo.")
+	if game.state.get("harry_na_escolta", false):
+		going.append("Harrold vem, de mau humor e com frio.")
+	choices.merge({"Mya Stone": standard.bind(["Mya"]), "Homens de Royce": standard.bind(["Royce"]),
+		"Mya e os homens de Royce": standard.bind(["Mya", "Royce"]), "Lothor Brune": standard.bind(["Lothor"]), "Voltar": game.resume})
+	game.ui.page("Portões da Lua", (" ".join(going) + "\n" if going else "") + "Quem mais seguirá comigo?", choices)
+
+
+func standard(group: Array) -> void:
+	game.ui.page("A partida", "Como atravessar as montanhas?", {"Erguer o falcão": leave.bind(group, true), "Viajar disfarçada": leave.bind(group, false), "Voltar": escort})
+
+
+## Commits the departure and saves it.
+func leave(group: Array, banner: bool) -> void:
+	if State.depart(game.state, group, banner):
+		checkpoint()
+		ending(saving)
+
+
+## The scene at the Gates of the Moon.
+func ending(saved: bool = true) -> void:
+	clear_departure()
+	game.director.reset()
+	if game.state.result == "fuga":
+		vale.night()
+	vale.open_gate()
+	game.hero.global_position = Vector3(0, 0, 12.2)
+	game.hero.rotation.y = 0
+	game.view.position = Vector3(1, 2, 9)
+	game.view.look_at(Vector3(2.8, 1, 15))
+	departure = create_tween().set_parallel()
+	departure.tween_property(game.hero, "global_position", Vector3(0, 0, 18.5), 4.0)
+	for i in game.state.escort.size():
+		var companion := Actor.new(game.state.escort[i])
+		add_child(companion)
+		companions.append(companion)
+		companion.position = Vector3([-0.95, 0.95, -0.5, 0.5][i], 0, 11.4 if i < 2 else 10.6)
+		departure.tween_property(companion, "position:z", companion.position.z + 6.3, 4.0)
+	game.ui.page("O Tordo   /   Fim da missão", game.summary(game.state) + "\n\n" + ("Partida salva." if saved else "Falha ao salvar a partida."), {"Seguir viagem": game.enter.bind("road"), "Menu principal": game.menu})
+
+
+## Ends the farewell scene and dismisses the companions.
+func clear_departure() -> void:
+	if departure:
+		departure.kill()
+		departure = null
+	for companion in companions:
+		remove_child(companion)
+		companion.queue_free()
+	companions.clear()
+
+
+## Closes the gate scene and brings the day back, for another journey.
+func renew() -> void:
+	clear_departure()
+	vale.dawn()

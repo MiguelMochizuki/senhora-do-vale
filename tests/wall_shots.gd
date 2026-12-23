@@ -10,10 +10,10 @@ func shot(id: String, frames: int = 20) -> void:
 
 
 func at(stop: String, talked: bool = false) -> void:
-	game.road.r.stop = stop
-	game.road.r.talked = talked
-	game.road.r.bits = 0
-	game.road.arrive(stop)
+	game.mission.r.stop = stop
+	game.mission.r.talked = talked
+	game.mission.r.bits = 0
+	game.mission.arrive(stop)
 	game.resume()
 
 
@@ -23,7 +23,7 @@ func run() -> void:
 	game.set_process_input(false)
 	lines = game.duel.book.lines
 	set_out(seeded("fragil", 80, "barganha", 1), ["Ir pelo riacho"])
-	game.road.r.route = "velocidade"
+	game.mission.r.route = "velocidade"
 	if "--fps" in OS.get_cmdline_user_args():
 		for stop in ["latidos", "fogueira", "segredo", "trilha", "sal", "norte", "toupeira"]:
 			at(stop, stop == "latidos")
@@ -35,20 +35,20 @@ func run() -> void:
 			press(KEY_W, false)
 		quit()
 		return
-	game.road.r.route = ""
+	game.mission.r.route = ""
 	await shot("a1_abertura")
 	await pages()
-	var road: Node = game.road
+	var road: Node = game.mission
 	press(KEY_W, true)
 	await shot("a2_fuga", 150)
-	game.yaw = PI
+	game.view.yaw = PI
 	road.hunters = game.body.position.z + 22
 	await shot("a3_tochas", 6)
 	press(KEY_W, false)
-	game.yaw = 0.6
+	game.view.yaw = 0.6
 	road.fallen = true
 	await shot("a4_queda", 30)
-	game.yaw = 2.2
+	game.view.yaw = 2.2
 	await shot("a4_queda2", 60)
 	road.r.caught = true
 	road.arrive("latidos")

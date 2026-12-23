@@ -52,7 +52,7 @@ func run() -> void:
 	await physics_frame
 	await physics_frame
 	var hero: Node3D = game.hero
-	for person in [hero, game.actors[0], game.actors[1]]:
+	for person in [hero, game.eyrie.actors[0], game.eyrie.actors[1]]:
 		check(person.limbs.skeleton.get_bone_count() == 12, "Membros")
 		check(person.cloth.skeleton != null and person.woven_cape.skin != null, "Tecido")
 	var walker := preload("res://scripts/characters/actor.gd").new("Lothor")
@@ -84,9 +84,9 @@ func run() -> void:
 			walker.position.z = game.body.position.z - 0.45
 			walker.animate(speed, 1.0 / 30)
 			hero.animate(speed, 1.0 / 30)
-			game.camera.position = game.body.position + Vector3(3.55, 1.1, 1.8 - 3.6 * frame / 96)
-			game.camera.look_at(game.body.position + Vector3(0.45, 0.91, -0.15))
-			game.camera.fov = 47
+			game.view.position = game.body.position + Vector3(3.55, 1.1, 1.8 - 3.6 * frame / 96)
+			game.view.look_at(game.body.position + Vector3(0.45, 0.91, -0.15))
+			game.view.fov = 47
 		else:
 			var slot := floori((frame - 96) / 66.0)
 			var tick := (frame - 96) % 66
@@ -94,15 +94,15 @@ func run() -> void:
 				walker.hide()
 				game.body.position = Vector3(0, 0, -11)
 				game.state = game.State.fresh()
-				game.timing = false
-				game.interact("Mindinho")
+				game.eyrie.timing = false
+				game.eyrie.interact("Mindinho")
 				# Scene 1.2 offers one answer in each tone, in this order.
-				game.beat_lines = []
-				game.advance()
-				check(game.beat_options[slot].tone == tones[slot], "Ordem dos tons")
-				game.pick(slot)
+				game.eyrie.beat_lines = []
+				game.eyrie.advance()
+				check(game.eyrie.beat_options[slot].tone == tones[slot], "Ordem dos tons")
+				game.eyrie.pick(slot)
 			hero.animate(0, 1.0 / 30)
-			game.actors[0].animate(0, 1.0 / 30)
+			game.eyrie.actors[0].animate(0, 1.0 / 30)
 			if tick == 21:
 				check(hero.tone == tones[slot], "Tom")
 				var palm: Vector3 = hero.to_local(hero.wrists[1].global_position)

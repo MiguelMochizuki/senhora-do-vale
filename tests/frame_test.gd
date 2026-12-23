@@ -40,15 +40,15 @@ func run() -> void:
 		game.set_physics_process(false)
 		await sample("Sem simulação")
 		game.hero.hide()
-		game.household.hide()
-		for actor in game.actors:
+		game.eyrie.household.hide()
+		for actor in game.eyrie.actors:
 			actor.hide()
 		await sample("Cenário")
 		quit()
 		return
 	game.state.result = "plena"
-	game.leave(["Mya"], true)
-	game.enter_north()
+	game.eyrie.leave(["Mya"], true)
+	game.enter("winter")
 	await sample("Winterfell")
 	game.queue_free()
 	for i in 6:

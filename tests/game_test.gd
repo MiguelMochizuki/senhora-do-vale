@@ -54,8 +54,8 @@ func drive(picks: Array) -> void:
 		if index < 0:
 			return
 		game.duel.choose(game.state, index)
-	game.beat_lines = []
-	game.beat_options = []
+	game.eyrie.beat_lines = []
+	game.eyrie.beat_options = []
 	game.resume()
 
 
@@ -77,59 +77,59 @@ func run() -> void:
 	await physics_frame
 	await shot("walk")
 	game.set_process_input(false)
-	game.yaw = 0
+	game.view.yaw = 0
 	var w := InputEventKey.new()
 	w.keycode = KEY_W
 	w.pressed = true
 	Input.parse_input_event(w)
 	for tick in 470:
 		await physics_frame
-		if game.nearest() == "Mindinho":
+		if game.eyrie.nearest() == "Mindinho":
 			break
 	w.pressed = false
 	Input.parse_input_event(w)
-	check(game.nearest() == "Mindinho", "walk north " + str(game.body.position))
-	game.timing = false
-	game.interact("Mindinho")
+	check(game.eyrie.nearest() == "Mindinho", "walk north " + str(game.body.position))
+	game.eyrie.timing = false
+	game.eyrie.interact("Mindinho")
 	await shot("duel")
 	if "--shots" in OS.get_cmdline_user_args():
-		game.beat_lines = []
-		game.advance()
+		game.eyrie.beat_lines = []
+		game.eyrie.advance()
 		await shot("choice")
 	for words: String in ["As duas coisas", "Quero salvar o Theon"]:
 		var index: int = game.duel.options(game.state).map(func(o): return o.text.begins_with(words)).find(true)
-		game.play(game.duel.choose(game.state, index))
-	game.beat_lines = []
-	game.advance()
-	check(game.beat_options.size() == 4, "Verdade em quatro tons")
-	game.pick(0)
+		game.eyrie.play(game.duel.choose(game.state, index))
+	game.eyrie.beat_lines = []
+	game.eyrie.advance()
+	check(game.eyrie.beat_options.size() == 4, "Verdade em quatro tons")
+	game.eyrie.pick(0)
 	await shot("hero")
 	await create_timer(1.6).timeout
 	check(game.state.duel.exposicao == 100 and game.state.result == "recusa", "refusal")
 	if "--shots" not in OS.get_cmdline_user_args():
 		await walk(KEY_S, "z", 0)
 		await walk(KEY_D, "x", 8)
-		game.interact(game.nearest())
+		game.eyrie.interact(game.eyrie.nearest())
 		check(game.state.ouviu_corredor, "moon door")
 		await walk(KEY_A, "x", -8)
-		check(game.nearest() == "Yohn Royce", "Royce")
-	game.interact("Yohn Royce")
+		check(game.eyrie.nearest() == "Yohn Royce", "Royce")
+	game.eyrie.interact("Yohn Royce")
 	await shot("royce")
 	drive(["Fui a luva"])
 	check(game.state.royce, "Royce apoia")
 	if "--shots" not in OS.get_cmdline_user_args():
 		await walk(KEY_D, "x", 0)
 		await walk(KEY_W, "z", -11)
-	game.interact("Mindinho")
+	game.eyrie.interact("Mindinho")
 	drive(["Amanhã, no conselho"])
 	check(game.state.result == "plena" and game.state.royce_escolta, "second duel")
 	if "--shots" not in OS.get_cmdline_user_args():
 		await walk(KEY_S, "z", 14)
-		check(game.nearest() == "Portões da Lua", "gate")
-	game.interact("Portões da Lua")
-	game.standard(["Mya"])
-	game.leave(["Mya"], true)
-	check(game.companions.size() == 2, "Mya e os homens de Royce em cena")
+		check(game.eyrie.nearest() == "Portões da Lua", "gate")
+	game.eyrie.interact("Portões da Lua")
+	game.eyrie.standard(["Mya"])
+	game.eyrie.leave(["Mya"], true)
+	check(game.eyrie.companions.size() == 2, "Mya e os homens de Royce em cena")
 	if "--shots" in OS.get_cmdline_user_args():
 		for tick in 135:
 			await process_frame
@@ -154,8 +154,8 @@ func run() -> void:
 	drive(["As duas coisas", "Quero salvar o Theon", "Ele é o último filho"])
 	check(game.state.result == "recusa", "truth refused")
 	check(State.depart(game.state, ["Mya"], true) and game.state.escort.is_empty() and not game.state.banner, "escape")
-	game.ending()
-	check(game.companions.is_empty(), "Fuga solitária após carregar escolta")
+	game.eyrie.ending()
+	check(game.eyrie.companions.is_empty(), "Fuga solitária após carregar escolta")
 	if "--shots" in OS.get_cmdline_user_args():
 		for tick in 130:
 			await process_frame
@@ -164,26 +164,26 @@ func run() -> void:
 	# Texts of the second book: every place holds known texts, and every page
 	# of the longest fits the screen at the larger type size.
 	game.ui.font_size = 24
-	for place: String in game.places:
-		for id: String in game.places[place].texts:
-			check(id in game.texts and game.texts[id].text != "" or id == "D0", "Texto " + id)
+	for place: String in game.eyrie.places:
+		for id: String in game.eyrie.places[place].texts:
+			check(id in game.reader.texts and game.reader.texts[id].text != "" or id == "D0", "Texto " + id)
 	game.state = State.fresh()
-	game.interact("Caderno azul")
+	game.eyrie.interact("Caderno azul")
 	check(game.state.lidos == ["D0", "D8", "D9", "D11", "D13", "D14"], "Caderno")
 	game.state.lidos = []
-	game.interact("Baú")
+	game.eyrie.interact("Baú")
 	drive(["Você confiou"])
-	game.finish_talk()
+	game.eyrie.finish_talk()
 	check("B9" in game.state.lidos and game.state.carta, "Baú com o conto dos nós")
-	for id: String in game.texts:
-		for part in game.pages(id).size():
-			game.show_text(id, part, game.resume)
+	for id: String in game.reader.texts:
+		for part in game.reader.pages(id).size():
+			game.reader.show(id, part, game.resume)
 			await process_frame
 			await process_frame
 			check(Rect2(0, 0, 1280, 720).encloses(game.ui.card.get_global_rect()), "Página fora da tela " + id + " " + str(part))
 	game.ui.font_size = 20
 	if "--shots" in OS.get_cmdline_user_args():
-		game.show_text("B3", 0, game.resume)
+		game.reader.show("B3", 0, game.resume)
 		await shot("texto")
 	for id in ["miguel", "jon", "harry", "mindinho", "ramsay", "theon", "robin"]:
 		check(not State.can_romance({"id": id, "is_minor": true, "age": 18}, true), id)

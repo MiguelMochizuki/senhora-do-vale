@@ -81,7 +81,7 @@ func converse(picks: Array) -> Array:
 		if child:
 			shown.append(game.ui.box.get_child(1).text)
 			await press(child)
-		elif game.beat_options.is_empty() and game.beat_lines.is_empty() and game.ui.box.get_child_count() > 2 and game.ui.box.get_child(2) is Button:
+		elif game.eyrie.beat_options.is_empty() and game.eyrie.beat_lines.is_empty() and game.ui.box.get_child_count() > 2 and game.ui.box.get_child(2) is Button:
 			break
 	check(queue.is_empty(), "Opções não oferecidas: " + str(queue))
 	return shown
@@ -116,7 +116,7 @@ func walk(code: Key, target: float) -> void:
 
 
 func speak(place: String) -> void:
-	check(game.nearest() == place, "Esperava " + place)
+	check(game.eyrie.nearest() == place, "Esperava " + place)
 	await tap(KEY_E)
 	check(game.ui.card.visible, "Interação indisponível")
 
@@ -149,7 +149,7 @@ func new_game() -> void:
 func gates(group: String, escort: Array, farewells: Array = []) -> void:
 	await walk(KEY_S, 14)
 	await speak("Portões da Lua")
-	if game.state.result == "recusa" and game.household.gate_watched(game.body):
+	if game.state.result == "recusa" and game.eyrie.household.gate_watched(game.body):
 		await button("Esperar a troca da guarda")
 	for talk: Array in farewells:
 		await button(talk[0])
@@ -162,7 +162,7 @@ func gates(group: String, escort: Array, farewells: Array = []) -> void:
 		await button(group)
 		await button("Erguer o falcão")
 	check(game.state.departed and game.state.escort == escort, "Escolta incorreta " + str(game.state.escort))
-	check(game.companions.size() == escort.size(), "Comitiva em cena")
+	check(game.eyrie.companions.size() == escort.size(), "Comitiva em cena")
 	check(game.state.lothor_na_escolta == ("Lothor" in escort), "Lothor")
 	check(game.state.banner == (group != "Fugir à noite"), "Estandarte")
 	check(game.state.result != "recusa", "Fuga não registrada")
@@ -174,7 +174,7 @@ func run() -> void:
 	game.save_path = SAVE
 	root.add_child(game)
 	game.ui.font_size = 24
-	game.timing = false
+	game.eyrie.timing = false
 	root.add_child(MouseFilter.new())
 	await process_frame
 	if "--read" not in OS.get_cmdline_user_args():

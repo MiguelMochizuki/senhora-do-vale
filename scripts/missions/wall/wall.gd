@@ -1,4 +1,4 @@
-extends Node3D
+extends "res://scripts/missions/mission.gd"
 ## Mission 4: to the Wall. It takes the road's place in main.gd and answers
 ## the same calls. The dogs are only heard and the hunters are torches, until
 ## the hunters catch up: then it is swords. Lines are the book's; see
@@ -8,7 +8,6 @@ const Actor = preload("res://scripts/characters/actor.gd")
 const Horse = preload("res://scripts/characters/horse.gd")
 const Land = preload("res://scripts/missions/wall/wall_land.gd")
 const Story = preload("res://scripts/missions/wall/wall_story.gd")
-const State = preload("res://scripts/persistence/world_state.gd")
 const Melee = preload("res://scripts/combat/melee.gd")
 const FIRES := ["fogueira", "segredo"]
 const RIDES := ["trilha", "norte"]
@@ -19,7 +18,6 @@ const HINTS := {"velocidade": "Corra com Shift, mas deixe Theon respirar. Se ele
 	"cautela": "Siga pela água: dentro do riacho, eles perdem o rastro.\nSe Theon cair, volte e aperte E.",
 	"pao": "Os cães pararam na clareira. Aproveite a distância.\nSe Theon cair, volte e aperte E."}
 
-var game: Node
 var story := Story.new()
 var r: Dictionary
 var land: Node3D
@@ -36,7 +34,6 @@ var fallen := false
 var riding_off := false
 var trail: Array[Vector3] = []
 var dogs: AudioStreamPlayer
-var saving := true
 var loaded := false
 
 
@@ -92,8 +89,8 @@ func arrive(id: String, restoring: bool = false, silent: bool = false) -> void:
 	land.build(id)
 	game.body.position = Land.START if id != "toupeira" else Vector3(0, 0, 9)
 	game.body.velocity = Vector3.ZERO
-	game.yaw = 0.0
-	game.zoom = 4.0
+	game.view.yaw = 0.0
+	game.view.zoom = 4.0
 	game.hero.rotation.y = PI
 	if restoring and not id == "latidos":
 		var p: Array = game.state.wall_pos
@@ -427,27 +424,23 @@ func nearby() -> String:
 	return ""
 
 
-## Every key of the mission, walking, fleeing or fighting.
-func key(code: Key) -> void:
-	match code:
-		KEY_ESCAPE: pause()
-		KEY_E:
-			var place := nearby()
-			if place.begins_with("Levantar"):
-				fallen = false
-				breath = 60
-			elif place == "Seguir viagem":
-				if r.stop == "latidos":
-					converse("passos")
-				else:
-					travel()
-			elif place:
-				sit()
-				converse(r.stop)
-		KEY_M:
-			if not fight and not hunting: map_page()
-		KEY_J, KEY_TAB:
-			if not fight and not hunting: journal()
+func act() -> void:
+	var place := nearby()
+	if place.begins_with("Levantar"):
+		fallen = false
+		breath = 60
+	elif place == "Seguir viagem":
+		if r.stop == "latidos":
+			converse("passos")
+		else:
+			travel()
+	elif place:
+		sit()
+		converse(r.stop)
+
+
+func busy() -> bool:
+	return hunting or fight != null
 
 
 ## Seats both for a conversation by the fire or table.
@@ -472,17 +465,17 @@ func wide() -> void:
 	var aim := Vector3(-1.5, 0.7, 0)
 	match r.stop:
 		"fogueira":
-			game.camera.position = at + Vector3(-3.0, 2.0, 7.4)
+			game.view.position = at + Vector3(-3.0, 2.0, 7.4)
 			aim.x = -4.0
 		"segredo":
-			game.camera.position = at + Vector3(-0.2, 1.9, 7.0)
+			game.view.position = at + Vector3(-0.2, 1.9, 7.0)
 			aim.x = -2.0
-		"toupeira": game.camera.position = at + Vector3(0.2, 1.75, 3.9)
-		"sal": game.camera.position = at + Vector3(1.4, 1.9, 5.2)
+		"toupeira": game.view.position = at + Vector3(0.2, 1.75, 3.9)
+		"sal": game.view.position = at + Vector3(1.4, 1.9, 5.2)
 		_:
 			game.follow()
 			return
-	game.camera.look_at(at + aim)
+	game.view.look_at(at + aim)
 
 
 func converse(id: String) -> void:
@@ -507,14 +500,11 @@ func advance() -> void:
 		else:
 			game.director.reset()
 			wide()
-		var text: String = ("(" + line.dir + ") " if line.dir else "") + line.text
+		var text := spoken_text(line)
 		game.ui.page(line.name if line.name else title(), text, {"Continuar": advance})
 		return
 	if story.choices:
-		var actions := {}
-		for label: String in story.choices:
-			actions[label] = choose.bind(label)
-		game.ui.page("Eleonora", "Escolha uma resposta.", actions)
+		offer(story.choices.keys(), choose)
 		return
 	game.director.reset()
 	after(story.scene)
@@ -587,12 +577,12 @@ func ending() -> void:
 	report += "\n\nFim da Missão 4."
 	if not saving:
 		report += "\nFalha ao salvar."
-	game.ui.page("Rumo à Muralha   /   Desfecho", report, {"Seguir para Castelo Negro": game.enter_castle.call_deferred, "Menu principal": game.menu})
+	game.ui.page("Rumo à Muralha   /   Desfecho", report, {"Seguir para Castelo Negro": game.enter.call_deferred.bind("castle"), "Menu principal": game.menu})
 
 
 func r_wide_end() -> void:
-	game.camera.position = Land.TABLE + Vector3(1.2, 1.75, 3.6)
-	game.camera.look_at(Land.TABLE + Vector3(-0.4, 0.7, 0))
+	game.view.position = Land.TABLE + Vector3(1.2, 1.75, 3.6)
+	game.view.look_at(Land.TABLE + Vector3(-0.4, 0.7, 0))
 
 
 # --- pages ----------------------------------------------------------------
@@ -637,14 +627,12 @@ func hud() -> void:
 		if theon:
 			text += "\nNome   " + str(int(game.state.theon_nome))
 		text += "\n" + ("E   •   " + place if place else "M   Mapa     J   Diário     Esc   Pausa")
-	if not saving:
-		text += "\nFalha ao salvar. Tente novamente pelo menu."
+	text += warning()
 	game.ui.hud.text = text
 
 
-func pause() -> void:
-	game.ui.page("Rumo à Muralha", objective(), {"Retomar": game.resume, "Salvar": game.save_game, "Carregar": game.load_page,
-		"Guarda-roupa": game.open_wardrobe, "Configurações": game.settings, "Menu principal": game.menu})
+func heading() -> String:
+	return "Rumo à Muralha"
 
 
 func map_page() -> void:
@@ -672,10 +660,4 @@ func journal() -> void:
 
 ## Saves. During a chase or fight, the last safe place is kept.
 func checkpoint() -> void:
-	var p: Vector3 = game.body.position
-	game.state.pos = [p.x, p.y, p.z]
-	game.state.yaw = game.yaw
-	if not hunting and not fight:
-		game.state["wall_pos"] = [p.x, p.y, p.z]
-	saving = State.save(game.state, game.save_path)
-	game.state.erase("wall_pos")
+	keep_place("wall_pos", not hunting and not fight)

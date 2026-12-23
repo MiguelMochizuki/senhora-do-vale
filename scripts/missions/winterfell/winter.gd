@@ -1,9 +1,9 @@
-extends Node3D
+extends "res://scripts/missions/mission.gd"
 ## Mission 3: Winterfell. The yard, its rooms and passages, the household's
 ## eyes, and the ways out. Lines are the book's; see winter_story.gd.
 
 const Actor = preload("res://scripts/characters/actor.gd")
-const State = preload("res://scripts/persistence/world_state.gd")
+const Story = preload("res://scripts/missions/winterfell/winter_story.gd")
 const Memory = preload("res://scripts/missions/winterfell/memory.gd")
 const HALL := "Grande Salão"
 const KENNELS := "Canil"
@@ -17,13 +17,10 @@ const SPOTS := {HALL: Vector3(0, 0, -16), KENNELS: Vector3(11, 0, -6), KITCHEN: 
 	WOOD: Vector3(-11, 0, 8), TOMB: Vector3(11, 0, 8), WALL: Vector3(0, 0, 18), GALLERY: Vector3(0, 0, -9), ROOM: Vector3(-6, 0, 0)}
 const TARGET := {"chegada": HALL, "solar": HALL, "galeria": GALLERY, "canil": KENNELS, "cozinha": KITCHEN, "bosque": WOOD,
 	"guarda": WALL, "pedra": ROOM, "presa": ROOM}
-const TITLES := {"chegada": "A taça", "solar": "Uma aliança", "galeria": "A maçã", "canil": "A cadela velha",
-	"cozinha": "O pão", "bosque": "A árvore-coração", "escolha": "A saída", "guarda": "O último portão", "pedra": "A terceira pedra", "presa": "Hóspede"}
 const MEMORIES := {"arco": KENNELS, "torta": KITCHEN, "robb": WOOD, "portao": WOOD}
 const READINGS := {GALLERY: "L1", KITCHEN: "L2", ROOM: "L3", HALL: "L4", WALL: "L5"}
 
-var game: Node
-var story := preload("res://scripts/missions/winterfell/winter_story.gd").new()
+var story := Story.new()
 var w: Dictionary
 var cast := {}
 var patrol: Node3D
@@ -41,7 +38,6 @@ var room: Room
 var passage: Passage
 var falling := 0.0
 var mini: CanvasLayer
-var saving := true
 var trail: Array[Vector3] = []
 
 
@@ -55,7 +51,7 @@ func begin(owner_game: Node) -> void:
 	if fresh:
 		game.body.position = Vector3(0, 0, 15)
 		game.body.velocity = Vector3.ZERO
-		game.yaw = 0.0
+		game.view.yaw = 0.0
 		game.hero.rotation.y = PI
 	for role in ["Roose", "Ramsay", "Theon", "Sentinela"]:
 		var person := Actor.new(role)
@@ -106,25 +102,27 @@ func place_cast() -> void:
 		trail.append(game.body.position)
 
 
-func key(code: Key) -> void:
-	match code:
-		KEY_ESCAPE: pause()
-		KEY_E:
-			if passage:
-				use_passage()
-			else:
-				interact(nearby())
-		KEY_M: map_page()
-		KEY_J, KEY_TAB: journal()
+func act() -> void:
+	if passage:
+		use_passage()
+	else:
+		interact(nearby())
+
+
+func may_sneak() -> bool:
+	return true
+
+
+func may_jump() -> bool:
+	return w.stage != "pedra"
 
 
 func resume() -> void:
 	game.resume()
 
 
-func pause() -> void:
-	game.ui.page("Winterfell", objective(), {"Retomar": resume, "Salvar": game.save_game, "Carregar": game.load_page,
-		"Guarda-roupa": game.open_wardrobe, "Configurações": game.settings, "Menu principal": game.menu})
+func heading() -> String:
+	return "Winterfell"
 
 
 func map_page() -> void:
@@ -144,7 +142,7 @@ func readings() -> void:
 	var choices := {}
 	for id: String in READINGS.values():
 		if id in game.state.get("lidos", []):
-			choices[game.texts[id].title] = game.show_text.bind(id, 0, readings)
+			choices[game.reader.texts[id].title] = game.reader.show.bind(id, 0, readings)
 	choices["Voltar"] = journal
 	game.ui.page("Lembranças", "As páginas encontradas em Winterfell." if choices.size() > 1 else "Procure pelas páginas no pátio.", choices)
 
@@ -156,17 +154,13 @@ func read_page(id: String) -> void:
 		found.append(id)
 		game.state["lidos"] = found
 		checkpoint()
-	game.show_text(id, 0, resume)
+	game.reader.show(id, 0, resume)
 
 
-## Saves, with Nome and eyes where later missions read them.
 func checkpoint() -> void:
-	var p: Vector3 = game.body.position
-	game.state.pos = [p.x, p.y, p.z]
-	game.state.yaw = game.yaw
 	game.state["theon_nome"] = w.name
 	game.state["olhos_bolton"] = w.eyes
-	saving = State.save(game.state, game.save_path)
+	keep_place()
 
 
 ## The place within reach, or "".
@@ -196,12 +190,12 @@ func objective() -> String:
 		return "Siga com Theon até o portão sul. Evite a sentinela."
 	var label: String = TARGET[w.stage]
 	if room:
-		return TITLES[w.stage] + ("" if room.kind == label else "   •   " + label + "   •   Saia pela porta")
+		return Story.TITLES[w.stage] + ("" if room.kind == label else "   •   " + label + "   •   Saia pela porta")
 	var delta: Vector3 = SPOTS[label] - game.body.position
 	var direction := ""
 	if delta.length() > 2.5:
 		direction = ["N", "NE", "L", "SE", "S", "SO", "O", "NO"][posmod(roundi(atan2(delta.x, -delta.z) / (PI / 4)), 8)]
-	return "%s   •   %s   %s   %d m" % [TITLES[w.stage], label, direction, roundi(delta.length())]
+	return "%s   •   %s   %s   %d m" % [Story.TITLES[w.stage], label, direction, roundi(delta.length())]
 
 
 ## Objective, eyes, Nome, and what E does here.
@@ -220,8 +214,7 @@ func hud() -> void:
 			if can_recall(id) and id not in w.memories:
 				game.ui.hud.text += "\nLembrança   •   " + Memory.TITLES[id] + "   /   " + MEMORIES[id]
 				break
-	if not saving:
-		game.ui.hud.text += "\nFalha ao salvar. Tente novamente pelo menu."
+	game.ui.hud.text += warning()
 
 
 ## One tick: the household, who sees her, and Theon behind her.
@@ -335,10 +328,10 @@ func interact(place: String) -> void:
 		return
 	var actions := {}
 	if TARGET.get(w.stage, "") == place:
-		actions[TITLES[w.stage]] = converse.bind(w.stage)
+		actions[Story.TITLES[w.stage]] = converse.bind(w.stage)
 	if place in READINGS:
 		var page: String = READINGS[place]
-		actions["Ler   •   " + game.texts[page].title] = read_page.bind(page)
+		actions["Ler   •   " + game.reader.texts[page].title] = read_page.bind(page)
 	if w.stage in ["canil", "cozinha", "bosque", "escolha"]:
 		if place == KITCHEN and not w.get("bread", 0):
 			actions["Ouvir a lavadeira"] = converse.bind("pao")
@@ -360,7 +353,7 @@ func interact(place: String) -> void:
 			actions["Dizer o nome dele"] = converse.bind("nome")
 	var info := objective()
 	if w.stage == "canil" and place == KENNELS and w.eyes >= 3 and not w.get("dogs", 0) and not w.get("bread", 0):
-		actions.erase(TITLES[w.stage])
+		actions.erase(Story.TITLES[w.stage])
 		info = "O canil está vigiado. Fale com o menino ou procure a lavadeira na cozinha."
 	if w.stage == "escolha" and place == HALL and w.eyes >= 3 and not w.get("grain", 0) and not w.get("favor", 0):
 		actions.erase("Negociar com Roose")
@@ -414,7 +407,7 @@ func converse(id: String) -> void:
 		enter_room(ROOM)
 		seat_roose(Vector3(0, 0, 3.3), Vector3(0, 0, 1.2))
 		# He came in by the door: look that way, past her shoulder.
-		game.yaw = PI
+		game.view.yaw = PI
 		game.follow()
 	story.open(id)
 	if id == "guarda" and w.route == "barganha":
@@ -443,14 +436,11 @@ func advance() -> void:
 		else:
 			game.director.reset()
 			game.follow()
-		var text: String = ("(" + line.dir + ") " if line.dir else "") + line.text
+		var text := spoken_text(line)
 		game.ui.page(line.name if line.name else "Winterfell", text, {"Continuar": advance})
 		return
 	if story.choices:
-		var actions := {}
-		for label: String in story.choices:
-			actions[label] = choose.bind(label)
-		game.ui.page("Eleonora", "Escolha uma resposta.", actions)
+		offer(story.choices.keys(), choose)
 		return
 	if story.scene == "guarda":
 		converse(story.confrontation())
@@ -486,8 +476,8 @@ func outcome() -> void:
 	game.hero.rotation.y = 0
 	cast.Theon.position = Vector3(0.85, 0, 16.7)
 	cast.Theon.rotation.y = 0
-	game.camera.position = Vector3(1, 2, 11)
-	game.camera.look_at(Vector3(3, 1, 18))
+	game.view.position = Vector3(1, 2, 11)
+	game.view.look_at(Vector3(3, 1, 18))
 	var condition: String = {"redimido": "Disse o próprio nome", "fragil": "Ao lado de Eleonora", "ficou": "Ficou em Winterfell"}.get(w.exit, "")
 	var report: String = "Rota   •   " + w.route.capitalize() + "\nTheon   •   " + condition + "\nNome   •   " + str(w.name)
 	if w.cost:
@@ -495,7 +485,7 @@ func outcome() -> void:
 	report += "\n\nFim da Missão 3."
 	if not saving:
 		report += "\nFalha ao salvar."
-	game.ui.page("Winterfell   /   Desfecho", report, {"Seguir para o norte": game.enter_wall.call_deferred, "Menu principal": game.menu})
+	game.ui.page("Winterfell   /   Desfecho", report, {"Seguir para o norte": game.enter.call_deferred.bind("wall"), "Menu principal": game.menu})
 
 
 ## Rooms stand apart from the courtyard, which is hidden meanwhile. The
@@ -515,7 +505,7 @@ func enter_room(kind: String, restoring: bool = false) -> void:
 	if not restoring:
 		game.body.position = Room.SITE + Room.ENTRY
 		game.body.velocity = Vector3.ZERO
-		game.yaw = 0
+		game.view.yaw = 0
 		game.hero.rotation.y = PI
 	place_cast()
 
@@ -525,8 +515,8 @@ func leave_room() -> void:
 	close_room()
 	game.body.position = SPOTS[door]
 	game.body.velocity = Vector3.ZERO
-	game.yaw = {KITCHEN: -PI / 2, KENNELS: PI / 2}.get(door, PI)
-	game.hero.rotation.y = game.yaw + PI
+	game.view.yaw = {KITCHEN: -PI / 2, KENNELS: PI / 2}.get(door, PI)
+	game.hero.rotation.y = game.view.yaw + PI
 
 
 func close_room() -> void:
@@ -567,7 +557,7 @@ func enter_passage(kind: String, restoring: bool = false) -> void:
 	if not restoring:
 		game.body.position = Passage.ORIGIN + Passage.START
 		game.body.velocity = Vector3.ZERO
-		game.yaw = 0
+		game.view.yaw = 0
 		game.hero.rotation.y = PI
 	else:
 		var local: Vector3 = game.body.position - Passage.ORIGIN
@@ -601,8 +591,8 @@ func use_passage() -> void:
 		actor.show()
 	game.body.position = Vector3(-6, 0, -3) if prison else Vector3(0, 0, 16.7)
 	game.body.velocity = Vector3.ZERO
-	game.yaw = 0 if prison else PI
-	game.hero.rotation.y = game.yaw + PI
+	game.view.yaw = 0 if prison else PI
+	game.hero.rotation.y = game.view.yaw + PI
 	place_cast()
 	checkpoint()
 	resume()

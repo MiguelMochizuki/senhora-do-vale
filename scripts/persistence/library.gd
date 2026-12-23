@@ -3,6 +3,7 @@ extends RefCounted
 ## emptied for good, and the first version's single save.
 
 const State = preload("res://scripts/persistence/world_state.gd")
+const Catalog = preload("res://scripts/missions/catalog.gd")
 const PAGE := 4
 
 var folder: String
@@ -99,21 +100,7 @@ func _stamp(unix: int) -> String:
 
 ## The mission a save has reached, for the list.
 func _stage(data: Dictionary) -> String:
-	if data.is_empty():
-		return "Arquivo inválido"
-	if data.get("castle") is Dictionary:
-		return "Castelo Negro"
-	if data.get("wall") is Dictionary:
-		return "Rumo à Muralha"
-	if data.get("road") is Dictionary and not data.get("winter") is Dictionary:
-		return "A Estrada"
-	if data.get("winter") is Dictionary:
-		return "Winterfell" if data.winter.get("exit", "") == "" else "Saída de Winterfell"
-	if data.departed:
-		return "Partida do Vale"
-	if data.result == "":
-		return "Ninho da Águia"
-	return "O Tordo • " + str(data.result)
+	return Catalog.stage(data) if data else "Arquivo inválido"
 
 
 ## One page of the list, with what can be done to each.

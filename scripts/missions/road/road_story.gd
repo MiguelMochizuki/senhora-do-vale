@@ -119,3 +119,28 @@ func publish() -> void:
 	if int(r.comp) < 0:
 		world["olhos_bolton"] = clampi(int(world.get("olhos_bolton", 0)) + 1, 0, 5)
 	world["compostura_gemeas"] = int(r.comp)
+
+
+# --- saved games ----------------------------------------------------------
+
+
+## Whether the road's part of a save makes sense.
+static func valid(data: Dictionary) -> bool:
+	var r: Variant = data.road
+	if not data.departed or not r is Dictionary or not r.has_all(["stop", "talked", "comp", "chase", "won", "passed"]):
+		return false
+	if typeof(r.talked) != TYPE_BOOL or typeof(r.comp) not in [TYPE_FLOAT, TYPE_INT] or not r.won is Array or not r.passed is Array:
+		return false
+	var stops: Array = ORDER + ["fim"]
+	for id: Variant in r.passed:
+		if id not in stops:
+			return false
+	return r.stop in stops and r.chase in CHASES
+
+
+static func summary(data: Dictionary) -> String:
+	return "A Estrada   •   %s\nOlhos   %d / 5\nEscolta   •   %s" % [TITLES.get(data.road.stop, "Winterfell"), int(data.get("olhos_bolton", 0)), ", ".join(data.escort) if data.escort else "Sem companhia"]
+
+
+static func stage(_data: Dictionary) -> String:
+	return "A Estrada"

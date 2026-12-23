@@ -26,7 +26,7 @@ func walk(code: Key, target: float) -> void:
 	press(code, true)
 	for i in 700:
 		await physics_frame
-		if game.north.w.stage == "guarda":
+		if game.mission.w.stage == "guarda":
 			follow_track()
 		if absf(game.body.position[axis] - target) < 0.09:
 			break
@@ -44,7 +44,7 @@ func follow_track() -> void:
 		return
 	var nearest := INF
 	for i in track.size() - 1:
-		nearest = minf(nearest, Geometry3D.get_closest_point_to_segment(game.north.cast.Theon.position, track[i], track[i + 1]).distance_to(game.north.cast.Theon.position))
+		nearest = minf(nearest, Geometry3D.get_closest_point_to_segment(game.mission.cast.Theon.position, track[i], track[i + 1]).distance_to(game.mission.cast.Theon.position))
 	stray = maxf(stray, nearest)
 
 
@@ -54,8 +54,8 @@ func run() -> void:
 	game.save_path = "user://walk-winter.json"
 	game.playing = true
 	game.state.result = "plena"
-	game.leave(["Mya"], true)
-	game.enter_north()
+	game.eyrie.leave(["Mya"], true)
+	game.enter("winter")
 	game.set_process_input(false)
 	await physics_frame
 	await walk(KEY_W, -15)
@@ -66,9 +66,9 @@ func run() -> void:
 	await walk(KEY_S, 8)
 	await walk(KEY_A, -10)
 	await walk(KEY_D, 10)
-	game.north.w["stage"] = "guarda"
-	game.north.w["route"] = "criptas"
-	game.north.place_cast()
+	game.mission.w["stage"] = "guarda"
+	game.mission.w["route"] = "criptas"
+	game.mission.place_cast()
 	# Tight corners at a run, then the gate.
 	press(KEY_SHIFT, true)
 	for corner in 3:
@@ -85,7 +85,7 @@ func run() -> void:
 		printerr("Theon corta curvas")
 	for i in 60:
 		await physics_frame
-	if game.north.cast.Theon.position.distance_to(game.body.position) > 2:
+	if game.mission.cast.Theon.position.distance_to(game.body.position) > 2:
 		printerr("Theon ficou para trás")
 		failures += 1
 	print("Percurso 3D de Winterfell | falhas ", failures)
