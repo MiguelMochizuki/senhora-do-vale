@@ -13,6 +13,7 @@ uniform float drawn; // 1 for features drawn on a face: even light, no outline
 uniform float soft; // 1 for her skin: light rolls off instead of breaking in bands
 uniform mat4 trunk; // from the world to her torso, for the soft skin
 uniform float gleam; // how much silk and satin shine
+uniform float brocade; // 1 for cloth woven with a pattern of its own colour
 uniform float nap; // 1 for velvet, bright where seen at a slant
 uniform vec3 motion; // gait phase, intensity, turning
 
@@ -47,7 +48,8 @@ void vertex() {
 vec3 bust(vec3 base, vec3 p) {
 	float ax = abs(p.x);
 	float there = (1.0-smoothstep(0.15,0.18,ax))*smoothstep(0.42,0.44,p.y);
-	float dark = 0.75*smoothstep(0.535,0.605,p.y)*(1.0-smoothstep(0.66,0.72,p.y)); // not the parting
+	// The chin shades the throat, the nape stays clear; not the parting.
+	float dark = mix(0.22,0.58,smoothstep(-0.02,0.04,p.z))*smoothstep(0.545,0.615,p.y)*(1.0-smoothstep(0.66,0.72,p.y));
 	float bone = 0.520+0.13*ax;
 	float along = smoothstep(0.008,0.024,ax)*(1.0-smoothstep(0.085,0.135,ax));
 	dark += 0.34*along*exp(-pow((p.y-bone+0.0085)/0.0050,2.0));
@@ -82,6 +84,23 @@ float relief(vec2 p) {
 	return 0.0034*(1.0-0.45*gleam)*rumple+0.00010*weave*(1.0-smoothstep(0.0003,0.0008,fine));
 }
 
+// Brocade: a lattice of pointed ovals with a seven-petalled flower in each.
+// Twelve fit around her, so the pattern closes at the back.
+float damask(vec2 p) {
+	vec2 q = p/vec2(0.10472,0.140);
+	float net = cos(TAU*q.x)+cos(TAU*q.y);
+	float soft_edge = 6.0*max(fwidth(q.x),fwidth(q.y))+0.04;
+	float line = 1.0-smoothstep(0.10,0.10+soft_edge,abs(net));
+	vec2 cell = fract(q+0.5)-0.5;
+	vec2 other = fract(q)-0.5;
+	cell = dot(cell,cell) < dot(other,other) ? cell : other;
+	float r = length(cell*vec2(1.0,1.15));
+	float petal = 0.10+0.15*pow(abs(cos(3.5*atan(cell.x,cell.y))),0.7);
+	float bloom = 1.0-smoothstep(petal,petal+0.16*soft_edge,r);
+	bloom *= smoothstep(0.045,0.045+0.16*soft_edge,r)+1.0-smoothstep(0.025,0.030,r);
+	return max(line,clamp(bloom,0.0,1.0));
+}
+
 vec3 rumpled(vec3 n, vec3 at, float high) {
 	vec3 dx = dFdx(at);
 	vec3 dy = dFdy(at);
@@ -105,10 +124,17 @@ void fragment() {
 		float fold = dot(NORMAL,normalize(vec3(-0.82,0.0,0.57)));
 		base *= 0.84 + 0.48*smoothstep(0.14,0.23,fold) + 0.25*smoothstep(0.85,0.92,fold);
 	}
-	if (soft > 0.5) { base = bust(base,(trunk*INV_VIEW_MATRIX*vec4(VERTEX,1.0)).xyz); }
+	if (soft > 0.5) {
+		vec3 p = (trunk*INV_VIEW_MATRIX*vec4(VERTEX,1.0)).xyz;
+		base = bust(base,p);
+		// A thin outline on neck and bust, as the cloth beside them has.
+		ink *= 1.0-0.75*(1.0-smoothstep(0.15,0.18,abs(p.x)))*smoothstep(0.42,0.44,p.y)*(1.0-smoothstep(0.62,0.65,p.y));
+	}
+	float figure = brocade > 0.5 && cloth > 0.5 ? damask(thread) : 0.0;
 	if (cloth > 0.5) {
 		// Dye takes unevenly, and the depth of a fold keeps a warmer shade.
 		base *= 0.93+0.14*cloud(thread*vec2(9.0,5.0));
+		base *= mix(1.0,mix(0.93,1.10,figure),brocade);
 		base = mix(base*vec3(0.40,0.40,0.47),base,smoothstep(0.10,0.85,open));
 	}
 	ALBEDO = mix(base,mix(vec3(0.026,0.012,0.02),base*0.22,cloth),ink*mix(0.88,0.42*open*open,cloth));
@@ -125,7 +151,7 @@ void fragment() {
 		// Fuzz catches light at the rim; silk throws it back in a soft streak.
 		EMISSION += base*open*(1.0-gleam)*0.16*pow(1.0-edge,2.5)*(0.4+roll);
 		EMISSION += (base*1.3+0.02)*nap*open*0.55*pow(1.0-edge,1.7)*(0.35+roll);
-		EMISSION += (base+0.05)*gleam*open*0.34*pow(max(key,0.0),7.0);
+		EMISSION += (base+0.05)*max(gleam,0.42*figure)*open*0.34*pow(max(key,0.0),7.0);
 	}
 	EMISSION = mix(EMISSION,skin_glow(NORMAL,VIEW,ALBEDO),soft);
 	EMISSION += metal*mix(vec3(0.49,0.38,0.23),ALBEDO*1.5,cloth)*mix(smoothstep(0.9,0.94,key),pow(max(key,0.0),9.0),cloth);

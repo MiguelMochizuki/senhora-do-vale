@@ -58,6 +58,7 @@ func dress(node: Node) -> void:
 				paint.set_shader_parameter("pigment", tint)
 				paint.set_shader_parameter("metal", source.metallic)
 				paint.set_shader_parameter("gleam", 1.0 if source.resource_name.begins_with("Seda") else 0.0)
+				paint.set_shader_parameter("brocade", 1.0 if source.resource_name.begins_with("Brocado") else 0.0)
 				paint.set_shader_parameter("nap", 1.0 if source.resource_name.begins_with("Veludo") else 0.0)
 				paint.set_shader_parameter("fabric", fabric)
 				palette[key] = paint

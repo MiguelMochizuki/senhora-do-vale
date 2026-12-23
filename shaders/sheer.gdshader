@@ -34,6 +34,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (IN_SHADOW_PASS) { discard; } // gauze lets the sun through
 	if (drawn > 0.5) { NORMAL = VIEW; }
 	float edge = min(1.0,abs(dot(NORMAL,VIEW)));
 	float ink = 1.0-smoothstep(0.10,0.23,edge);

@@ -246,9 +246,9 @@ def tuck(cape, mantle, margin=.01):
     return moved
 
 
-def metal(mesh, face):
-    """Whether a face is of gold or silver thread."""
-    return mesh.data.materials[face.material_index].name.startswith(("Ouro", "Prata", "Broche"))
+def slight(mesh, face):
+    """Whether a face is thread, bead or gauze, which casts no shade on cloth."""
+    return mesh.data.materials[face.material_index].name.startswith(("Ouro", "Prata", "Broche", "Pedra", "Tule"))
 
 
 def weave(rays=16, reach=.10):
@@ -264,7 +264,7 @@ def weave(rays=16, reach=.10):
             base = len(points)
             points.extend(v.co.copy() for v in mesh.data.vertices)
             # Embroidery lies on the cloth and must not darken it.
-            faces.extend([base+i for i in p.vertices] for p in mesh.data.polygons if not metal(mesh, p))
+            faces.extend([base+i for i in p.vertices] for p in mesh.data.polygons if not slight(mesh, p))
     worn = BVHTree.FromPolygons(points, faces)
     ways = []
     for k in range(rays):
@@ -274,7 +274,7 @@ def weave(rays=16, reach=.10):
     for mesh in meshes:
         data = mesh.data
         alone = mesh.name == "Cape" or mesh.name.startswith("Sleeve")
-        tree = BVHTree.FromPolygons([v.co for v in data.vertices], [p.vertices for p in data.polygons if not metal(mesh, p)]) if alone else worn
+        tree = BVHTree.FromPolygons([v.co for v in data.vertices], [p.vertices for p in data.polygons if not slight(mesh, p)]) if alone else worn
         known = {}
         for vertex in data.vertices:
             key = tuple(round(c, 4) for c in vertex.co)
@@ -297,7 +297,7 @@ def weave(rays=16, reach=.10):
         while data.uv_layers:
             data.uv_layers.remove(data.uv_layers[0])
         cloth_, light = data.uv_layers.new(name="Cloth"), data.uv_layers.new(name="Light")
-        around = .06 if mesh.name.startswith("Sleeve") else .20
+        around = .0667 if mesh.name.startswith("Sleeve") else .20
         for face in data.polygons:
             first = None
             for loop in face.loop_indices:
