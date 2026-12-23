@@ -253,7 +253,8 @@ func _chambers() -> void:
 	for x in [-7.45, -4.55]:
 		for z in [10.05, 13.95]:
 			_box(Vector3(x, 1.6, z), Vector3(0.12, 3.2, 0.12), OAK, true)
-	_box(Vector3(-6, 3.2, 12), Vector3(3.3, 0.21, 4.3), BLUE)
+	# Solid, so that the camera stays under or outside the canopy.
+	_box(Vector3(-6, 3.2, 12), Vector3(3.3, 0.21, 4.3), BLUE, true)
 	# Readable things (data/items/eyrie_items.json): the blue notebook on the
 	# bed, a shelf of Vale poems, loose pages on the benches.
 	_box(Vector3(-4.85, 0.98, 11.0), Vector3(0.2, 0.04, 0.27), Color("#2e4a78"))

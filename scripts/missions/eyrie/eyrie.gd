@@ -19,6 +19,10 @@ const ITEMS := "res://data/items/eyrie_items.json"
 ## Interaction points: the fixed ones above and the readable places.
 var points := POINTS.duplicate()
 var places: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ITEMS)).places
+
+## Where she wakes.
+const BEDSIDE := Vector3(-3.3, 0.02, 10.6)
+
 var vale := Vale.new()
 var household := preload("res://scripts/ai/household.gd").new()
 var actors: Array[Node3D] = []
@@ -259,7 +263,7 @@ func flee() -> void:
 
 ## Reading (the texts of the second book): what lies at a place joins her
 ## journal, and each text can be read there or later from J.
-func gather(place: String) -> void:
+func gather(place: String, back: bool = false) -> void:
 	var read: Array = game.state.get("lidos", [])
 	var found := []
 	for id: String in places[place].texts:
@@ -269,9 +273,9 @@ func gather(place: String) -> void:
 	game.state["lidos"] = read
 	var choices := {}
 	for id: String in places[place].texts:
-		choices["Ler   •   " + game.reader.texts[id].title] = game.reader.show.bind(id, 0, gather.bind(place))
+		choices["Ler   •   " + game.reader.texts[id].title] = game.reader.show.bind(id, 0, gather.bind(place, true))
 	choices["Guardar"] = game.resume
-	game.ui.page(place, "Guardo comigo." if found else "Já li o que há aqui.", choices)
+	game.ui.page(place, "Guardo comigo." if found or back else "Já li o que há aqui.", choices)
 
 
 func journal() -> void:
@@ -331,6 +335,7 @@ func advance() -> void:
 			dreaming = false
 			game.director.reset()
 			talk_title = "Ninho da Águia   /   Antes do amanhecer"
+			game.body.position = BEDSIDE
 			# He came in while she slept.
 			var ahead := Vector3.BACK.rotated(Vector3.UP, game.hero.global_rotation.y)
 			host = _bring("robin", game.body.position + ahead * 1.5)
