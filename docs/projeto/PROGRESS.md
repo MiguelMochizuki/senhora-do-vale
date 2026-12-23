@@ -365,3 +365,10 @@ A pedido de Miguel, os pares fixos deram lugar a uma tática (`combat/tactics.gd
 
 - Suíte inteira verde no GitHub, já com a correção das páginas (589 s). O workflow Release rodou de primeira e criou os três pacotes no repositório privado.
 - Pacotes baixados e conferidos pela soma. Windows: instalado numa pasta de teste, abre até o menu. Ubuntu 24.04: instalado, abre sem tela e sem erros. macOS: só examinado por dentro, nunca aberto num Mac.
+
+## Noites, relógio e vestidos sóbrios (23/12/2026)
+
+- **Implementado e testado.** Relógio, 31 noites no ato por qualquer caminho, capítulos que só abrem depois de dormir e cansaço de 0 a 3 com efeito no Nome, na mesa dos Frey, em Jon, na suspeita, nas lutas e nas fugas. Números em [GAME_DESIGN](../historia/GAME_DESIGN.md). Partidas antigas continuam abrindo.
+- **Implementado e testado, sem conteúdo.** Sonhos ruins: o lugar está pronto em `data/dialogues/sonhos.json`, vazio até a Bebel mandar as frases.
+- **Implementado, conferido em imagem.** Cinco vestidos redesenhados e o celeste do luto com cores mais fechadas, a pedido da Bebel.
+- **Falta.** Falas de quem percebe o cansaço dela: são do Miguel. O véu do luto, a gola de pelo do cinza e o cabelo de lado continuam como estavam.

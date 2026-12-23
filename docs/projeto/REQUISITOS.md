@@ -31,6 +31,8 @@ Nenhuma missão foi jogada do começo ao fim por uma pessoa. Dificuldade e ritmo
 | RF1.9 | Mundo aberto entre as missões | Parcial: áreas jogáveis ligadas por cenas de viagem |
 | RF1.9a | Pequenas missões paralelas, de combate e enigma | Parcial: um enigma e um combate na Estrada, testados; falta o pedido, ver [ROADMAP](ROADMAP.md) |
 | RF1.9b | Minimapa com paredes, lugares e norte, que pode ser desligado | Testado |
+| RF1.9c | Relógio e noites: ela dorme toda noite, o capítulo só abre depois de dormir a partir das 21h, e não dormir pesa na história | Testado; telas conferidas |
+| RF1.9d | Sonhos ruins ao dormir | Testado com frases de exemplo; faltam as da Bebel |
 | RF1.10 | Falha volta ao último ponto e oferece nova tentativa | Testado |
 
 ### RF2. Controle e câmera
@@ -108,7 +110,7 @@ Referência: [ELEONORA_LOOKS](../arte/ELEONORA_LOOKS.md). Direção de beleza: B
 | RF7.1 | Rosto de princesa, mais desenhado, feito no Blender e sem VRoid | Aprovado em 22/12/2026 |
 | RF7.2 | Cabelo com fios, ondas e brilho | Conferido em imagem; medida em [LIKENESS](../arte/LIKENESS.md) |
 | RF7.3 | Blush leve e boca natural | Sem teste: aguarda a opinião da Bebel |
-| RF7.4 | Dez vestidos de gala, três roupas de uso (estrada, disfarce e manto antigo) e uma camisola | Três vestidos aprovados pela Bebel; os outros sete conferidos em imagem |
+| RF7.4 | Dez vestidos de gala, três roupas de uso (estrada, disfarce e manto antigo) e uma camisola | Três aprovados pela Bebel; seis refeitos em cores sóbrias a pedido dela e o cinza de Winterfell igual, à espera do sim |
 | RF7.5 | Oito penteados da folha e mais cinco | Testado |
 | RF7.6 | Maquiagem, brincos e luvas próprios de cada roupa | Sem teste |
 | RF7.7 | Guarda-roupa na pausa de todas as missões, com combinação livre | Testado |
