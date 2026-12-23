@@ -8,6 +8,11 @@ extends Node3D
 const GOLD := "edcb8d"
 const BOOT := "33222a"
 
+## Colours, size, clothes and face of each role; "*" is whoever is not there.
+## Escort garments reuse the council and knight patterns, and dyes recolours
+## them by material name.
+static var people: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/characters/people.json"))
+
 var eyes: Array[Node3D] = []
 var brows: Array[Node3D] = []
 var lips: Array[Node3D] = []
@@ -55,18 +60,8 @@ var hair := "41221d"
 var coat := "6886a6"
 var lining := "384563"
 
-const NORTH := {
-	"Roose": ["c9957c", "665853", "786b68", "4b4345", Vector3(1.11, 1.10, 1.08)],
-	"Ramsay": ["ddb099", "302122", "49383c", "30282c", Vector3(1.07, 1.09, 1.07)],
-	"Theon": ["c8a48d", "695044", "746b61", "514a44", Vector3(0.94, 1.12, 0.98)],
-	"Sentinela": ["af7962", "3d2e25", "685559", "3a3436", Vector3(1.15, 1.09, 1.11)],
-	"Jon": ["d3a98b", "2a1f1c", "26262b", "1a1a1e", Vector3(1.05, 1.11, 1.05)],
-	"Miguel": ["d9a88a", "3a2620", "27365c", "1b2440", Vector3(0.98, 1.10, 1.0)],
-	"Harry": ["dfb193", "a57b4a", "5b82b4", "8d3338", Vector3(1.07, 1.12, 1.06)],
-	"Sam": ["dcae96", "4a342a", "26262b", "1a1a1e", Vector3(1.28, 1.09, 1.24)],
-	"Irmao": ["b98a72", "4b4540", "2a2a2f", "1b1b1f", Vector3(1.1, 1.09, 1.08)]
-}
-
+## This role in people.json.
+var look := {}
 var _stooped := false
 ## 1 while riding: the legs take the saddle pose (see horse.gd).
 var seated := 0.0
@@ -81,80 +76,20 @@ var stance := Callable()
 
 func _init(role: String) -> void:
 	name = role
-	var lady := role in ["Eleonora", "Mya", "Criada"]
-	var knight := role == "Royce"
-	if role == "Eleonora":
-		skin = "dfa88c"
-	if role in NORTH:
-		var style: Array = NORTH[role]
-		skin = style[0]
-		hair = style[1]
-		coat = style[2]
-		lining = style[3]
-		scale = style[4]
-		_stooped = role == "Theon"
-	elif role == "Mya":
-		coat = "427168"
-		lining = "334f46"
-		hair = "241e21"
-	elif role == "Criada":
-		coat = "c9bfae"
-		lining = "7d8590"
-		hair = "5a3a2a"
-		skin = "d49a7c"
-	elif role == "Guarda":
-		coat = "2c4a6e"
-		lining = "1f2c44"
-		hair = "3a2a22"
-		skin = "c99474"
-		scale = Vector3(1.08, 1.04, 1.08)
-	elif role in ["Shella", "Corvo", "Salteador", "Desertor", "Caçador"]:
-		# Clan chief of the Stone Crows: furs and dark leather.
-		coat = "4a3e33"
-		lining = "6d5a45"
-		hair = "2a1d17"
-		skin = "c08d6c"
-		scale = Vector3(1.0, 0.98, 1.0)
-	elif role == "Walder":
-		coat = "5d6c7f"
-		lining = "8f8a80"
-		hair = "cfc8bd"
-		skin = "d9b39a"
-		scale = Vector3(0.95, 0.9, 0.95)
-		_stooped = true
-	elif role == "Taverneiro":
-		coat = "6b4a36"
-		lining = "8a7a64"
-		hair = "6e625a"
-		skin = "c8917a"
-		scale = Vector3(1.12, 1.0, 1.12)
-	elif role == "Cranogmano":
-		coat = "4f5a3d"
-		lining = "3a4230"
-		hair = "3b2c1e"
-		skin = "b98a68"
-		scale = Vector3(0.92, 0.93, 0.92)
-	elif role == "Lothor":
-		coat = "524751"
-		lining = "352432"
-		hair = "1c1816"
-		scale = Vector3(1.12, 1.07, 1.12)
-	elif knight:
-		coat = "926044"
-		lining = "473031"
-		hair = "ada095"
-		skin = "c28d70"
-		scale = Vector3(1.18, 1.06, 1.1)
-	elif not lady:
-		coat = "234748"
-		lining = "162333"
-		hair = "31222a"
-		scale = Vector3(1.04, 1.02, 1.02)
+	look = people.get(role, people["*"])
+	skin = look.get("skin", skin)
+	hair = look.get("hair", hair)
+	coat = look.get("coat", coat)
+	lining = look.get("lining", lining)
+	if look.has("scale"):
+		scale = Vector3(look.scale[0], look.scale[1], look.scale[2])
+	_stooped = look.get("stooped", false)
+	var lady: bool = look.get("build", "") == "lady"
 	add_child(torso)
 	torso.add_child(head)
 	head.position.y = 0.729
 	head.scale = Vector3.ONE * 0.88
-	_face(lady or role == "Shella", knight)
+	_face(lady or look.get("features", "") == "lady", look.get("features", "") == "knight")
 	var neck := _band(torso, 0.54, 0.16, 0.046 if role == "Eleonora" else 0.072, 0.049 if role == "Eleonora" else 0.065, skin)
 	if role == "Eleonora":
 		neck.scale.z = 1.0
@@ -209,20 +144,16 @@ func _init(role: String) -> void:
 		var ankle := joint(knee, Vector3.DOWN * 0.372)
 		feet.append(ankle)
 		_ball(ankle, Vector3(0, -0.015, 0.047), Vector3(0.12, 0.091, 0.228), BOOT)
-	var suits := {"Eleonora": "costume", "Mindinho": "counsel", "Royce": "bronze", "Lothor": "bronze", "Mya": "counsel", "Guarda": "bronze"}
-	suits.merge({"Shella": "bronze", "Corvo": "bronze", "Salteador": "counsel", "Taverneiro": "counsel", "Caçador": "bronze", "Desertor": "bronze", "Walder": "counsel", "Cranogmano": "counsel"})
-	suits.merge({"Roose": "counsel", "Ramsay": "bronze", "Sentinela": "bronze", "Theon": "counsel"})
-	suits.merge({"Jon": "bronze", "Miguel": "counsel", "Harry": "bronze", "Sam": "counsel", "Irmao": "bronze"})
-	if role in suits:
+	if look.has("suit"):
 		torso.add_child(cloth)
-		var weighted := cloth.setup(suits[role])
+		var weighted := cloth.setup(look.suit)
 		if weighted:
 			shape.measure(cloth.outfit)
 			if drape.build(cloth, shape, role.hash()):
 				soft_bodies.append(drape)
-		var costume := cloth if weighted else module(suits[role])
-		if costume != null and role in DYES:
-			_dye(costume, DYES[role])
+		var costume := cloth if weighted else module(look.suit)
+		if costume != null and look.has("dyes"):
+			_dye(costume, look.dyes)
 		if costume != null:
 			for piece in torso.get_children():
 				# Eleonora's dresses bring her neck with them.
@@ -334,51 +265,6 @@ func _glove(wrist: Node3D, palm: String, fingers: String) -> void:
 				var glove := StandardMaterial3D.new()
 				glove.albedo_color = Color.html(palm if part == "Palma" else fingers)
 				mesh.set_surface_override_material(index, glove)
-
-
-## Escort garments reuse the council and knight patterns, dyed by material name.
-const DYES := {
-	"Roose": {"Seda": "786b68", "Veludo": "4b4345", "Manto": "aa8185", "Tinta": "372f32",
-		"Prata": "d0bba9", "Brocado": "a28178", "Ouro velho": "b9a18e"},
-	"Ramsay": {"Bronze brunido": "47383c", "Couro": "2c2123", "Manto": "915e67", "Tinta": "21181d",
-		"Ferro": "665b60", "Patina": "7b484f", "Ouro velho": "a88580"},
-	"Sentinela": {"Bronze brunido": "5d5858", "Couro": "403331", "Manto": "ab7d83", "Tinta": "2c2629",
-		"Ferro": "888080", "Patina": "7c635d", "Ouro velho": "907a73"},
-	"Theon": {"Seda": "746b61", "Veludo": "62584f", "Manto": "514a44", "Tinta": "3e3733",
-		"Prata": "675d54", "Brocado": "625951", "Ouro velho": "72675d"},
-	"Lothor": {"Bronze brunido": "4a4950", "Couro": "2e2326", "Manto": "352432", "Tinta": "1c1618",
-		"Ferro": "7d7f86", "Patina": "524751", "Ouro velho": "9a8462"},
-	"Guarda": {"Bronze brunido": "8c97a6", "Couro": "3a2c26", "Manto": "2c4a6e", "Tinta": "1d2433",
-		"Ferro": "9aa1ab", "Patina": "c9cfd6", "Ouro velho": "c8ccd2"},
-	"Shella": {"Bronze brunido": "5a4a3a", "Couro": "3a2d22", "Manto": "6d5a45", "Tinta": "231a14",
-		"Ferro": "6e6a62", "Patina": "4a3e33", "Ouro velho": "8a7458"},
-	"Corvo": {"Bronze brunido": "4d463c", "Couro": "33281f", "Manto": "57504a", "Tinta": "1f1915",
-		"Ferro": "5f5c57", "Patina": "41382f", "Ouro velho": "6e6152"},
-	"Salteador": {"Seda": "6b5a44", "Veludo": "4f4233", "Manto": "5e4a3a", "Tinta": "271f18",
-		"Prata": "7d776b", "Brocado": "584a38", "Ouro velho": "74664c"},
-	"Taverneiro": {"Seda": "6b4a36", "Veludo": "5a3d2d", "Manto": "8a7a64", "Tinta": "2c1f18",
-		"Prata": "8a8274", "Brocado": "5e4433", "Ouro velho": "8a7350"},
-	"Caçador": {"Bronze brunido": "4a4146", "Couro": "2f2526", "Manto": "6e3d44", "Tinta": "1d1719",
-		"Ferro": "5c585c", "Patina": "3b3236", "Ouro velho": "7a5a50"},
-	"Desertor": {"Bronze brunido": "5b5a60", "Couro": "3a2f2c", "Manto": "8f6a70", "Tinta": "231d20",
-		"Ferro": "6c6c72", "Patina": "4d4447", "Ouro velho": "7a6a5a"},
-	"Walder": {"Seda": "5d6c7f", "Veludo": "3e4756", "Manto": "8f8a80", "Tinta": "23262c",
-		"Prata": "b7b9bd", "Brocado": "4e5766", "Ouro velho": "9c8f78"},
-	"Cranogmano": {"Seda": "4f5a3d", "Veludo": "3a4230", "Manto": "5d5a40", "Tinta": "23261c",
-		"Prata": "8a8c78", "Brocado": "4a4f38", "Ouro velho": "7a7458"},
-	"Jon": {"Bronze brunido": "34343a", "Couro": "1f1c1e", "Manto": "1c1c21", "Tinta": "121214",
-		"Ferro": "6d7078", "Patina": "26262b", "Ouro velho": "5d5a58"},
-	"Irmao": {"Bronze brunido": "3a3a3f", "Couro": "2a2524", "Manto": "232327", "Tinta": "151517",
-		"Ferro": "5e6066", "Patina": "2d2d32", "Ouro velho": "4c4947"},
-	"Sam": {"Seda": "2a2a30", "Veludo": "212126", "Manto": "1e1e22", "Tinta": "131315",
-		"Prata": "55565c", "Brocado": "2b2b31", "Ouro velho": "55504a"},
-	"Miguel": {"Seda": "2f4272", "Veludo": "223056", "Manto": "1b2440", "Tinta": "121830",
-		"Prata": "c3ccd9", "Brocado": "3a4d80", "Ouro velho": "aab4c4"},
-	"Harry": {"Bronze brunido": "9fb0c6", "Couro": "4a2f2a", "Manto": "8d3338", "Tinta": "3a1d22",
-		"Ferro": "c3cad4", "Patina": "5b82b4", "Ouro velho": "d2b06a"},
-	"Mya": {"Seda": "427168", "Veludo": "334f46", "Manto": "5a4632", "Tinta": "2a231d",
-		"Prata": "b9b4a8", "Brocado": "6b5a43", "Ouro velho": "a08a5e"},
-}
 
 
 func _dye(node: Node, colors: Dictionary) -> void:
@@ -554,7 +440,7 @@ func animate(speed: float, delta: float, airborne: bool = false, vertical: float
 		var emphasis := smoothstep(0.06, 0.55, phrase) * (1.0 - smoothstep(1.15, 1.98, phrase))
 		# The speaking hand is placed by IK below (Delivery.reach), clear of the collar.
 		var gesture := 0.0
-		var reach := 0.72 if name == "Royce" else 1.0
+		var reach: float = look.get("reach", 1.0)
 		arms[i].rotation = Vector3(0.1 + lead * (0.39 + 0.22 * sprint) - gesture * 0.84 * reach - flight * 0.35, -sign_side * gesture * 0.74, sign_side * (0.135 + 0.09 * gait + 0.45 * flight - 0.035 * gesture))
 		elbows[i].rotation.x = -0.24 - 0.32 * gait - 0.61 * sprint - 0.17 * back - gesture * (1.62 + stress * 0.18) - 0.04 * breath
 		wrists[i].rotation = Vector3(-0.14 * gesture + 0.07 * lead, sign_side * gesture * 0.8, -sign_side * 0.08)
@@ -657,9 +543,7 @@ func _gown() -> void:
 ## Head and features: sculpted in Blender where there is a portrait, else made
 ## of primitives.
 func _face(lady: bool, knight: bool) -> void:
-	var portrait := module("portrait_vale") if name == "Eleonora" else null
-	if name in ["Royce", "Mindinho"] or String(name) in NORTH:
-		portrait = module(name)
+	var portrait := module(look.portrait) if look.has("portrait") else null
 	if portrait:
 		head.add_child(portrait)
 		_portrait = portrait
@@ -695,9 +579,6 @@ func _basic_head() -> void:
 	_ball(head, Vector3(0, -0.041, 0.152), Vector3(0.043, 0.03, 0.029), skin)
 
 
-const IRIS := {"Jon": "5f6873", "Miguel": "5a3d28", "Harry": "4f7896", "Sam": "5d6a70"}
-
-
 ## Primitive eyes, brows, lips and ears. [param custom] means that a sculpted
 ## head lies under them.
 func _features_mesh(lady: bool, knight: bool, custom: bool) -> void:
@@ -712,7 +593,7 @@ func _features_mesh(lady: bool, knight: bool, custom: bool) -> void:
 		eye.rotation.y = s * 0.29
 		eye.rotation.z = s * 0.09
 		_ball(eye, Vector3.ZERO, Vector3(0.057, 0.023, 0.014), "fff1db")
-		_ball(eye, Vector3(0, 0.002, 0.007), Vector3(0.023, 0.022, 0.008), IRIS.get(String(name), "536041"))
+		_ball(eye, Vector3(0, 0.002, 0.007), Vector3(0.023, 0.022, 0.008), look.get("iris", "536041"))
 		_ball(eye, Vector3(0, 0.002, 0.011), Vector3(0.012, 0.015, 0.006), "241513")
 		_ball(eye, Vector3(-0.005, 0.007, 0.015), Vector3.ONE * 0.005, "ffffff")
 		_ball(eye, Vector3(0, 0.01, 0.007), Vector3(0.066, 0.007, 0.011), "321814")
