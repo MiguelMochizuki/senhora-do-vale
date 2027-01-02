@@ -1,5 +1,7 @@
 # Senhora do Vale
 
+![O guarda-roupa do jogo: Eleonora gira diante do espelho e troca de vestido e de penteado](docs/arte/guarda_roupa.gif)
+
 Jogo 3D de ação e intriga em português brasileiro, feito em Godot. São cinco missões, que formam o Ato I.
 
 É um presente para a minha noiva, Bebel, que contribuiu com a história e os designs de roupas e penteados. Eu cuidei da parte técnica: mecânicas, física, performance e processo de desenvolvimento.
