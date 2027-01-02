@@ -1,6 +1,6 @@
 # Executáveis
 
-Como gerar o jogo, conferir o resultado e lançar uma versão. É um presente: os pacotes ficam só no repositório privado.
+Como gerar o jogo, conferir o resultado e lançar uma versão. Os pacotes ficam na página de releases do repositório.
 
 ## Antes
 
@@ -32,7 +32,7 @@ O que ainda falta nos executáveis está em [KNOWN_ISSUES](../projeto/KNOWN_ISSU
 
 1. `bash tools/release.sh` decide o número pelos commits, grava em `project.godot` e cria a tag. A regra está em [CONTRIBUTING](../../CONTRIBUTING.md#número-da-versão).
 2. `git push origin main vX.Y.Z`.
-3. O GitHub repete os testes, gera os três pacotes e cria o release. Ele se recusa se o repositório deixar de ser privado.
+3. O GitHub repete os testes, gera os três pacotes e cria o release.
 
 A cada envio para a `main`, o workflow Testes confere o padrão, os documentos e a suíte inteira.
 

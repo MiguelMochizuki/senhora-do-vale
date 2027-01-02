@@ -1,5 +1,5 @@
 # A tag vX.Y.Z: the tests again, the game for the three systems and a release
-# that only the members of this private repository can see.
+# with the three packages.
 name: Release
 
 on:
@@ -23,10 +23,6 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -X utf8 tools/version.py --check "$GITHUB_REF_NAME"
-      - name: O repositório precisa ser privado
-        run: test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = true
-        env:
-          GH_TOKEN: ${{ github.token }}
       - run: echo "GODOT=$(bash tools/setup/setup.sh --templates | tail -1)" >> "$GITHUB_ENV"
       - run: PACK=1 bash tools/export.sh windows linux macos
       - run: |
