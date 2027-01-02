@@ -1,6 +1,6 @@
 # Contribuir com Senhora do Vale
 
-Projeto privado. O que o jogo precisa fazer está em
+Projeto de fã, sem fins comerciais. O que o jogo precisa fazer está em
 [docs/projeto/REQUISITOS.md](docs/projeto/REQUISITOS.md); os testes, em
 [docs/tecnico/TESTING.md](docs/tecnico/TESTING.md).
 

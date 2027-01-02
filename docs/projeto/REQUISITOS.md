@@ -140,7 +140,7 @@ Referência: [ELEONORA_LOOKS](../arte/ELEONORA_LOOKS.md). Direção de beleza: B
 
 | ID | Requisito | Estado |
 |---|---|---|
-| RNF1 | Presente privado e sem fins comerciais: nada de publicação, upload ou vídeo público | Atendido |
+| RNF1 | Projeto de fã, presente para a Bebel, sem fins comerciais | Atendido |
 | RNF2 | Nenhum dado pessoal enviado para fora | Atendido |
 | RNF3 | Funciona sem internet e sem serviço pago | Atendido |
 | RNF4 | Nada extraído da série: nem imagem, logo, trilha ou fala literal | Atendido |
@@ -154,7 +154,7 @@ Referência: [ELEONORA_LOOKS](../arte/ELEONORA_LOOKS.md). Direção de beleza: B
 | RNF12a | macOS | Implementado sem teste: gerado no GitHub, nunca aberto num Mac |
 | RNF12b | Instaladores para Windows, Linux e macOS | Parcial: Windows e Linux testados; macOS não |
 | RNF12 | Linux (Ubuntu) | Parcial: executável abre até o menu no Ubuntu 24.04; falta jogar |
-| RNF13 | Executáveis privados para os dois sistemas | Atendido: `bash tools/export.sh` gera os dois, com os avisos de licença |
+| RNF13 | Executáveis para os dois sistemas | Atendido: `bash tools/export.sh` gera os dois, com os avisos de licença |
 | RNF14 | Texto legível, com opção de letra maior | Testado |
 | RNF15 | Testes não tocam nas partidas de verdade | Atendido |
 | RNF16 | Toda mudança visual é conferida em imagem, não só em teste | Atendido |

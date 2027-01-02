@@ -2,7 +2,7 @@
 
 De onde vem cada modelo, imagem, som e texto do jogo.
 
-Geometria, personagens, materiais e iluminação gerados localmente por scripts do projeto. Roteiro fornecido pelo proprietário para uso privado. Sem mídia extraída, fontes externas ou música. Fonte padrão do Godot. Os avisos de licença do Godot e das bibliotecas incluídas ficam em LICENCAS.txt, ao lado de cada executável, escritos por tools/licenses.gd. Entregue os dois arquivos juntos.
+Geometria, personagens, materiais e iluminação gerados localmente por scripts do projeto. Roteiro fornecido pelo proprietário para este jogo, sem fins comerciais. Sem mídia extraída, fontes externas ou música. Fonte padrão do Godot. Os avisos de licença do Godot e das bibliotecas incluídas ficam em LICENCAS.txt, ao lado de cada executável, escritos por tools/licenses.gd. Entregue os dois arquivos juntos.
 
 A folha original de Eleonora em assets/concept foi criada para este projeto com geração de imagem, sem fotos pessoais. O menu exibe uma região dessa folha. Modelos produzidos pelos scripts locais no Blender. Som sintetizado em sound.gd. A tipografia usa fontes disponíveis no sistema, sem redistribuir arquivos de fonte.
 

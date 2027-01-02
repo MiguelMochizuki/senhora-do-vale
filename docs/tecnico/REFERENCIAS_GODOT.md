@@ -82,7 +82,7 @@ A separação das configurações já foi feita, e as regras estão em [ARCHITEC
 | Thrive | README aponta para `doc/`, com um assunto por arquivo: testes, gravação, exportação. Cada um vai de requisitos a problemas comuns. Regras de código em [CONTRIBUTING](../../CONTRIBUTING.md) | [TESTING](TESTING.md) por assunto, com tabela de problemas; [EXPORTING](EXPORTING.md) à parte |
 | Skelerealms | Separa conceitos de guia de uso e abre com um índice | Pastas `projeto`, `arte`, `tecnico` e `historia`, com índice em `docs/README.md` |
 | tps-demo | README curto: como rodar, controles, links | README com tabela de controles e sem dicas de missão |
-| Cogito | README com recursos e princípios; manual numa wiki pública | Nada: o nosso projeto é privado |
+| Cogito | README com recursos e princípios; manual numa wiki pública | Nada: o README e `docs/` bastam para um projeto deste tamanho |
 
 Nenhum guarda diário de trabalho entre os manuais. O nosso fica só em [PROGRESS](../projeto/PROGRESS.md).
 
