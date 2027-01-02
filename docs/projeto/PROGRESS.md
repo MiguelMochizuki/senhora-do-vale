@@ -372,3 +372,9 @@ A pedido de Miguel, os pares fixos deram lugar a uma tática (`combat/tactics.gd
 - **Implementado e testado, sem conteúdo.** Sonhos ruins: o lugar está pronto em `data/dialogues/sonhos.json`, vazio até a Bebel mandar as frases.
 - **Implementado, conferido em imagem.** Cinco vestidos redesenhados e o celeste do luto com cores mais fechadas, a pedido da Bebel.
 - **Falta.** Falas de quem percebe o cansaço dela: são do Miguel. O véu do luto, a gola de pelo do cinza e o cabelo de lado continuam como estavam.
+
+## Repositório público e README (02/01/2027)
+
+- O repositório passou a ser público. Os documentos, o aviso de `LICENCAS.txt` e o workflow Release não falam mais em projeto privado. O workflow não recusa mais um repositório público; isso ainda não foi provado com um lançamento.
+- O README abre com um GIF do guarda-roupa, só com vestidos aprovados.
+- Pacotes da 0.1.0 baixados de novo da página pública: somas certas; Windows e Ubuntu (WSL) instalam e abrem até o menu. macOS continua sem teste.
