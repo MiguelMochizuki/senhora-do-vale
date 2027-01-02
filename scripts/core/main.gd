@@ -85,7 +85,7 @@ func menu() -> void:
 
 
 func credits() -> void:
-	ui.page("Para Bebel", "De Miguel, para quem sabe que ficar também é uma escolha.\n\nUma história privada e sem fins comerciais. Feita em Godot.", {"Voltar": menu})
+	ui.page("Para Bebel", "De Miguel, para quem sabe que, para a gente se encontrar, às vezes basta que alguém nos encontre primeiro.\n\nUma história feita por fãs, para fãs, sem fins comerciais. Feita em Godot.", {"Voltar": menu})
 
 
 func leave_settings() -> void:
