@@ -1,6 +1,10 @@
 # Senhora do Vale
 
-Jogo privado de ação e intriga em português brasileiro, feito em Godot. São cinco missões, que formam o Ato I.
+Jogo 3D de ação e intriga em português brasileiro, feito em Godot. São cinco missões, que formam o Ato I.
+
+É um presente para a minha noiva, Bebel, que contribuiu com a história e os designs de roupas e penteados. Eu cuidei da parte técnica: mecânicas, física, performance e processo de desenvolvimento.
+
+Projeto de fã, sem fins comerciais, ambientado no universo de *As Crônicas de Gelo e Fogo*.
 
 ## Como abrir
 
