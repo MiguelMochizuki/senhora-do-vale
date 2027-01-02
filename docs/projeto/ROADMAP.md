@@ -1,3 +1,5 @@
+> **Cita cenas das missões. Bebel, melhor não abrir.**
+
 # Roteiro de desenvolvimento
 
 O que vem a seguir.

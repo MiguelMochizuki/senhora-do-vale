@@ -1,3 +1,5 @@
+> **Cita cenas das missões. Bebel, melhor não abrir.**
+
 # Arquitetura
 
 Como o código está dividido e o que cada parte faz.
