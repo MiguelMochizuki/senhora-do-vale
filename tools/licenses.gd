@@ -5,7 +5,7 @@ extends SceneTree
 
 
 func _initialize() -> void:
-	var text := "Senhora do Vale\nPresente privado, sem fins comerciais. Não distribuir.\n\nFeito com Godot Engine %s.\n\n" % Engine.get_version_info().string
+	var text := "Senhora do Vale\nProjeto de fã, sem fins comerciais. Não redistribuir.\n\nFeito com Godot Engine %s.\n\n" % Engine.get_version_info().string
 	text += Engine.get_license_text() + "\n\n"
 	for part: Dictionary in Engine.get_copyright_info():
 		text += part.name + "\n"
